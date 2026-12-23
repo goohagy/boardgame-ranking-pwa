@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f6f9" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>보드게임 랭킹보드 (라이트)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --panel: #ffffff;
+      --card: #eef2f6;
+      --line: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-ink: #ffffff;
+      --score-text: #0369a1;
+      --blue-point: #2563eb;
+      --blue-text: #1e40af;
+      --calc-bg: rgba(2, 132, 199, 0.08);
+      --calc-line: rgba(2, 132, 199, 0.28);
+      --reset-line: rgba(220, 38, 38, 0.35);
+      --reset-text: #b91c1c;
+      --stat-bg: #f1f5f9;
+      --gold: #eab308;
+      --gold-ink: #111827;
+      --silver: #cbd5e1;
+      --silver-ink: #0f172a;
+      --rank-line: rgba(15, 23, 42, 0.14);
+      --sat-text: #1d4ed8;
+      --sun-text: #b91c1c;
+      --empty-note: #94a3b8;
+      --add-1st-line: rgba(161, 98, 7, 0.35);
+      --add-1st-text: #854d0e;
+      --add-2nd-line: rgba(100, 116, 139, 0.35);
+      --add-2nd-text: #334155;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; min-height: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    }
+    .shell { width: 100%; min-height: 100vh; display: flex; flex-direction: column; padding: 10px 10px 0; gap: 10px; }
+    .hub-nav {
+      width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px;
+    }
+    .tab-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .tab-btn {
+      border: 1px solid var(--line); background: var(--card); color: var(--muted);
+      border-radius: 9px; padding: 8px 14px; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .save-badge { font-size: 12px; font-weight: 700; color: var(--muted); padding: 0 4px; }
+    .app { width: 100%; flex: 1; display: flex; flex-direction: column; padding-bottom: 12px; gap: 10px; }
+    .topbar {
+      width: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+    }
+    .title-wrap { display: flex; flex-direction: column; gap: 2px; flex: 1 1 220px; min-width: 180px; }
+    .board-title {
+      width: 100%; background: transparent; border: 1px solid transparent; border-radius: 8px;
+      color: var(--text); font-size: 20px; font-weight: 800; padding: 2px 6px;
+    }
+    .board-title:focus { outline: none; border-color: var(--accent); background: rgba(15, 23, 42, 0.04); }
+    .board-meta { padding: 0 6px; font-size: 12px; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    button {
+      border: 1px solid var(--line); background: var(--card); color: var(--text);
+      border-radius: 9px; padding: 8px 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+      transition: opacity 0.12s ease, transform 0.06s ease;
+    }
+    button:hover:not(:disabled) { opacity: 0.9; }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .btn-reset { border-color: var(--reset-line); color: var(--reset-text); }
+    .calcbar {
+      width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px;
+    }
+    .calc-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .calc-divider { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
+    .calc-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-right: 2px; }
+    .calc-input {
+      height: 36px; width: 96px; text-align: center; font-size: 15px;
+      border-radius: 8px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--text); font-weight: 800; padding: 0 8px;
+    }
+    .calc-input:focus { outline: none; border-color: var(--accent); }
+    .calc-op { font-size: 18px; font-weight: 900; color: var(--muted); user-select: none; }
+    .calc-result {
+      min-width: 88px; height: 36px; padding: 0 10px; border-radius: 8px;
+      border: 1px solid var(--calc-line); background: var(--calc-bg); color: var(--score-text);
+      font-size: 16px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .calc-reset { height: 36px; padding: 0 12px; font-size: 13px; margin-left: auto; }
+    .list { width: 100%; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+    .rank {
+      height: 100%; min-height: 76px; border-radius: 10px; display: grid; place-items: center;
+      font-size: 22px; font-weight: 900; background: var(--bg); border: 1px solid var(--rank-line); color: var(--muted);
+    }
+    .rank-1 { background: var(--gold); border-color: var(--rank-line); color: var(--gold-ink); }
+    .rank-2 { background: var(--silver); border-color: var(--rank-line); color: var(--silver-ink); }
+    .avatar {
+      width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: var(--card);
+      border: 1px solid var(--line); cursor: pointer; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .avatar input[type="file"] { display: none; }
+    .name {
+      width: 100%; background: transparent; border: 1px solid transparent; border-radius: 8px;
+      color: var(--text); font-size: clamp(19px, 2.4vw, 28px); font-weight: 800; padding: 4px 8px;
+    }
+    .name:focus { outline: none; border-color: var(--accent); background: rgba(15, 23, 42, 0.04); }
+    .del-btn {
+      position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; padding: 0; border-radius: 6px;
+      font-size: 12px; line-height: 1; background: transparent; border: 1px solid transparent; color: var(--muted); opacity: 0.7;
+    }
+    .del-btn:hover { opacity: 1; color: var(--text); border-color: var(--line); background: rgba(15, 23, 42, 0.06); }
+    .empty {
+      flex: 1; display: grid; place-items: center; color: var(--muted); background: var(--panel);
+      border: 1px dashed var(--line); border-radius: 14px; padding: 32px;
+    }
+    .week-row {
+      position: relative; width: 100%; display: flex; flex-direction: column; gap: 10px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 38px 12px 10px;
+    }
+    .row-top { width: 100%; display: grid; grid-template-columns: 54px clamp(96px, 15vw, 132px) minmax(0, 1fr); gap: 14px; align-items: center; }
+    .meta { min-width: 0; width: 100%; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+    .single-score-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .score-single {
+      width: 170px; height: 52px; text-align: center; font-size: 28px; font-weight: 900;
+      padding: 4px 10px; border-radius: 10px; background: var(--bg);
+      border: 2px solid var(--blue-point); color: var(--blue-text);
+    }
+    .week-grid { width: 100%; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding-top: 2px; }
+    .day-cell { background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 6px 4px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .day-head { font-size: 12px; font-weight: 800; text-align: center; color: var(--muted); user-select: none; line-height: 1.1; }
+    .day-cell:nth-child(6) .day-head { color: var(--sat-text); }
+    .day-cell:nth-child(7) .day-head { color: var(--sun-text); }
+    .day-note { width: 100%; background: transparent; border: 1px solid transparent; border-radius: 6px; color: var(--text); font-size: 15px; font-weight: 800; padding: 4px 2px; text-align: center; min-width: 0; letter-spacing: -0.02em; }
+    .day-note:focus { outline: none; border-color: var(--accent); background: rgba(15, 23, 42, 0.04); }
+
+    .wlr-row {
+      position: relative; width: 100%; display: grid;
+      grid-template-columns: 54px clamp(112px, 18vw, 164px) minmax(0, 1fr);
+      gap: 14px; align-items: stretch;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px 38px 12px 10px;
+    }
+    .wlr-meta { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .wlr-name {
+      width: 100%; background: transparent; border: 1px solid transparent; border-radius: 8px;
+      color: var(--text); font-size: clamp(22px, 3vw, 34px); font-weight: 900; padding: 2px 6px; line-height: 1.15;
+    }
+    .wlr-name:focus { outline: none; border-color: var(--accent); background: rgba(15, 23, 42, 0.04); }
+    .wlr-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; flex: 1; }
+    .wlr-card {
+      background: var(--stat-bg); border: 1px solid var(--line); border-radius: 12px;
+      padding: 8px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 86px;
+    }
+    .wlr-card-1st { border-color: var(--add-1st-line); }
+    .wlr-card-2nd { border-color: var(--add-2nd-line); }
+    .wlr-label { font-size: 13px; font-weight: 900; letter-spacing: 0.06em; }
+    .wlr-card-1st .wlr-label { color: var(--add-1st-text); }
+    .wlr-card-2nd .wlr-label { color: var(--add-2nd-text); }
+    .wlr-input {
+      width: 100%; max-width: 180px; border: 0; background: transparent; color: var(--text);
+      text-align: center; font-size: clamp(36px, 6.2vw, 64px); font-weight: 900; line-height: 1; padding: 0;
+      -moz-appearance: textfield;
+    }
+    .wlr-input::-webkit-outer-spin-button,
+    .wlr-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .wlr-input:focus { outline: none; border-bottom: 2px solid var(--accent); }
+
+    .pts-row {
+      position: relative; width: 100%; display: grid; grid-template-columns: 54px clamp(104px, 16vw, 148px) minmax(0, 1fr);
+      gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 38px 10px 10px;
+    }
+    .score {
+      width: 100%; max-width: 240px; height: 54px; text-align: left; font-size: 32px; font-weight: 900;
+      padding: 4px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--score-text);
+    }
+    @media (max-width: 640px) {
+      .calc-divider { display: none; }
+      .wlr-row { grid-template-columns: 44px clamp(88px, 24vw, 114px) minmax(0, 1fr); gap: 10px; padding: 10px 32px 10px 10px; }
+      .wlr-stats { gap: 6px; }
+      .wlr-card { min-height: 70px; padding: 6px 4px; }
+      .wlr-input { font-size: clamp(30px, 9vw, 46px); }
+      .week-row { padding: 10px 32px 10px 10px; }
+      .row-top { grid-template-columns: 44px clamp(84px, 24vw, 108px) minmax(0, 1fr); gap: 10px; }
+      .score-single { width: 130px; height: 44px; font-size: 22px; }
+      .week-grid { gap: 3px; }
+      .day-cell { padding: 5px 2px; border-radius: 7px; }
+      .day-head { font-size: 11px; }
+      .day-note { font-size: 14px; padding: 4px 1px; }
+      .pts-row { grid-template-columns: 44px clamp(92px, 26vw, 118px) minmax(0, 1fr); gap: 10px; padding: 10px 32px 10px 10px; }
+      .score { max-width: none; height: 46px; font-size: 26px; }
+      .calc-input { flex: 1; min-width: 68px; }
+      .calc-reset { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <nav class="hub-nav" aria-label="랭킹보드 전환">
+      <div class="tab-group">
+        <button type="button" class="tab-btn active" data-tab="week" onclick="switchTab('week')">요일</button>
+        <button type="button" class="tab-btn" data-tab="points" onclick="switchTab('points')">포인트</button>
+        <button type="button" class="tab-btn" data-tab="wlr" onclick="switchTab('wlr')">우승·준우승</button>
+      </div>
+      <div id="saveBadge" class="save-badge">저장 대기</div>
+    </nav>
+    <main id="boardMount" class="app"></main>
+  </div>
+
+  <script>
+    const DB_NAME = "boardgame_ranking_light_db";
+    const DB_STORE = "state";
+    const STATE_KEY = "linked_v1";
+    const LS_BACKUP_KEY = "boardgame_ranking_light_backup_v1";
+    const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
+
+    let activeTab = "week";
+
+    function makeId() {
+      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+      }
+      return `id_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function createDefaultDays() { return ["", "", "", "", "", "", ""]; }
+
+    function normalizeWeekPlayer(p, idx) {
+      const score = Number.isFinite(Number(p?.score)) ? Number(p.score) : 0;
+      const days = Array.isArray(p?.days) ? DAYS.map((_, i) => String(p.days[i] ?? "")) : createDefaultDays();
+      return {
+        id: p?.id || makeId(),
+        name: p?.name || `플레이어 ${idx + 1}`,
+        score,
+        avatar: p?.avatar || "",
+        days
+      };
+    }
+
+    function makeInitialState() {
+      const seed = [1, 2, 3].map(n => ({ id: makeId(), name: `플레이어 ${n}`, avatar: "" }));
+      return {
+        week: {
+          title: "보드게임 랭킹보드",
+          players: seed.map((s, i) => normalizeWeekPlayer({ ...s, score: 0 }, i)),
+          pctCalc: { a: "", b: "" },
+          addCalc: { a: "", b: "" }
+        },
+        points: {
+          title: "포인트 랭킹보드",
+          players: seed.map(s => ({ ...s, score: 0 })),
+          addCalc: { a: "", b: "" }
+        },
+        wlr: {
+          title: "우승·준우승 랭킹보드",
+          players: seed.map(s => ({ ...s, wins: 0, runnersUp: 0 }))
+        }
+      };
+    }
+
+    let state = makeInitialState();
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) return reject(new Error("no indexedDB"));
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function saveBackupToLocalStorage() {
+      try {
+        localStorage.setItem(LS_BACKUP_KEY, JSON.stringify({ ...state, savedAt: new Date().toISOString() }));
+      } catch {}
+    }
+
+    function loadBackupFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(LS_BACKUP_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    async function saveState() {
+      const badge = document.getElementById("saveBadge");
+      saveBackupToLocalStorage();
+      try {
+        const db = await openDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, "readwrite");
+          tx.objectStore(DB_STORE).put(state, STATE_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+        if (badge) badge.textContent = `저장됨 · ${new Date().toTimeString().slice(0, 5)}`;
+      } catch {
+        if (badge) badge.textContent = "백업 저장됨 · 확인 필요";
+      }
+    }
+
+    async function loadFromDB() {
+      try {
+        const db = await openDB();
+        const val = await new Promise((resolve, reject) => {
+          const tx = db.transaction(DB_STORE, "readonly");
+          const req = tx.objectStore(DB_STORE).get(STATE_KEY);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        return val || null;
+      } catch {
+        return null;
+      }
+    }
+
+    function parseSavedState(parsed) {
+      if (!parsed?.week || !Array.isArray(parsed.week.players)) return null;
+      const weekPlayers = parsed.week.players.map((p, i) => normalizeWeekPlayer(p, i));
+      return {
+        week: {
+          title: parsed.week.title || "보드게임 랭킹보드",
+          players: weekPlayers,
+          pctCalc: parsed.week.pctCalc || parsed.week.calc || { a: "", b: "" },
+          addCalc: parsed.week.addCalc || { a: "", b: "" }
+        },
+        points: {
+          title: parsed.points?.title || "포인트 랭킹보드",
+          players: Array.isArray(parsed.points?.players) ? parsed.points.players : [],
+          addCalc: parsed.points?.addCalc || parsed.points?.calc || { a: "", b: "" }
+        },
+        wlr: {
+          title: parsed.wlr?.title || "우승·준우승 랭킹보드",
+          players: Array.isArray(parsed.wlr?.players) ? parsed.wlr.players : []
+        }
+      };
+    }
+
+    function syncLinkedBoards() {
+      const prevPoints = new Map(state.points.players.map(p => [p.id, p]));
+      state.points.players = state.week.players.map(wp => {
+        const oldPts = prevPoints.get(wp.id);
+        return {
+          id: wp.id,
+          name: wp.name,
+          avatar: wp.avatar,
+          score: Number.isFinite(Number(oldPts?.score)) ? Number(oldPts.score) : 0
+        };
+      });
+
+      const prevWlr = new Map(state.wlr.players.map(p => [p.id, p]));
+      state.wlr.players = state.week.players.map(wp => {
+        const old = prevWlr.get(wp.id) || prevPoints.get(wp.id);
+        return {
+          id: wp.id,
+          name: wp.name,
+          avatar: wp.avatar,
+          wins: Math.max(0, Number(old?.wins) || 0),
+          runnersUp: Math.max(0, Number(old?.runnersUp) || 0)
+        };
+      });
+    }
+
+    function getPointsRankMap() {
+      const ranked = state.points.players
+        .map((p, i) => ({ ...p, _i: i }))
+        .sort((a, c) => (c.score - a.score) || (a._i - c._i));
+      const rankMap = new Map();
+      let r = 1;
+      ranked.forEach((p, idx) => {
+        if (idx > 0 && p.score < ranked[idx - 1].score) r = idx + 1;
+        rankMap.set(p.id, r);
+      });
+      return rankMap;
+    }
+
+    function commitTitle(val) {
+      const b = state[activeTab];
+      const next = val.trim() || b.title;
+      if (next === b.title) return;
+      b.title = next;
+      saveState();
+    }
+
+    function addPlayer() {
+      const idx = state.week.players.length;
+      const p = normalizeWeekPlayer({
+        id: makeId(),
+        name: `플레이어 ${idx + 1}`,
+        score: 0,
+        avatar: "",
+        days: createDefaultDays()
+      }, idx);
+      state.week.players.push(p);
+      syncLinkedBoards();
+      saveState();
+      render();
+    }
+
+    function removePlayer(id) {
+      state.week.players = state.week.players.filter(p => p.id !== id);
+      syncLinkedBoards();
+      saveState();
+      render();
+    }
+
+    function updateName(id, val) {
+      const next = val.trim() || "이름 없음";
+      const wp = state.week.players.find(p => p.id === id);
+      if (!wp || wp.name === next) return;
+      wp.name = next;
+      syncLinkedBoards();
+      saveState();
+      render();
+    }
+
+    function setWeekScore(id, val) {
+      const wp = state.week.players.find(p => p.id === id);
+      if (!wp) return;
+      const num = Number(val);
+      const nextScore = Number.isFinite(num) ? Math.max(0, Math.min(100, num)) : 0;
+      if (nextScore === wp.score) return;
+      wp.score = nextScore;
+      saveState();
+      render();
+    }
+
+    function updateDayNote(id, dayIdx, val) {
+      const wp = state.week.players.find(p => p.id === id);
+      if (!wp) return;
+      if (!Array.isArray(wp.days)) wp.days = createDefaultDays();
+      if (wp.days[dayIdx] === val) return;
+      wp.days[dayIdx] = val;
+      saveState();
+    }
+
+    function resetWeekly() {
+      const wp = state.week.players;
+      if (wp.length === 0) return;
+      if (!confirm("이번 주 요일 점수를 포인트에 누적하고,\n누적된 포인트 랭킹으로 우승·준우승을 반영한 뒤 요일을 리셋할까요?")) return;
+
+      const ptsMap = new Map(state.points.players.map(p => [p.id, Number(p.score) || 0]));
+      wp.forEach(p => {
+        const delta = Number(p.score) || 0;
+        ptsMap.set(p.id, Math.round(((ptsMap.get(p.id) || 0) + delta) * 100) / 100);
+      });
+      state.points.players = wp.map(p => ({
+        id: p.id, name: p.name, avatar: p.avatar, score: ptsMap.get(p.id) || 0
+      }));
+
+      const ptsRanked = state.points.players
+        .map((p, i) => ({ ...p, _i: i }))
+        .sort((a, c) => (c.score - a.score) || (a._i - c._i));
+      const rankMap = new Map();
+      let rank = 1;
+      ptsRanked.forEach((p, idx) => {
+        if (idx > 0 && p.score < ptsRanked[idx - 1].score) rank = idx + 1;
+        rankMap.set(p.id, rank);
+      });
+
+      const wlrMap = new Map(state.wlr.players.map(p => [p.id, p]));
+      wp.forEach(p => {
+        const r = rankMap.get(p.id);
+        const entry = wlrMap.get(p.id);
+        if (entry) {
+          if (r === 1) entry.wins = (Number(entry.wins) || 0) + 1;
+          if (r === 2) entry.runnersUp = (Number(entry.runnersUp) || 0) + 1;
+        }
+        p.score = 0;
+        p.days = createDefaultDays();
+      });
+
+      syncLinkedBoards();
+      saveState();
+      render();
+    }
+
+    function setRecord(id, field, val) {
+      const t = state.wlr.players.find(p => p.id === id);
+      if (!t) return;
+      const num = Number(val);
+      const n = Number.isFinite(num) ? Math.max(0, Math.floor(num)) : 0;
+      if (n === t[field]) return;
+      t[field] = n;
+      saveState();
+      render();
+    }
+
+    function setPointsScore(id, val) {
+      const t = state.points.players.find(p => p.id === id);
+      if (!t) return;
+      const num = Number(val);
+      const n = Number.isFinite(num) ? num : 0;
+      if (n === t.score) return;
+      t.score = n;
+      saveState();
+      render();
+    }
+
+    function handleAvatar(event, id) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 1024;
+          const minSide = Math.min(img.width, img.height);
+          const outSize = Math.min(minSide, maxSide);
+          const canvas = document.createElement("canvas");
+          canvas.width = outSize;
+          canvas.height = outSize;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, outSize, outSize);
+          const wp = state.week.players.find(p => p.id === id);
+          if (wp) {
+            wp.avatar = canvas.toDataURL("image/jpeg", 0.95);
+            syncLinkedBoards();
+            saveState();
+            render();
+          }
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function exportJSON() {
+      saveState();
+      const blob = new Blob([JSON.stringify({ ...state, savedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "boardgame_light_ranking.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const next = parseSavedState(parsed);
+          if (!next) throw new Error("형식 오류");
+          state = next;
+          syncLinkedBoards();
+          saveState();
+          render();
+        } catch {
+          alert("올바른 세이브 JSON 파일이 아닙니다.");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function loadImage(src) {
+      return new Promise(resolve => {
+        if (!src) return resolve(null);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function downloadCanvas(canvas, filename) {
+      const url = canvas.toDataURL("image/png");
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+    }
+
+    async function exportPng720() {
+      const tab = activeTab;
+      const b = state[tab];
+      const palette = {
+        bg: "#f4f6f9", panel: "#ffffff", card: "#eef2f6", line: "rgba(15,23,42,0.12)",
+        text: "#0f172a", muted: "#475569", score: "#0369a1", gold: "#eab308", goldText: "#111827",
+        silver: "#cbd5e1", silverText: "#0f172a", rankBg: "#f1f5f9", rankText: "#475569",
+        rankLine: "rgba(15,23,42,0.14)", boxBg: "#f8fafc", statBg: "#f8fafc",
+        blueStroke: "#2563eb", blueText: "#1e40af",
+        satStroke: "rgba(29,78,216,0.28)", sunStroke: "rgba(185,28,28,0.28)", emptyNote: "#94a3b8",
+        firstLine: "rgba(161, 98, 7, 0.28)", firstLabel: "#854d0e", firstNum: "#0f172a",
+        secondLine: "rgba(100, 116, 139, 0.28)", secondLabel: "#475569", secondNum: "#0f172a"
+      };
+      const SCALE = 2;
+      const width = 720;
+      const pad = 24;
+      const gap = 12;
+
+      if (tab === "week") {
+        const items = b.players.map((p, i) => ({ ...p, _i: i }));
+        const ptsRankMap = getPointsRankMap();
+        const headerH = 84, rowH = 198, count = Math.max(items.length, 1);
+        const height = pad * 2 + headerH + count * rowH + (count - 1) * gap;
+        const canvas = document.createElement("canvas");
+        canvas.width = width * SCALE; canvas.height = height * SCALE;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(SCALE, SCALE); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+        ctx.fillStyle = palette.bg; ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = palette.text; ctx.font = "800 32px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textBaseline = "middle";
+        ctx.fillText(b.title || "보드게임 랭킹보드", pad, pad + 22);
+        ctx.fillStyle = palette.muted; ctx.font = "700 22px -apple-system, 'Noto Sans KR', sans-serif";
+        ctx.fillText(`${items.length}명 · ${formatDateTime({ year: "numeric", month: "short", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" })}`, pad, pad + 58);
+
+        const imgs = await Promise.all(items.map(p => loadImage(p.avatar)));
+        items.forEach((p, i) => {
+          const rank = ptsRankMap.get(p.id) ?? 1;
+          const y = pad + headerH + i * (rowH + gap);
+          roundRect(ctx, pad, y, width - pad * 2, rowH, 16);
+          ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.line; ctx.lineWidth = 1.5; ctx.stroke();
+
+          const topH = 124, rx = pad + 14, ry = y + 14, rw = 50, rh = topH - 16;
+          roundRect(ctx, rx, ry, rw, rh, 12);
+          ctx.fillStyle = rank === 1 ? palette.gold : rank === 2 ? palette.silver : palette.rankBg; ctx.fill();
+          ctx.fillStyle = rank === 1 ? palette.goldText : rank === 2 ? palette.silverText : palette.rankText;
+          ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(String(rank), rx + rw / 2, ry + rh / 2 + 1); ctx.textAlign = "left";
+
+          const imgSize = rh, ix = rx + rw + 12, iy = ry;
+          ctx.save(); roundRect(ctx, ix, iy, imgSize, imgSize, 12); ctx.clip();
+          if (imgs[i]) ctx.drawImage(imgs[i], ix, iy, imgSize, imgSize);
+          else {
+            ctx.fillStyle = palette.card; ctx.fillRect(ix, iy, imgSize, imgSize);
+            ctx.fillStyle = palette.muted; ctx.font = "600 13px -apple-system, 'Noto Sans KR', sans-serif";
+            ctx.textAlign = "center"; ctx.fillText("NO PHOTO", ix + imgSize / 2, iy + imgSize / 2); ctx.textAlign = "left";
+          }
+          ctx.restore();
+
+          const boxW = 148, boxH = 64, boxX = width - pad - 14 - boxW, boxY = iy + (imgSize - boxH) / 2;
+          const nameX = ix + imgSize + 16, maxNameW = (boxX - 14) - nameX;
+          ctx.fillStyle = palette.text; ctx.font = "800 26px -apple-system, 'Noto Sans KR', sans-serif";
+          let label = p.name;
+          while (label.length > 1 && ctx.measureText(label).width > maxNameW) label = label.slice(0, -1);
+          if (label !== p.name) label += "…";
+          ctx.fillText(label, nameX, iy + imgSize / 2 + 1);
+
+          roundRect(ctx, boxX, boxY, boxW, boxH, 10);
+          ctx.fillStyle = palette.boxBg; ctx.fill(); ctx.strokeStyle = palette.blueStroke; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.fillStyle = palette.blueText; ctx.font = "900 28px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(String(p.score), boxX + boxW / 2, boxY + boxH / 2 + 2); ctx.textAlign = "left";
+
+          const gridX = pad + 14, gridY = y + topH + 4, gridW = width - (pad + 14) * 2, cellGap = 6, cellW = (gridW - cellGap * 6) / 7, cellH = 58;
+          DAYS.forEach((d, di) => {
+            const cx = gridX + di * (cellW + cellGap);
+            roundRect(ctx, cx, gridY, cellW, cellH, 8); ctx.fillStyle = palette.boxBg; ctx.fill();
+            ctx.strokeStyle = di === 6 ? palette.sunStroke : di === 5 ? palette.satStroke : palette.line; ctx.lineWidth = 1; ctx.stroke();
+            const note = String(p.days?.[di] ?? "").trim() || "-";
+            ctx.textAlign = "center"; ctx.fillStyle = note === "-" ? palette.emptyNote : palette.text;
+            let fontSize = 22; ctx.font = `900 ${fontSize}px -apple-system, 'Noto Sans KR', sans-serif`;
+            let nLabel = note;
+            while (fontSize > 13 && ctx.measureText(nLabel).width > cellW - 10) { fontSize -= 1; ctx.font = `900 ${fontSize}px -apple-system, 'Noto Sans KR', sans-serif`; }
+            while (nLabel.length > 1 && ctx.measureText(nLabel).width > cellW - 8) nLabel = nLabel.slice(0, -1);
+            if (nLabel !== note) nLabel += "…";
+            ctx.fillText(nLabel, cx + cellW / 2, gridY + cellH / 2 + 1); ctx.textAlign = "left";
+          });
+        });
+        downloadCanvas(canvas, `${(b.title || "ranking").replace(/\s+/g, "_")}_week_1440.png`);
+        return;
+      }
+
+      const ranked = tab === "wlr"
+        ? b.players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.wins - a.wins) || (c.runnersUp - a.runnersUp) || (a._i - c._i))
+        : b.players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.score - a.score) || (a._i - c._i));
+
+      const headerH = 86, rowH = 132, count = Math.max(ranked.length, 1);
+      const height = pad * 2 + headerH + count * rowH + (count - 1) * gap;
+      const canvas = document.createElement("canvas");
+      canvas.width = width * SCALE; canvas.height = height * SCALE;
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      ctx.fillStyle = palette.bg; ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = palette.text; ctx.font = "800 30px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textBaseline = "middle";
+      ctx.fillText(b.title || "랭킹보드", pad, pad + 22);
+      ctx.fillStyle = palette.muted; ctx.font = "700 20px -apple-system, 'Noto Sans KR', sans-serif";
+      ctx.fillText(`${ranked.length}명 · ${formatDateTime({ year: "numeric", month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" })}`, pad, pad + 60);
+
+      const imgs = await Promise.all(ranked.map(p => loadImage(p.avatar)));
+      let rank = 1;
+      ranked.forEach((p, i) => {
+        if (i > 0) {
+          const prev = ranked[i - 1];
+          const diff = tab === "wlr" ? (p.wins < prev.wins || (p.wins === prev.wins && p.runnersUp < prev.runnersUp)) : (p.score < prev.score);
+          if (diff) rank = i + 1;
+        }
+        const y = pad + headerH + i * (rowH + gap);
+        roundRect(ctx, pad, y, width - pad * 2, rowH, 16);
+        ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.line; ctx.lineWidth = 1.5; ctx.stroke();
+
+        const rx = pad + 14, ry = y + 18, rw = 54, rh = rowH - 36;
+        roundRect(ctx, rx, ry, rw, rh, 12);
+        ctx.fillStyle = rank === 1 ? palette.gold : rank === 2 ? palette.silver : palette.rankBg; ctx.fill();
+        ctx.fillStyle = rank === 1 ? palette.goldText : rank === 2 ? palette.silverText : palette.rankText;
+        ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(String(rank), rx + rw / 2, ry + rh / 2 + 1); ctx.textAlign = "left";
+
+        const imgSize = rowH - 24, ix = rx + rw + 14, iy = y + 12;
+        ctx.save(); roundRect(ctx, ix, iy, imgSize, imgSize, 12); ctx.clip();
+        if (imgs[i]) ctx.drawImage(imgs[i], ix, iy, imgSize, imgSize);
+        else {
+          ctx.fillStyle = palette.card; ctx.fillRect(ix, iy, imgSize, imgSize);
+          ctx.fillStyle = palette.muted; ctx.font = "600 14px -apple-system, 'Noto Sans KR', sans-serif";
+          ctx.textAlign = "center"; ctx.fillText("NO PHOTO", ix + imgSize / 2, iy + imgSize / 2); ctx.textAlign = "left";
+        }
+        ctx.restore();
+
+        if (tab === "wlr") {
+          const rightEdge = width - pad - 14, boxW = 90, boxGap = 12, boxH = rowH - 32, boxY = y + 16, x2 = rightEdge - boxW, x1 = x2 - boxGap - boxW;
+          roundRect(ctx, x1, boxY, boxW, boxH, 12); ctx.fillStyle = palette.statBg; ctx.fill(); ctx.strokeStyle = palette.firstLine; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = palette.firstLabel; ctx.font = "800 15px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("1st", x1 + boxW / 2, boxY + 22);
+          ctx.fillStyle = palette.firstNum; ctx.font = "900 40px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(String(p.wins), x1 + boxW / 2, boxY + 64);
+
+          roundRect(ctx, x2, boxY, boxW, boxH, 12); ctx.fillStyle = palette.statBg; ctx.fill(); ctx.strokeStyle = palette.secondLine; ctx.lineWidth = 1; ctx.stroke();
+          ctx.fillStyle = palette.secondLabel; ctx.font = "800 15px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("2nd", x2 + boxW / 2, boxY + 22);
+          ctx.fillStyle = palette.secondNum; ctx.font = "900 40px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(String(p.runnersUp), x2 + boxW / 2, boxY + 64); ctx.textAlign = "left";
+
+          const nameX = ix + imgSize + 14, maxNameW = x1 - 14 - nameX;
+          ctx.fillStyle = palette.text; ctx.font = "800 26px -apple-system, 'Noto Sans KR', sans-serif";
+          let label = p.name;
+          while (label.length > 1 && ctx.measureText(label).width > maxNameW) label = label.slice(0, -1);
+          if (label !== p.name) label += "…";
+          ctx.fillText(label, nameX, y + rowH / 2 + 1);
+        } else {
+          ctx.fillStyle = palette.score; ctx.font = "900 38px -apple-system, 'Noto Sans KR', sans-serif";
+          ctx.textAlign = "right"; ctx.fillText(String(p.score), width - pad - 22, y + rowH / 2 + 1); ctx.textAlign = "left";
+
+          const nameX = ix + imgSize + 18, maxNameW = (width - pad - 125) - nameX;
+          ctx.fillStyle = palette.text; ctx.font = "800 28px -apple-system, 'Noto Sans KR', sans-serif";
+          let label = p.name;
+          while (label.length > 1 && ctx.measureText(label).width > maxNameW) label = label.slice(0, -1);
+          if (label !== p.name) label += "…";
+          ctx.fillText(label, nameX, y + rowH / 2 + 1);
+        }
+      });
+      downloadCanvas(canvas, `${(b.title || "ranking").replace(/\s+/g, "_")}_${tab}_1440.png`);
+    }
+
+    function updatePctCalc() {
+      const aEl = document.getElementById("pctValue"), tEl = document.getElementById("pctTotal"), out = document.getElementById("pctResult");
+      if (!aEl || !tEl || !out) return;
+      state.week.pctCalc.a = aEl.value; state.week.pctCalc.b = tEl.value;
+      const val = Number(aEl.value), total = Number(tEl.value);
+      out.textContent = (!Number.isFinite(val) || !Number.isFinite(total) || total === 0) ? "0%" : `${Math.round((val / total) * 10000) / 100}%`;
+    }
+    function resetWeekCalcs() {
+      state.week.pctCalc = { a: "", b: "" };
+      state.week.addCalc = { a: "", b: "" };
+      render();
+      document.getElementById("pctValue")?.focus();
+    }
+    function updateAddCalc() {
+      const b = state[activeTab];
+      if (!b?.addCalc) return;
+      const aEl = document.getElementById("calcA"), bEl = document.getElementById("calcB"), out = document.getElementById("calcResult");
+      if (!aEl || !bEl || !out) return;
+      b.addCalc.a = aEl.value; b.addCalc.b = bEl.value;
+      const a = Number(aEl.value), c = Number(bEl.value);
+      out.textContent = String((Number.isFinite(a) ? a : 0) + (Number.isFinite(c) ? c : 0));
+    }
+    function formatDateTime(opts) { return new Date().toLocaleString("ko-KR", opts); }
+
+    function render() {
+      const mount = document.getElementById("boardMount");
+      const b = state[activeTab];
+      const metaText = `${b.players.length}명 · ${formatDateTime({ year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`;
+
+      let extraBar = "", extraAction = "";
+      if (activeTab === "week") {
+        extraAction = `<button class="btn-reset" onclick="resetWeekly()" title="요일 점수를 포인트에 누적하고 포인트 랭킹으로 우승·준우승 반영 후 리셋">주간 리셋</button>`;
+        extraBar = `
+          <div class="calcbar" aria-label="계산기">
+            <div class="calc-group">
+              <span class="calc-label">퍼센트</span>
+              <input id="pctValue" type="number" step="any" class="calc-input" placeholder="수치" value="${esc(b.pctCalc.a)}" oninput="updatePctCalc()" />
+              <span class="calc-op">/</span>
+              <input id="pctTotal" type="number" step="any" class="calc-input" placeholder="총수" value="${esc(b.pctCalc.b)}" oninput="updatePctCalc()" />
+              <span class="calc-op">=</span>
+              <div id="pctResult" class="calc-result">0%</div>
+            </div>
+            <div class="calc-divider"></div>
+            <div class="calc-group">
+              <span class="calc-label">더하기</span>
+              <input id="calcA" type="number" step="any" class="calc-input" placeholder="0" value="${esc(b.addCalc.a)}" oninput="updateAddCalc()" />
+              <span class="calc-op">+</span>
+              <input id="calcB" type="number" step="any" class="calc-input" placeholder="0" value="${esc(b.addCalc.b)}" oninput="updateAddCalc()" />
+              <span class="calc-op">=</span>
+              <div id="calcResult" class="calc-result">0</div>
+            </div>
+            <button type="button" class="calc-reset" onclick="resetWeekCalcs()">리셋</button>
+          </div>
+        `;
+      }
+
+      mount.innerHTML = `
+        <div class="topbar">
+          <div class="title-wrap">
+            <input id="boardTitle" class="board-title" value="${esc(b.title)}" onchange="commitTitle(this.value)" />
+            <div id="boardMeta" class="board-meta">${metaText}</div>
+          </div>
+          <div class="actions">
+            <button class="btn-primary" onclick="addPlayer()">+ 추가</button>
+            <button onclick="exportJSON()">세이브</button>
+            <button onclick="document.getElementById('importFile').click()">불러오기</button>
+            <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importJSON(event)" />
+            <button onclick="exportPng720()">이미지 저장</button>
+            ${extraAction}
+          </div>
+        </div>
+        ${extraBar}
+        <div id="list" class="list"></div>
+      `;
+
+      if (activeTab === "week") { updatePctCalc(); updateAddCalc(); }
+
+      const list = document.getElementById("list"), players = b.players;
+      if (players.length === 0) { list.innerHTML = `<div class="empty">"+ 추가"를 눌러 플레이어를 넣어주세요.</div>`; return; }
+
+      if (activeTab === "week") {
+        const ptsRankMap = getPointsRankMap();
+        players.forEach(p => {
+          const rank = ptsRankMap.get(p.id) ?? 1, rankCls = rank <= 2 ? `rank-${rank}` : "";
+          const daysHtml = DAYS.map((d, di) => `<div class="day-cell"><div class="day-head">${d}</div><input class="day-note" value="${esc(p.days?.[di] ?? "")}" placeholder="-" aria-label="${esc(p.name)} ${d}요일 메모" onchange="updateDayNote('${p.id}', ${di}, this.value)" /></div>`).join("");
+          const row = document.createElement("div");
+          row.className = "week-row";
+          row.innerHTML = `
+            <div class="row-top">
+              <div class="rank ${rankCls}" title="포인트 탭 기준 등수">${rank}</div>
+              <label class="avatar" title="클릭해서 사진 첨부">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" onchange="handleAvatar(event, '${p.id}')" /></label>
+              <div class="meta">
+                <input class="name" value="${esc(p.name)}" aria-label="이름" onchange="updateName('${p.id}', this.value)" />
+                <div class="single-score-wrap">
+                  <input type="number" min="0" max="100" class="score-single" value="${p.score}" aria-label="결산 점수" onchange="setWeekScore('${p.id}', this.value)" />
+                </div>
+              </div>
+            </div>
+            <div class="week-grid">${daysHtml}</div>
+            <button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>
+          `;
+          list.appendChild(row);
+        });
+        return;
+      }
+
+      if (activeTab === "points") {
+        const ranked = players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.score - a.score) || (a._i - c._i));
+        let rank = 1;
+        ranked.forEach((p, idx) => {
+          if (idx > 0 && p.score < ranked[idx - 1].score) rank = idx + 1;
+          const rankCls = rank <= 2 ? `rank-${rank}` : "";
+          const row = document.createElement("div");
+          row.className = "pts-row";
+          row.innerHTML = `
+            <div class="rank ${rankCls}">${rank}</div>
+            <label class="avatar" title="클릭해서 사진 첨부">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" onchange="handleAvatar(event, '${p.id}')" /></label>
+            <div class="meta">
+              <input type="number" class="score" value="${p.score}" aria-label="점수" onchange="setPointsScore('${p.id}', this.value)" />
+              <input class="name" value="${esc(p.name)}" aria-label="이름" onchange="updateName('${p.id}', this.value)" />
+            </div>
+            <button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>
+          `;
+          list.appendChild(row);
+        });
+        return;
+      }
+
+      const ranked = players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.wins - a.wins) || (c.runnersUp - a.runnersUp) || (a._i - c._i));
+      let rank = 1;
+      ranked.forEach((p, idx) => {
+        if (idx > 0 && (p.wins < ranked[idx - 1].wins || (p.wins === ranked[idx - 1].wins && p.runnersUp < ranked[idx - 1].runnersUp))) rank = idx + 1;
+        const rankCls = rank <= 2 ? `rank-${rank}` : "";
+        const row = document.createElement("div");
+        row.className = "wlr-row";
+        row.innerHTML = `
+          <div class="rank ${rankCls}">${rank}</div>
+          <label class="avatar" title="클릭해서 사진 첨부">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" onchange="handleAvatar(event, '${p.id}')" /></label>
+          <div class="wlr-meta">
+            <input class="wlr-name" value="${esc(p.name)}" aria-label="이름" onchange="updateName('${p.id}', this.value)" />
+            <div class="wlr-stats">
+              <div class="wlr-card wlr-card-1st">
+                <span class="wlr-label">1st</span>
+                <input type="number" min="0" class="wlr-input" value="${p.wins}" aria-label="우승 횟수" onchange="setRecord('${p.id}', 'wins', this.value)" />
+              </div>
+              <div class="wlr-card wlr-card-2nd">
+                <span class="wlr-label">2nd</span>
+                <input type="number" min="0" class="wlr-input" value="${p.runnersUp}" aria-label="준우승 횟수" onchange="setRecord('${p.id}', 'runnersUp', this.value)" />
+              </div>
+            </div>
+          </div>
+          <button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    function switchTab(tab) {
+      if (!state[tab]) return;
+      activeTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+      render();
+    }
+
+    function esc(str) { return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+
+    window.addEventListener("pagehide", () => { saveBackupToLocalStorage(); saveState(); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") { saveBackupToLocalStorage(); saveState(); }
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
+    (async () => {
+      const dbRaw = await loadFromDB();
+      const lsRaw = loadBackupFromLocalStorage();
+      const dbSaved = parseSavedState(dbRaw);
+      const lsSaved = parseSavedState(lsRaw);
+
+      const dbTime = Date.parse(dbRaw?.savedAt || "") || 0;
+      const lsTime = Date.parse(lsRaw?.savedAt || "") || 0;
+
+      const chosen = (lsSaved && (!dbSaved || lsTime > dbTime)) ? lsSaved : (dbSaved || lsSaved);
+      if (chosen) {
+        state = chosen;
+        syncLinkedBoards();
+      }
+      render();
+      await saveState();
+    })();
+  </script>
+</body>
+</html>
+
