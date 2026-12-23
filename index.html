@@ -284,9 +284,9 @@
       });
     }
 
-    function saveBackupToLocalStorage() {
+    function saveBackupToLocalStorage(savedAt = new Date().toISOString()) {
       try {
-        localStorage.setItem(LS_BACKUP_KEY, JSON.stringify({ ...state, savedAt: new Date().toISOString() }));
+        localStorage.setItem(LS_BACKUP_KEY, JSON.stringify({ ...state, savedAt }));
       } catch {}
     }
 
@@ -301,12 +301,13 @@
 
     async function saveState() {
       const badge = document.getElementById("saveBadge");
-      saveBackupToLocalStorage();
+      const savedAt = new Date().toISOString();
+      saveBackupToLocalStorage(savedAt);
       try {
         const db = await openDB();
         await new Promise((resolve, reject) => {
           const tx = db.transaction(DB_STORE, "readwrite");
-          tx.objectStore(DB_STORE).put(state, STATE_KEY);
+          tx.objectStore(DB_STORE).put({ ...state, savedAt }, STATE_KEY);
           tx.oncomplete = () => resolve();
           tx.onerror = () => reject(tx.error);
         });
