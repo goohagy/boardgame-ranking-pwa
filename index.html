@@ -1142,7 +1142,7 @@
               <input type="number" step="1" class="score" value="${formatDisplayScore(p.score)}" aria-label="점수" onchange="setPointsScore('${p.id}', this.value)" />
               <div class="name-row">
                 <input class="name" value="${esc(p.name)}" aria-label="이름" onchange="updateName('${p.id}', this.value)" />
-                ${p.isSpecial ? `<span class="special-badge">스페셜</span>` : ""}
+                ${p.isSpecial ? `<span class="special-badge">User</span>` : ""}
               </div>
             </div>
             <button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>
@@ -1165,7 +1165,7 @@
           <div class="wlr-meta">
             <div class="name-row">
               <input class="wlr-name" value="${esc(p.name)}" aria-label="이름" onchange="updateName('${p.id}', this.value)" />
-              ${p.isSpecial ? `<span class="special-badge">스페셜</span>` : ""}
+              ${p.isSpecial ? `<span class="special-badge">User</span>` : ""}
             </div>
             <div class="wlr-stats">
               <div class="wlr-card wlr-card-1st">
