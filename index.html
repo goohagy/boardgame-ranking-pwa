@@ -24,8 +24,6 @@
       --blue-text: #1e40af;
       --special-bg: #ffffff;
       --special-line: rgba(15, 23, 42, 0.12);
-      --calc-bg: rgba(2, 132, 199, 0.08);
-      --calc-line: rgba(2, 132, 199, 0.28);
       --reset-line: rgba(220, 38, 38, 0.35);
       --reset-text: #b91c1c;
       --stat-bg: #f1f5f9;
@@ -84,26 +82,6 @@
     .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
     .btn-special { background: var(--card); color: var(--text); border-color: var(--line); }
     .btn-reset { border-color: var(--reset-line); color: var(--reset-text); }
-    .calcbar {
-      width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px;
-    }
-    .calc-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .calc-divider { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
-    .calc-label { font-size: 13px; font-weight: 700; color: var(--muted); margin-right: 2px; }
-    .calc-input {
-      height: 36px; width: 96px; text-align: center; font-size: 15px;
-      border-radius: 8px; border: 1px solid var(--line);
-      background: var(--bg); color: var(--text); font-weight: 800; padding: 0 8px;
-    }
-    .calc-input:focus { outline: none; border-color: var(--accent); }
-    .calc-op { font-size: 18px; font-weight: 900; color: var(--muted); user-select: none; }
-    .calc-result {
-      min-width: 88px; height: 36px; padding: 0 10px; border-radius: 8px;
-      border: 1px solid var(--calc-line); background: var(--calc-bg); color: var(--score-text);
-      font-size: 16px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
-    }
-    .calc-reset { height: 36px; padding: 0 12px; font-size: 13px; margin-left: auto; }
     .list { width: 100%; flex: 1; display: flex; flex-direction: column; gap: 10px; }
     .rank {
       height: 100%; min-height: 76px; border-radius: 10px; display: grid; place-items: center;
@@ -119,7 +97,7 @@
     .avatar input[type="file"] { display: none; }
     .name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .name {
-      width: 100%; background: transparent; border: 1px solid transparent; border-radius: 8px;
+      flex: 1 1 auto; min-width: 0; width: 100%; background: transparent; border: 1px solid transparent; border-radius: 8px;
       color: var(--text); font-size: clamp(18px, 2.2vw, 25px); font-weight: 800; padding: 2px 6px;
     }
     .name:focus { outline: none; border-color: var(--accent); background: rgba(15, 23, 42, 0.04); }
@@ -170,6 +148,14 @@
     .day-cell:nth-child(6) .day-head { color: var(--sat-text); }
     .day-cell:nth-child(7) .day-head { color: var(--sun-text); }
 
+    .mode-btn {
+      flex-shrink: 0; margin-left: auto; padding: 3px 8px; font-size: 11px; font-weight: 900; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); color: var(--muted); line-height: 1.25;
+    }
+    .mode-btn.is-hard {
+      background: rgba(220, 38, 38, 0.10); border-color: rgba(220, 38, 38, 0.45); color: var(--red-text);
+    }
+
     .wlr-row {
       position: relative; width: 100%; display: grid;
       grid-template-columns: 54px clamp(112px, 18vw, 164px) minmax(0, 1fr);
@@ -211,7 +197,6 @@
       padding: 4px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--score-text);
     }
     @media (max-width: 640px) {
-      .calc-divider { display: none; }
       .wlr-row { grid-template-columns: 44px clamp(88px, 24vw, 114px) minmax(0, 1fr); gap: 10px; padding: 10px 32px 10px 10px; }
       .wlr-stats { gap: 6px; }
       .wlr-card { min-height: 70px; padding: 6px 4px; }
@@ -227,8 +212,6 @@
       .day-sub { height: 32px; font-size: 15px; padding: 2px 1px; }
       .pts-row { grid-template-columns: 44px clamp(92px, 26vw, 118px) minmax(0, 1fr); gap: 10px; padding: 10px 32px 10px 10px; }
       .score { max-width: none; height: 46px; font-size: 26px; }
-      .calc-input { flex: 1; min-width: 68px; }
-      .calc-reset { margin-left: 0; }
     }
   </style>
 </head>
@@ -271,11 +254,58 @@
       return Math.max(0, v);
     }
 
+    function parseLeadingNumber(str) {
+      const match = String(str ?? "").trim().match(/^-?\d+(\.\d+)?/);
+      if (!match) return null;
+      const n = Number(match[0]);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function hasAnyCompleteDayPair(wp) {
+      return DAYS.some((_, i) => {
+        const top = parseLeadingNumber(wp?.topNotes?.[i]);
+        const bottom = parseLeadingNumber(wp?.bottomNotes?.[i]);
+        return top !== null && bottom !== null && top > 0;
+      });
+    }
+
+    function recalculateWeekFromDays(wp) {
+      if (!wp || wp.isSpecial) return;
+
+      const exp = wp.hardMode ? 3 : 2;
+      let dayCount = 0;
+      let blueSum = 0;
+      let redSum = 0;
+
+      for (let i = 0; i < DAYS.length; i++) {
+        const target = parseLeadingNumber(wp.topNotes?.[i]);
+        const actual = parseLeadingNumber(wp.bottomNotes?.[i]);
+        if (target === null || actual === null || target <= 0) continue;
+
+        const r = Math.max(0, Math.min(1, clampNonNeg(actual) / target));
+        const blue = 100 * Math.pow(r, exp);
+        const red = 100 - blue;
+
+        blueSum += blue;
+        redSum += red;
+        dayCount += 1;
+      }
+
+      if (dayCount === 0) {
+        wp.redScore = 0;
+        wp.blueScore = 0;
+        return;
+      }
+
+      wp.blueScore = blueSum / dayCount;
+      wp.redScore = redSum / dayCount;
+    }
+
     function getPairPercents(redVal, blueVal) {
       const r = clampNonNeg(redVal);
       const b = clampNonNeg(blueVal);
       const sum = r + b;
-      if (sum <= 0) return { redPct: 50, bluePct: 50 };
+      if (sum <= 0) return { redPct: 0, bluePct: 0 };
       const redPct = (r / sum) * 100;
       const bluePct = 100 - redPct;
       return { redPct, bluePct };
@@ -289,8 +319,7 @@
 
     function normalizeWeekPlayer(p, idx) {
       const isSpecial = Boolean(p?.isSpecial);
-      const redScore = clampNonNeg(p?.redScore ?? p?.score ?? 0);
-      const blueScore = clampNonNeg(p?.blueScore ?? 0);
+      const hardMode = Boolean(p?.hardMode);
       const topNotes = Array.isArray(p?.topNotes)
         ? DAYS.map((_, i) => String(p.topNotes[i] ?? ""))
         : createDefaultDays();
@@ -298,52 +327,57 @@
         ? DAYS.map((_, i) => String(p.bottomNotes[i] ?? ""))
         : (Array.isArray(p?.days) ? DAYS.map((_, i) => String(p.days[i] ?? "")) : createDefaultDays());
 
-      return {
+      const normalized = {
         id: p?.id || makeId(),
         name: p?.name || (isSpecial ? `스페셜 ${idx + 1}` : `플레이어 ${idx + 1}`),
         isSpecial,
-        redScore,
-        blueScore,
+        hardMode,
+        redScore: clampNonNeg(p?.redScore ?? p?.score ?? 0),
+        blueScore: clampNonNeg(p?.blueScore ?? 0),
         avatar: p?.avatar || "",
         topNotes,
         bottomNotes
       };
+
+      if (!isSpecial && hasAnyCompleteDayPair(normalized)) {
+        recalculateWeekFromDays(normalized);
+      }
+      return normalized;
     }
 
     function getSpecialBluePercent(players) {
       const normalPlayers = players.filter(p => !p.isSpecial);
-      if (normalPlayers.length === 0) return 50;
-      const totalBluePct = normalPlayers.reduce((sum, p) => {
+      if (normalPlayers.length === 0) return 0;
+      const activePlayers = normalPlayers.filter(p => (clampNonNeg(p.redScore) + clampNonNeg(p.blueScore)) > 0);
+      if (activePlayers.length === 0) return 0;
+      const totalBluePct = activePlayers.reduce((sum, p) => {
         const pair = getPairPercents(p.redScore, p.blueScore);
         return sum + pair.bluePct;
       }, 0);
-      return totalBluePct / normalPlayers.length;
+      return totalBluePct / activePlayers.length;
     }
 
     function getSpecialPercents(players) {
       const bluePct = getSpecialBluePercent(players);
-      const redPct = 100 - bluePct;
+      const redPct = bluePct > 0 ? (100 - bluePct) : 0;
       return { redPct, bluePct };
     }
 
     function getEffectiveWeekScore(p, players) {
       if (p.isSpecial) return getSpecialPercents(players).bluePct;
-      return getPairPercents(p.redScore, p.blueScore).redPct;
+      return getPairPercents(p.redScore, p.blueScore).bluePct;
     }
 
     function makeInitialState() {
-      const seed = [1, 2, 3].map(n => ({ id: makeId(), name: `플레이어 ${n}`, avatar: "", isSpecial: false }));
+      const seed = [1, 2, 3].map(n => ({ id: makeId(), name: `플레이어 ${n}`, avatar: "", isSpecial: false, hardMode: false }));
       return {
         week: {
           title: "보드게임 랭킹보드",
-          players: seed.map((s, i) => normalizeWeekPlayer({ ...s, redScore: 0, blueScore: 0 }, i)),
-          pctCalc: { a: "", b: "" },
-          addCalc: { a: "", b: "" }
+          players: seed.map((s, i) => normalizeWeekPlayer({ ...s, redScore: 0, blueScore: 0 }, i))
         },
         points: {
           title: "포인트 랭킹보드",
-          players: seed.map(s => ({ ...s, score: 0 })),
-          addCalc: { a: "", b: "" }
+          players: seed.map(s => ({ ...s, score: 0 }))
         },
         wlr: {
           title: "우승·준우승 랭킹보드",
@@ -446,14 +480,11 @@
       return {
         week: {
           title: parsed.week.title || "보드게임 랭킹보드",
-          players: weekPlayers,
-          pctCalc: parsed.week.pctCalc || parsed.week.calc || { a: "", b: "" },
-          addCalc: parsed.week.addCalc || { a: "", b: "" }
+          players: weekPlayers
         },
         points: {
           title: parsed.points?.title || "포인트 랭킹보드",
-          players: Array.isArray(parsed.points?.players) ? parsed.points.players : [],
-          addCalc: parsed.points?.addCalc || parsed.points?.calc || { a: "", b: "" }
+          players: Array.isArray(parsed.points?.players) ? parsed.points.players : []
         },
         wlr: {
           title: parsed.wlr?.title || "우승·준우승 랭킹보드",
@@ -520,6 +551,7 @@
         id: makeId(),
         name: isSpecial ? `스페셜 ${idx + 1}` : `플레이어 ${idx + 1}`,
         isSpecial,
+        hardMode: false,
         redScore: 0,
         blueScore: 0,
         avatar: "",
@@ -551,6 +583,16 @@
       render();
     }
 
+    function toggleHardMode(id) {
+      const wp = state.week.players.find(p => p.id === id);
+      if (!wp || wp.isSpecial) return;
+      pushUndoSnapshot();
+      wp.hardMode = !wp.hardMode;
+      recalculateWeekFromDays(wp);
+      saveState();
+      render();
+    }
+
     function setWeekRedPercent(id, val) {
       const wp = state.week.players.find(p => p.id === id);
       if (!wp || wp.isSpecial) return;
@@ -577,28 +619,6 @@
       render();
     }
 
-    function parseLeadingNumber(str) {
-      const match = String(str ?? "").trim().match(/^-?\d+(\.\d+)?/);
-      if (!match) return null;
-      const n = Number(match[0]);
-      return Number.isFinite(n) ? n : null;
-    }
-
-    function applyDayRatioScores(wp, dayIdx) {
-      if (wp.isSpecial) return;
-      const total = parseLeadingNumber(wp.topNotes?.[dayIdx]);
-      const value = parseLeadingNumber(wp.bottomNotes?.[dayIdx]);
-      if (total === null || value === null || total === 0) return;
-
-      const ratio = Math.max(0, Math.min(1, value / total));
-      const blueShare = ratio * 100;
-      const redShare = 100 - blueShare;
-
-      const cur = getPairPercents(wp.redScore, wp.blueScore);
-      wp.redScore = (cur.redPct + redShare) / 2;
-      wp.blueScore = (cur.bluePct + blueShare) / 2;
-    }
-
     function updateDayNote(id, kind, dayIdx, val) {
       const wp = state.week.players.find(p => p.id === id);
       if (!wp || wp.isSpecial) return;
@@ -607,16 +627,13 @@
       pushUndoSnapshot();
       if (kind === "top") {
         wp.topNotes[dayIdx] = val;
-        saveState();
-        render();
-        return;
+      } else {
+        wp.bottomNotes[dayIdx] = val;
       }
-      wp.bottomNotes[dayIdx] = val;
-      applyDayRatioScores(wp, dayIdx);
+      recalculateWeekFromDays(wp);
       saveState();
       render();
     }
-
     function resetWeekly() {
       const wp = state.week.players;
       if (wp.length === 0) return;
@@ -1007,29 +1024,6 @@
       downloadCanvas(canvas, `${(b.title || "ranking").replace(/\s+/g, "_")}_${tab}_1440.png`);
     }
 
-    function updatePctCalc() {
-      const aEl = document.getElementById("pctValue"), tEl = document.getElementById("pctTotal"), out = document.getElementById("pctResult");
-      if (!aEl || !tEl || !out) return;
-      state.week.pctCalc.a = aEl.value; state.week.pctCalc.b = tEl.value;
-      const val = Number(aEl.value), total = Number(tEl.value);
-      out.textContent = (!Number.isFinite(val) || !Number.isFinite(total) || total === 0) ? "0" : `${Math.round((val / total) * 10000) / 100}`;
-    }
-    function resetWeekCalcs() {
-      pushUndoSnapshot();
-      state.week.pctCalc = { a: "", b: "" };
-      state.week.addCalc = { a: "", b: "" };
-      render();
-      document.getElementById("pctValue")?.focus();
-    }
-    function updateAddCalc() {
-      const b = state[activeTab];
-      if (!b?.addCalc) return;
-      const aEl = document.getElementById("calcA"), bEl = document.getElementById("calcB"), out = document.getElementById("calcResult");
-      if (!aEl || !bEl || !out) return;
-      b.addCalc.a = aEl.value; b.addCalc.b = bEl.value;
-      const a = Number(aEl.value), c = Number(bEl.value);
-      out.textContent = String((Number.isFinite(a) ? a : 0) + (Number.isFinite(c) ? c : 0));
-    }
     function formatDateTime(opts) { return new Date().toLocaleString("ko-KR", opts); }
 
     function render() {
@@ -1037,7 +1031,7 @@
       const b = state[activeTab];
       const metaText = `${b.players.length}명 · ${formatDateTime({ year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`;
 
-      let extraBar = "", extraAction = "", extraAddButtons = `<button class="btn-primary" onclick="addPlayer(false)">+ 추가</button>`;
+      let extraAction = "", extraAddButtons = `<button class="btn-primary" onclick="addPlayer(false)">+ 추가</button>`;
       const undoDisabled = undoStack.length === 0 ? "disabled" : "";
       const undoTitle = undoStack.length > 0 ? `되돌리기 (${undoStack.length}/${UNDO_LIMIT}단계)` : "되돌릴 기록 없음";
 
@@ -1046,28 +1040,6 @@
         const specialBtnAttr = hasSpecial ? `disabled title="스페셜 캐릭터는 1개만 만들 수 있습니다."` : `title="스페셜 캐릭터 추가 (최대 1개)"`;
         extraAddButtons += `<button class="btn-special" onclick="addPlayer(true)" ${specialBtnAttr}>+ 스페셜</button>`;
         extraAction = `<button class="btn-reset" onclick="resetWeekly()" title="요일 점수를 포인트에 누적하고 포인트 랭킹으로 우승·준우승 반영 후 리셋">주간 리셋</button>`;
-        extraBar = `
-          <div class="calcbar" aria-label="계산기">
-            <div class="calc-group">
-              <span class="calc-label">비율</span>
-              <input id="pctValue" type="number" step="any" class="calc-input" placeholder="수치" value="${esc(b.pctCalc.a)}" oninput="updatePctCalc()" />
-              <span class="calc-op">/</span>
-              <input id="pctTotal" type="number" step="any" class="calc-input" placeholder="총수" value="${esc(b.pctCalc.b)}" oninput="updatePctCalc()" />
-              <span class="calc-op">=</span>
-              <div id="pctResult" class="calc-result">0</div>
-            </div>
-            <div class="calc-divider"></div>
-            <div class="calc-group">
-              <span class="calc-label">더하기</span>
-              <input id="calcA" type="number" step="any" class="calc-input" placeholder="0" value="${esc(b.addCalc.a)}" oninput="updateAddCalc()" />
-              <span class="calc-op">+</span>
-              <input id="calcB" type="number" step="any" class="calc-input" placeholder="0" value="${esc(b.addCalc.b)}" oninput="updateAddCalc()" />
-              <span class="calc-op">=</span>
-              <div id="calcResult" class="calc-result">0</div>
-            </div>
-            <button type="button" class="calc-reset" onclick="resetWeekCalcs()">리셋</button>
-          </div>
-        `;
       }
 
       const tailButtons = `
@@ -1090,11 +1062,8 @@
             ${tailButtons}
           </div>
         </div>
-        ${extraBar}
         <div id="list" class="list"></div>
       `;
-
-      if (activeTab === "week") { updatePctCalc(); updateAddCalc(); }
 
       const list = document.getElementById("list"), players = b.players;
       if (players.length === 0) { list.innerHTML = `<div class="empty">"+ 추가"를 눌러 플레이어를 넣어주세요.</div>`; return; }
@@ -1117,6 +1086,10 @@
               </div>
             `).join("")}</div>
           `;
+
+          const modeBtnHtml = p.isSpecial
+            ? ""
+            : `<button type="button" class="mode-btn${p.hardMode ? " is-hard" : ""}" onclick="toggleHardMode('${p.id}')" title="클릭해 이지(제곱) / 하드(세제곱) 전환">${p.hardMode ? "HARD" : "EASY"}</button>`;
 
           const scoreAreaHtml = p.isSpecial
             ? `
@@ -1141,6 +1114,7 @@
               <div class="meta">
                 <div class="name-row">
                   <input class="name" value="${esc(p.name)}" aria-label="이름" onchange="updateName('${p.id}', this.value)" />
+                  ${modeBtnHtml}
                 </div>
                 ${scoreAreaHtml}
               </div>
@@ -1250,6 +1224,4 @@
   </script>
 </body>
 </html>
-
-
 
