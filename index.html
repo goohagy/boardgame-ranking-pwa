@@ -140,10 +140,13 @@
       position: relative; width: 100%; display: flex; flex-direction: column; gap: 10px;
       background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 38px 12px 10px;
     }
-    .week-row.is-special { background: var(--special-bg); border-color: var(--special-line); }
+    .week-row.is-special { background: var(--special-bg); border-color: var(--special-line); padding-bottom: 10px; }
     .row-top { width: 100%; display: grid; grid-template-columns: 54px clamp(96px, 15vw, 128px) minmax(0, 1fr); gap: 12px; align-items: center; }
     .meta { min-width: 0; width: 100%; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
     .dual-score-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 340px; }
+    .week-row.is-special .dual-score-wrap { display: flex; align-items: center; gap: 8px; max-width: none; width: 100%; }
+    .week-row.is-special .score-box.blue { flex: 1 1 auto; min-width: 0; }
+    .week-row.is-special .special-badge { flex-shrink: 0; }
     .score-box {
       height: 52px; width: 100%; text-align: center; font-size: 24px; font-weight: 900;
       padding: 4px 8px; border-radius: 12px; background: var(--panel);
@@ -216,6 +219,7 @@
       .week-row { padding: 10px 32px 10px 10px; }
       .row-top { grid-template-columns: 44px clamp(84px, 24vw, 102px) minmax(0, 1fr); gap: 10px; }
       .dual-score-wrap { max-width: none; gap: 6px; }
+      .week-row.is-special .dual-score-wrap { gap: 8px; }
       .score-box { height: 44px; font-size: 20px; border-radius: 10px; }
       .week-grid { gap: 3px; }
       .day-cell { padding: 5px 2px; border-radius: 8px; }
@@ -509,6 +513,7 @@
     }
 
     function addPlayer(isSpecial = false) {
+      if (isSpecial && state.week.players.some(p => p.isSpecial)) return;
       pushUndoSnapshot();
       const idx = state.week.players.length;
       const p = normalizeWeekPlayer({
@@ -796,8 +801,10 @@
         const items = b.players.map((p, i) => ({ ...p, _i: i }));
         const ptsRankMap = getPointsRankMap();
         const specialPair = getSpecialPercents(items);
-        const headerH = 84, rowH = 236, count = Math.max(items.length, 1);
-        const height = pad * 2 + headerH + count * rowH + (count - 1) * gap;
+        const headerH = 84, normalRowH = 236, specialRowH = 152;
+        const rowHeights = items.map(p => p.isSpecial ? specialRowH : normalRowH);
+        const totalRowsH = rowHeights.length > 0 ? rowHeights.reduce((a, c) => a + c, 0) + (rowHeights.length - 1) * gap : normalRowH;
+        const height = pad * 2 + headerH + totalRowsH;
         const canvas = document.createElement("canvas");
         canvas.width = width * SCALE; canvas.height = height * SCALE;
         const ctx = canvas.getContext("2d");
@@ -809,9 +816,13 @@
         ctx.fillText(`${items.length}명 · ${formatDateTime({ year: "numeric", month: "short", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" })}`, pad, pad + 58);
 
         const imgs = await Promise.all(items.map(p => loadImage(p.avatar)));
+        let curY = pad + headerH;
         items.forEach((p, i) => {
           const rank = ptsRankMap.get(p.id) ?? 1;
-          const y = pad + headerH + i * (rowH + gap);
+          const rowH = rowHeights[i];
+          const y = curY;
+          curY += rowH + gap;
+
           roundRect(ctx, pad, y, width - pad * 2, rowH, 16);
           ctx.fillStyle = palette.panel;
           ctx.fill();
@@ -841,16 +852,47 @@
           const redX = blueX - boxGap - boxW;
           const boxY = iy + (imgSize - boxH) / 2;
 
-          const nameX = ix + imgSize + 14, maxNameW = (redX - 12) - nameX;
+          const nameX = ix + imgSize + 14;
+          const pair = p.isSpecial ? specialPair : getPairPercents(p.redScore, p.blueScore);
+          const redVal = formatDisplayScore(pair.redPct);
+          const blueVal = formatDisplayScore(pair.bluePct);
+
+          if (p.isSpecial) {
+            const rightEdge = width - pad - 14;
+            const maxNameW = rightEdge - nameX;
+            ctx.fillStyle = palette.text; ctx.font = "800 24px -apple-system, 'Noto Sans KR', sans-serif";
+            let label = p.name;
+            while (label.length > 1 && ctx.measureText(label).width > maxNameW) label = label.slice(0, -1);
+            if (label !== p.name) label += "…";
+            ctx.fillText(label, nameX, iy + 30);
+
+            const badgeW = 64, badgeH = 26, badgeGap = 8;
+            const badgeX = rightEdge - badgeW;
+            const specBlueW = Math.max(boxW, badgeX - badgeGap - nameX);
+            const specBlueY = iy + 48;
+
+            roundRect(ctx, nameX, specBlueY, specBlueW, boxH, 10);
+            ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.blueStroke; ctx.lineWidth = 2.5; ctx.stroke();
+            ctx.fillStyle = palette.blueText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(blueVal, nameX + specBlueW / 2, specBlueY + boxH / 2 + 2);
+            ctx.textAlign = "left";
+
+            const badgeY = specBlueY + (boxH - badgeH) / 2;
+            roundRect(ctx, badgeX, badgeY, badgeW, badgeH, badgeH / 2);
+            ctx.fillStyle = palette.card; ctx.fill(); ctx.strokeStyle = palette.line; ctx.lineWidth = 1; ctx.stroke();
+            ctx.fillStyle = palette.muted; ctx.font = "900 13px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
+            ctx.fillText("point", badgeX + badgeW / 2, badgeY + badgeH / 2 + 1);
+            ctx.textAlign = "left";
+            return;
+          }
+
+          const maxNameW = (redX - 12) - nameX;
           ctx.fillStyle = palette.text; ctx.font = "800 24px -apple-system, 'Noto Sans KR', sans-serif";
-          let label = p.isSpecial ? `[스페셜] ${p.name}` : p.name;
+          let label = p.name;
           while (label.length > 1 && ctx.measureText(label).width > maxNameW) label = label.slice(0, -1);
           if (label !== p.name) label += "…";
           ctx.fillText(label, nameX, iy + imgSize / 2 + 1);
 
-          const pair = p.isSpecial ? specialPair : getPairPercents(p.redScore, p.blueScore);
-          const redVal = formatDisplayScore(pair.redPct);
-          const blueVal = formatDisplayScore(pair.bluePct);
           roundRect(ctx, redX, boxY, boxW, boxH, 10);
           ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.redStroke; ctx.lineWidth = 2.5; ctx.stroke();
           ctx.fillStyle = palette.redText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
@@ -868,8 +910,8 @@
             roundRect(ctx, cx, gridY, cellW, cellH, 8); ctx.fillStyle = palette.boxBg; ctx.fill();
             ctx.strokeStyle = di === 6 ? palette.sunStroke : di === 5 ? palette.satStroke : palette.line; ctx.lineWidth = 1; ctx.stroke();
 
-            const topNote = p.isSpecial ? "-" : (String(p.topNotes?.[di] ?? "").trim() || "-");
-            const botNote = p.isSpecial ? "-" : (String(p.bottomNotes?.[di] ?? "").trim() || "-");
+            const topNote = String(p.topNotes?.[di] ?? "").trim() || "-";
+            const botNote = String(p.bottomNotes?.[di] ?? "").trim() || "-";
             ctx.textAlign = "center";
             ctx.fillStyle = topNote === "-" ? palette.emptyNote : palette.text;
             ctx.font = "800 18px -apple-system, 'Noto Sans KR', sans-serif";
@@ -1000,7 +1042,9 @@
       const undoTitle = undoStack.length > 0 ? `되돌리기 (${undoStack.length}/${UNDO_LIMIT}단계)` : "되돌릴 기록 없음";
 
       if (activeTab === "week") {
-        extraAddButtons += `<button class="btn-special" onclick="addPlayer(true)">+ 스페셜</button>`;
+        const hasSpecial = b.players.some(p => p.isSpecial);
+        const specialBtnAttr = hasSpecial ? `disabled title="스페셜 캐릭터는 1개만 만들 수 있습니다."` : `title="스페셜 캐릭터 추가 (최대 1개)"`;
+        extraAddButtons += `<button class="btn-special" onclick="addPlayer(true)" ${specialBtnAttr}>+ 스페셜</button>`;
         extraAction = `<button class="btn-reset" onclick="resetWeekly()" title="요일 점수를 포인트에 누적하고 포인트 랭킹으로 우승·준우승 반영 후 리셋">주간 리셋</button>`;
         extraBar = `
           <div class="calcbar" aria-label="계산기">
@@ -1064,13 +1108,29 @@
           const pair = p.isSpecial ? specialPair : getPairPercents(p.redScore, p.blueScore);
           const redDisplay = formatDisplayScore(pair.redPct);
           const blueDisplay = formatDisplayScore(pair.bluePct);
-          const daysHtml = DAYS.map((d, di) => `
-            <div class="day-cell">
-              <input class="day-sub" value="${esc(p.isSpecial ? "" : (p.topNotes?.[di] ?? ""))}" ${p.isSpecial ? "disabled" : ""} aria-label="${esc(p.name)} ${d}요일 상단 입력" onchange="updateDayNote('${p.id}', 'top', ${di}, this.value)" />
-              <div class="day-head">${d}</div>
-              <input class="day-sub" value="${esc(p.isSpecial ? "" : (p.bottomNotes?.[di] ?? ""))}" ${p.isSpecial ? "disabled" : ""} aria-label="${esc(p.name)} ${d}요일 하단 입력" onchange="updateDayNote('${p.id}', 'bottom', ${di}, this.value)" />
-            </div>
-          `).join("");
+          const daysHtml = p.isSpecial ? "" : `
+            <div class="week-grid">${DAYS.map((d, di) => `
+              <div class="day-cell">
+                <input class="day-sub" value="${esc(p.topNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 상단 입력" onchange="updateDayNote('${p.id}', 'top', ${di}, this.value)" />
+                <div class="day-head">${d}</div>
+                <input class="day-sub" value="${esc(p.bottomNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 하단 입력" onchange="updateDayNote('${p.id}', 'bottom', ${di}, this.value)" />
+              </div>
+            `).join("")}</div>
+          `;
+
+          const scoreAreaHtml = p.isSpecial
+            ? `
+              <div class="dual-score-wrap">
+                <input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" readonly aria-label="파란 비율" />
+                <span class="special-badge">point</span>
+              </div>
+            `
+            : `
+              <div class="dual-score-wrap">
+                <input type="number" step="1" min="0" max="100" class="score-box red" value="${redDisplay}" aria-label="빨간 비율" onchange="setWeekRedPercent('${p.id}', this.value)" />
+                <input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" aria-label="파란 비율" onchange="setWeekBluePercent('${p.id}', this.value)" />
+              </div>
+            `;
 
           const row = document.createElement("div");
           row.className = `week-row${p.isSpecial ? " is-special" : ""}`;
@@ -1081,15 +1141,11 @@
               <div class="meta">
                 <div class="name-row">
                   <input class="name" value="${esc(p.name)}" aria-label="이름" onchange="updateName('${p.id}', this.value)" />
-                  ${p.isSpecial ? `<span class="special-badge">스페셜</span>` : ""}
                 </div>
-                <div class="dual-score-wrap">
-                  <input type="number" step="1" min="0" max="100" class="score-box red" value="${redDisplay}" ${p.isSpecial ? "readonly" : ""} aria-label="빨간 비율" onchange="setWeekRedPercent('${p.id}', this.value)" />
-                  <input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" ${p.isSpecial ? "readonly" : ""} aria-label="파란 비율" onchange="setWeekBluePercent('${p.id}', this.value)" />
-                </div>
+                ${scoreAreaHtml}
               </div>
             </div>
-            <div class="week-grid">${daysHtml}</div>
+            ${daysHtml}
             <button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>
           `;
           list.appendChild(row);
@@ -1194,4 +1250,6 @@
   </script>
 </body>
 </html>
+
+
 
