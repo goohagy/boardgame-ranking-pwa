@@ -1090,13 +1090,13 @@
 
           const modeBtnHtml = p.isSpecial
             ? ""
-            : `<button type="button" class="mode-btn${p.hardMode ? " is-hard" : ""}" onclick="toggleHardMode('${p.id}')" title="클릭해 이지(제곱) / 하드(세제곱) 전환">${p.hardMode ? "HARD" : "EASY"}</button>`;
+            : `<button type="button" class="mode-btn${p.hardMode ? " is-hard" : ""}" onclick="toggleHardMode('${p.id}')" title="클릭해 이지(제곱) / 하드(세제곱) 전환">${p.hardMode ? "MAX" : "BASE"}</button>`;
 
           const scoreAreaHtml = p.isSpecial
             ? `
               <div class="dual-score-wrap">
                 <input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" readonly aria-label="파란 비율" />
-                <span class="special-badge">point</span>
+                <span class="special-badge">POINT</span>
               </div>
             `
             : `
