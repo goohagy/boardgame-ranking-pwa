@@ -102,7 +102,8 @@
     }
     .name:focus { outline: none; border-color: var(--accent); background: rgba(15, 23, 42, 0.04); }
     .special-badge {
-      flex-shrink: 0; font-size: 11px; font-weight: 900; padding: 3px 7px; border-radius: 999px;
+      flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 900; line-height: 1; text-align: center; padding: 3px 7px; border-radius: 999px;
       background: var(--card); color: var(--muted); border: 1px solid var(--line);
     }
     .del-btn {
@@ -1005,7 +1006,7 @@
 
           const nameX = ix + imgSize + 14, maxNameW = x1 - 14 - nameX;
           ctx.fillStyle = palette.text; ctx.font = "800 26px -apple-system, 'Noto Sans KR', sans-serif";
-          let label = p.isSpecial ? `[스페셜] ${p.name}` : p.name;
+          let label = p.name;
           while (label.length > 1 && ctx.measureText(label).width > maxNameW) label = label.slice(0, -1);
           if (label !== p.name) label += "…";
           ctx.fillText(label, nameX, y + rowH / 2 + 1);
@@ -1015,7 +1016,7 @@
 
           const nameX = ix + imgSize + 18, maxNameW = (width - pad - 125) - nameX;
           ctx.fillStyle = palette.text; ctx.font = "800 28px -apple-system, 'Noto Sans KR', sans-serif";
-          let label = p.isSpecial ? `[스페셜] ${p.name}` : p.name;
+          let label = p.name;
           while (label.length > 1 && ctx.measureText(label).width > maxNameW) label = label.slice(0, -1);
           if (label !== p.name) label += "…";
           ctx.fillText(label, nameX, y + rowH / 2 + 1);
@@ -1142,7 +1143,7 @@
               <input type="number" step="1" class="score" value="${formatDisplayScore(p.score)}" aria-label="점수" onchange="setPointsScore('${p.id}', this.value)" />
               <div class="name-row">
                 <input class="name" value="${esc(p.name)}" aria-label="이름" onchange="updateName('${p.id}', this.value)" />
-                ${p.isSpecial ? `<span class="special-badge">player</span>` : ""}
+                ${p.isSpecial ? `<span class="special-badge">PLAYER</span>` : ""}
               </div>
             </div>
             <button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>
@@ -1165,7 +1166,7 @@
           <div class="wlr-meta">
             <div class="name-row">
               <input class="wlr-name" value="${esc(p.name)}" aria-label="이름" onchange="updateName('${p.id}', this.value)" />
-              ${p.isSpecial ? `<span class="special-badge">player</span>` : ""}
+              ${p.isSpecial ? `<span class="special-badge">PLAYER</span>` : ""}
             </div>
             <div class="wlr-stats">
               <div class="wlr-card wlr-card-1st">
