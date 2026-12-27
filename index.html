@@ -426,10 +426,27 @@
       const redPct = bluePct > 0 ? (100 - bluePct) : 0;
       return { redPct, bluePct };
     }
-
+    // 일반 캐릭터: 빨간 테두리 점수(redPct), 스페셜 캐릭터: 파란 테두리 점수(bluePct)
     function getEffectiveWeekScore(p, players) {
       if (p.isSpecial) return getSpecialPercents(players).bluePct;
-      return getPairPercents(p.redScore, p.blueScore).bluePct;
+      return getPairPercents(p.redScore, p.blueScore).redPct;
+    }
+
+    // 요일 페이지 전용: 카드 순서 이동 없이 요일 실시간 점수 기준 순위 계산
+    function getWeekRankMap(players) {
+      const scored = players.map((p, i) => ({
+        id: p.id,
+        score: getEffectiveWeekScore(p, players),
+        _i: i
+      }));
+      const ranked = [...scored].sort((a, c) => (c.score - a.score) || (a._i - c._i));
+      const rankMap = new Map();
+      let r = 1;
+      ranked.forEach((item, idx) => {
+        if (idx > 0 && item.score < ranked[idx - 1].score) r = idx + 1;
+        rankMap.set(item.id, r);
+      });
+      return rankMap;
     }
 
     function makeInitialState() {
@@ -657,19 +674,6 @@
       }, DICE_DELAY_MS);
     }
 
-    function getPointsRankMap() {
-      const ranked = state.points.players
-        .map((p, i) => ({ ...p, _i: i }))
-        .sort((a, c) => (c.score - a.score) || (a._i - c._i));
-      const rankMap = new Map();
-      let r = 1;
-      ranked.forEach((p, idx) => {
-        if (idx > 0 && p.score < ranked[idx - 1].score) r = idx + 1;
-        rankMap.set(p.id, r);
-      });
-      return rankMap;
-    }
-
     function commitTitle(val) {
       const b = state[activeTab];
       const next = val.trim() || b.title;
@@ -754,6 +758,47 @@
       wp.blueScore = bluePct;
       saveState();
       render();
+    }
+
+    function refreshWeekLiveRanksAndScores() {
+      const players = state.week.players;
+      const rankMap = getWeekRankMap(players);
+      const specialPair = getSpecialPercents(players);
+
+      players.forEach(p => {
+        const rank = rankMap.get(p.id) ?? 1;
+        const row = document.querySelector(`.week-row[data-player-id="${p.id}"]`);
+        if (!row) return;
+
+        const rankEl = row.querySelector(".rank");
+        if (rankEl) {
+          rankEl.textContent = String(rank);
+          rankEl.classList.remove("rank-1", "rank-2");
+          if (rank <= 2) rankEl.classList.add(`rank-${rank}`);
+        }
+
+        const pair = p.isSpecial ? specialPair : getPairPercents(p.redScore, p.blueScore);
+        const redInput = row.querySelector(".score-box.red");
+        const blueInput = row.querySelector(".score-box.blue");
+        if (redInput && document.activeElement !== redInput) {
+          redInput.value = formatDisplayScore(pair.redPct);
+        }
+        if (blueInput && document.activeElement !== blueInput) {
+          blueInput.value = formatDisplayScore(pair.bluePct);
+        }
+      });
+    }
+
+    function handleDayNoteInput(id, kind, dayIdx, val) {
+      const wp = state.week.players.find(p => p.id === id);
+      if (!wp || wp.isSpecial) return;
+      if (kind === "top") {
+        wp.topNotes[dayIdx] = val;
+      } else {
+        wp.bottomNotes[dayIdx] = val;
+      }
+      recalculateWeekFromDays(wp);
+      refreshWeekLiveRanksAndScores();
     }
 
     function updateDayNote(id, kind, dayIdx, val) {
@@ -954,7 +999,7 @@
 
       if (tab === "week") {
         const items = b.players.map((p, i) => ({ ...p, _i: i }));
-        const ptsRankMap = getPointsRankMap();
+        const weekRankMap = getWeekRankMap(items);
         const specialPair = getSpecialPercents(items);
         const headerH = 84, normalRowH = 236, specialRowH = 152;
         const rowHeights = items.map(p => p.isSpecial ? specialRowH : normalRowH);
@@ -973,7 +1018,7 @@
         const imgs = await Promise.all(items.map(p => loadImage(p.avatar)));
         let curY = pad + headerH;
         items.forEach((p, i) => {
-          const rank = ptsRankMap.get(p.id) ?? 1;
+          const rank = weekRankMap.get(p.id) ?? 1;
           const rowH = rowHeights[i];
           const y = curY;
           curY += rowH + gap;
@@ -1247,20 +1292,20 @@
       if (players.length === 0) { list.innerHTML = `<div class="empty">"+ 추가"를 눌러 플레이어를 넣어주세요.</div>`; return; }
 
       if (activeTab === "week") {
-        const ptsRankMap = getPointsRankMap();
+        const weekRankMap = getWeekRankMap(players);
         const specialPair = getSpecialPercents(players);
 
         players.forEach(p => {
-          const rank = ptsRankMap.get(p.id) ?? 1, rankCls = rank <= 2 ? `rank-${rank}` : "";
+          const rank = weekRankMap.get(p.id) ?? 1, rankCls = rank <= 2 ? `rank-${rank}` : "";
           const pair = p.isSpecial ? specialPair : getPairPercents(p.redScore, p.blueScore);
           const redDisplay = formatDisplayScore(pair.redPct);
           const blueDisplay = formatDisplayScore(pair.bluePct);
           const daysHtml = p.isSpecial ? "" : `
             <div class="week-grid">${DAYS.map((d, di) => `
               <div class="day-cell">
-                <input class="day-sub" value="${esc(p.topNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 상단 입력" onchange="updateDayNote('${p.id}', 'top', ${di}, this.value)" />
+                <input class="day-sub" value="${esc(p.topNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 상단 입력" oninput="handleDayNoteInput('${p.id}', 'top', ${di}, this.value)" onchange="updateDayNote('${p.id}', 'top', ${di}, this.value)" />
                 <div class="day-head">${d}</div>
-                <input class="day-sub" value="${esc(p.bottomNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 하단 입력" onchange="updateDayNote('${p.id}', 'bottom', ${di}, this.value)" />
+                <input class="day-sub" value="${esc(p.bottomNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 하단 입력" oninput="handleDayNoteInput('${p.id}', 'bottom', ${di}, this.value)" onchange="updateDayNote('${p.id}', 'bottom', ${di}, this.value)" />
               </div>
             `).join("")}</div>
           `;
@@ -1285,11 +1330,12 @@
 
           const row = document.createElement("div");
           row.className = `week-row${p.isSpecial ? " is-special" : ""}`;
+          row.dataset.playerId = p.id;
           row.innerHTML = `
             <div class="row-top">
               <div class="rank-col">
                 ${modeBtnHtml}
-                <div class="rank ${rankCls}" title="포인트 탭 기준 등수">${rank}</div>
+                <div class="rank ${rankCls}" title="요일 실시간 등수">${rank}</div>
               </div>
               <label class="avatar" title="클릭해서 사진 첨부">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" onchange="handleAvatar(event, '${p.id}')" /></label>
               <div class="meta">
@@ -1404,3 +1450,4 @@
   </script>
 </body>
 </html>
+
