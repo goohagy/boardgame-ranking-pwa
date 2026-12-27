@@ -114,12 +114,18 @@
     .btn-special { background: var(--card); color: var(--text); border-color: var(--line); }
     .btn-reset { border-color: var(--reset-line); color: var(--reset-text); }
     .list { width: 100%; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+
+    .rank-col {
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      height: 100%; min-width: 0;
+    }
     .rank {
-      height: 100%; min-height: 76px; border-radius: 10px; display: grid; place-items: center;
+      width: 100%; flex: 1; min-height: 76px; border-radius: 10px; display: grid; place-items: center;
       font-size: 22px; font-weight: 900; background: var(--bg); border: 1px solid var(--rank-line); color: var(--muted);
     }
     .rank-1 { background: var(--gold); border-color: var(--rank-line); color: var(--gold-ink); }
     .rank-2 { background: var(--silver); border-color: var(--rank-line); color: var(--silver-ink); }
+
     .avatar {
       width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: var(--card);
       border: 1px solid var(--line); cursor: pointer; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center;
@@ -151,7 +157,7 @@
       background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 38px 12px 10px;
     }
     .week-row.is-special { background: var(--special-bg); border-color: var(--special-line); padding-bottom: 10px; }
-    .row-top { width: 100%; display: grid; grid-template-columns: 54px clamp(96px, 15vw, 128px) minmax(0, 1fr); gap: 12px; align-items: center; }
+    .row-top { width: 100%; display: grid; grid-template-columns: 60px clamp(96px, 15vw, 128px) minmax(0, 1fr); gap: 12px; align-items: stretch; }
     .meta { min-width: 0; width: 100%; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
     .dual-score-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 340px; }
     .week-row.is-special .dual-score-wrap { display: flex; align-items: center; gap: 8px; max-width: none; width: 100%; }
@@ -181,8 +187,8 @@
     .day-cell:nth-child(7) .day-head { color: var(--sun-text); }
 
     .mode-btn {
-      flex-shrink: 0; margin-left: auto; padding: 3px 8px; font-size: 11px; font-weight: 900; border-radius: 999px;
-      border: 1px solid var(--line); background: var(--card); color: var(--muted); line-height: 1.25;
+      width: 100%; flex-shrink: 0; padding: 3px 4px; font-size: 10px; font-weight: 900; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--card); color: var(--muted); line-height: 1.2; text-align: center;
     }
     .mode-btn.is-hard {
       background: rgba(220, 38, 38, 0.10); border-color: rgba(220, 38, 38, 0.45); color: var(--red-text);
@@ -237,7 +243,9 @@
       .wlr-card { min-height: 70px; padding: 6px 4px; }
       .wlr-input { font-size: clamp(30px, 9vw, 46px); }
       .week-row { padding: 10px 32px 10px 10px; }
-      .row-top { grid-template-columns: 44px clamp(84px, 24vw, 102px) minmax(0, 1fr); gap: 10px; }
+      .row-top { grid-template-columns: 52px clamp(84px, 23vw, 102px) minmax(0, 1fr); gap: 8px; }
+      .rank { min-height: 60px; font-size: 20px; }
+      .mode-btn { font-size: 9px; padding: 3px 2px; }
       .dual-score-wrap { max-width: none; gap: 6px; }
       .week-row.is-special .dual-score-wrap { gap: 8px; }
       .score-box { height: 44px; font-size: 20px; border-radius: 10px; }
@@ -977,14 +985,33 @@
           ctx.lineWidth = 1.5;
           ctx.stroke();
 
-          const topH = 124, rx = pad + 14, ry = y + 14, rw = 50, rh = topH - 16;
-          roundRect(ctx, rx, ry, rw, rh, 12);
+          const topH = 124, rx = pad + 14, ry = y + 14, rw = 62;
+          const badgeH = p.isSpecial ? 0 : 22, badgeGap = p.isSpecial ? 0 : 6;
+          const rh = topH - 16 - badgeH - badgeGap;
+
+          if (!p.isSpecial) {
+            const modeText = p.hardMode ? "MAX" : "TEAM";
+            roundRect(ctx, rx, ry, rw, badgeH, badgeH / 2);
+            ctx.fillStyle = p.hardMode ? "rgba(220,38,38,0.10)" : palette.card;
+            ctx.fill();
+            ctx.strokeStyle = p.hardMode ? "rgba(220,38,38,0.45)" : palette.line;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.fillStyle = p.hardMode ? palette.redText : palette.muted;
+            ctx.font = "900 11px -apple-system, 'Noto Sans KR', sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(modeText, rx + rw / 2, ry + badgeH / 2 + 0.5);
+            ctx.textAlign = "left";
+          }
+
+          const rankY = ry + badgeH + badgeGap;
+          roundRect(ctx, rx, rankY, rw, rh, 12);
           ctx.fillStyle = rank === 1 ? palette.gold : rank === 2 ? palette.silver : palette.rankBg; ctx.fill();
           ctx.fillStyle = rank === 1 ? palette.goldText : rank === 2 ? palette.silverText : palette.rankText;
           ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(String(rank), rx + rw / 2, ry + rh / 2 + 1); ctx.textAlign = "left";
+          ctx.fillText(String(rank), rx + rw / 2, rankY + rh / 2 + 1); ctx.textAlign = "left";
 
-          const imgSize = rh, ix = rx + rw + 12, iy = ry;
+          const imgSize = topH - 16, ix = rx + rw + 12, iy = ry;
           ctx.save(); roundRect(ctx, ix, iy, imgSize, imgSize, 12); ctx.clip();
           if (imgs[i]) ctx.drawImage(imgs[i], ix, iy, imgSize, imgSize);
           else {
@@ -1013,9 +1040,9 @@
             if (label !== p.name) label += "…";
             ctx.fillText(label, nameX, iy + 30);
 
-            const badgeW = 64, badgeH = 26, badgeGap = 8;
+            const badgeW = 64, sBadgeH = 26, badgeGap2 = 8;
             const badgeX = rightEdge - badgeW;
-            const specBlueW = Math.max(boxW, badgeX - badgeGap - nameX);
+            const specBlueW = Math.max(boxW, badgeX - badgeGap2 - nameX);
             const specBlueY = iy + 48;
 
             roundRect(ctx, nameX, specBlueY, specBlueW, boxH, 10);
@@ -1024,11 +1051,11 @@
             ctx.fillText(blueVal, nameX + specBlueW / 2, specBlueY + boxH / 2 + 2);
             ctx.textAlign = "left";
 
-            const badgeY = specBlueY + (boxH - badgeH) / 2;
-            roundRect(ctx, badgeX, badgeY, badgeW, badgeH, badgeH / 2);
+            const badgeY = specBlueY + (boxH - sBadgeH) / 2;
+            roundRect(ctx, badgeX, badgeY, badgeW, sBadgeH, sBadgeH / 2);
             ctx.fillStyle = palette.card; ctx.fill(); ctx.strokeStyle = palette.line; ctx.lineWidth = 1; ctx.stroke();
             ctx.fillStyle = palette.muted; ctx.font = "900 13px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
-            ctx.fillText("point", badgeX + badgeW / 2, badgeY + badgeH / 2 + 1);
+            ctx.fillText("point", badgeX + badgeW / 2, badgeY + sBadgeH / 2 + 1);
             ctx.textAlign = "left";
             return;
           }
@@ -1260,12 +1287,14 @@
           row.className = `week-row${p.isSpecial ? " is-special" : ""}`;
           row.innerHTML = `
             <div class="row-top">
-              <div class="rank ${rankCls}" title="포인트 탭 기준 등수">${rank}</div>
+              <div class="rank-col">
+                ${modeBtnHtml}
+                <div class="rank ${rankCls}" title="포인트 탭 기준 등수">${rank}</div>
+              </div>
               <label class="avatar" title="클릭해서 사진 첨부">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" onchange="handleAvatar(event, '${p.id}')" /></label>
               <div class="meta">
                 <div class="name-row">
                   <input class="name" value="${esc(p.name)}" aria-label="이름" onchange="updateName('${p.id}', this.value)" />
-                  ${modeBtnHtml}
                 </div>
                 ${scoreAreaHtml}
               </div>
@@ -1287,7 +1316,7 @@
           const row = document.createElement("div");
           row.className = "pts-row";
           row.innerHTML = `
-            <div class="rank ${rankCls}">${rank}</div>
+            <div class="rank-col"><div class="rank ${rankCls}">${rank}</div></div>
             <label class="avatar" title="클릭해서 사진 첨부">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" onchange="handleAvatar(event, '${p.id}')" /></label>
             <div class="meta">
               <input type="number" step="1" class="score" value="${formatDisplayScore(p.score)}" aria-label="점수" onchange="setPointsScore('${p.id}', this.value)" />
@@ -1311,7 +1340,7 @@
         const row = document.createElement("div");
         row.className = "wlr-row";
         row.innerHTML = `
-          <div class="rank ${rankCls}">${rank}</div>
+          <div class="rank-col"><div class="rank ${rankCls}">${rank}</div></div>
           <label class="avatar" title="클릭해서 사진 첨부">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" onchange="handleAvatar(event, '${p.id}')" /></label>
           <div class="wlr-meta">
             <div class="name-row">
