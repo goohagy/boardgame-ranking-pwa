@@ -63,13 +63,44 @@
       width: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
       background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
     }
-    .title-wrap { display: flex; flex-direction: column; gap: 2px; flex: 1 1 220px; min-width: 180px; }
+    .title-wrap { display: flex; flex-direction: column; gap: 6px; flex: 1 1 100%; min-width: 180px; }
     .board-title {
       width: 100%; background: transparent; border: 1px solid transparent; border-radius: 8px;
       color: var(--text); font-size: 20px; font-weight: 800; padding: 2px 6px;
     }
     .board-title:focus { outline: none; border-color: var(--accent); background: rgba(15, 23, 42, 0.04); }
     .board-meta { padding: 0 6px; font-size: 12px; color: var(--muted); }
+
+    .dice-bar {
+      display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
+      padding: 4px 6px; width: 100%; min-width: 0;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    }
+    .dice-range { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .dice-input {
+      width: 50px; height: 36px; border: 1px solid rgba(15, 23, 42, 0.18); border-radius: 7px;
+      background: var(--panel); color: var(--text); font-size: 14px; font-weight: 800;
+      text-align: center; padding: 0 4px; -moz-appearance: textfield;
+    }
+    .dice-input::-webkit-outer-spin-button,
+    .dice-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .dice-input:focus { outline: none; border-color: var(--accent); }
+    .dice-tilde { font-size: 14px; font-weight: 900; color: var(--muted); user-select: none; }
+    .dice-btn {
+      height: 36px; padding: 0 14px; font-size: 13px; font-weight: 800; border-radius: 7px;
+      background: var(--accent); color: var(--accent-ink); border: 0;
+      margin-left: auto; flex-shrink: 0;
+    }
+    .dice-result {
+      flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 10px; border-radius: 7px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--panel); border: 1.5px solid var(--accent);
+      color: var(--score-text); font-size: clamp(14px, 2.4vw, 18px); font-weight: 900;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-variant-numeric: tabular-nums;
+    }
+    .dice-result.is-rolling { transform: scale(1.03); }
+
     .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     button {
       border: 1px solid var(--line); background: var(--card); color: var(--text);
@@ -198,6 +229,9 @@
       padding: 4px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--score-text);
     }
     @media (max-width: 640px) {
+      .dice-input { width: 42px; height: 34px; font-size: 13px; }
+      .dice-btn { height: 34px; padding: 0 11px; font-size: 12px; }
+      .dice-result { height: 34px; padding: 0 6px; font-size: 13px; }
       .wlr-row { grid-template-columns: 44px clamp(88px, 24vw, 114px) minmax(0, 1fr); gap: 10px; padding: 10px 32px 10px 10px; }
       .wlr-stats { gap: 6px; }
       .wlr-card { min-height: 70px; padding: 6px 4px; }
@@ -236,9 +270,17 @@
     const LS_BACKUP_KEY = "boardgame_ranking_light_backup_v1";
     const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
     const UNDO_LIMIT = 40;
+    const DICE_MIN_LIMIT = 1;
+    const DICE_MAX_LIMIT = 50;
+    const DICE_COUNT = 7;
+    const DICE_DELAY_MS = 100;
 
     let activeTab = "week";
     let undoStack = [];
+    let diceRollTimer = null;
+    let diceRollTimeout = null;
+    let isDiceRolling = false;
+    let lastDiceResults = null;
 
     function makeId() {
       if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
@@ -248,6 +290,19 @@
     }
 
     function createDefaultDays() { return ["", "", "", "", "", "", ""]; }
+
+    function clampDiceBound(val, fallback) {
+      const num = Number(val);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.max(DICE_MIN_LIMIT, Math.min(DICE_MAX_LIMIT, Math.floor(num)));
+    }
+
+    function getNormalizedDiceRange(weekBoard) {
+      let min = clampDiceBound(weekBoard?.diceMin, 10);
+      let max = clampDiceBound(weekBoard?.diceMax, 20);
+      if (min > max) [min, max] = [max, min];
+      return { min, max };
+    }
 
     function clampNonNeg(n) {
       const v = Number(n);
@@ -374,6 +429,8 @@
       return {
         week: {
           title: "보드게임 랭킹보드",
+          diceMin: 10,
+          diceMax: 20,
           players: seed.map((s, i) => normalizeWeekPlayer({ ...s, redScore: 0, blueScore: 0 }, i))
         },
         points: {
@@ -481,6 +538,8 @@
       return {
         week: {
           title: parsed.week.title || "보드게임 랭킹보드",
+          diceMin: clampDiceBound(parsed.week.diceMin, 10),
+          diceMax: clampDiceBound(parsed.week.diceMax, 20),
           players: weekPlayers
         },
         points: {
@@ -519,6 +578,75 @@
           runnersUp: Math.max(0, Number(old?.runnersUp) || 0)
         };
       });
+    }
+
+    function updateDiceBound(kind, rawVal) {
+      const fallback = kind === "min" ? 10 : 20;
+      const clamped = clampDiceBound(rawVal, fallback);
+      if (kind === "min") {
+        state.week.diceMin = clamped;
+      } else {
+        state.week.diceMax = clamped;
+      }
+      saveState();
+      render();
+    }
+
+    function rollDice() {
+      if (isDiceRolling) return;
+      const { min, max } = getNormalizedDiceRange(state.week);
+      state.week.diceMin = min;
+      state.week.diceMax = max;
+
+      if (diceRollTimer) {
+        clearInterval(diceRollTimer);
+        diceRollTimer = null;
+      }
+      if (diceRollTimeout) {
+        clearTimeout(diceRollTimeout);
+        diceRollTimeout = null;
+      }
+
+      const pickSeven = () => Array.from(
+        { length: DICE_COUNT },
+        () => Math.floor(Math.random() * (max - min + 1)) + min
+      );
+      const formatSeven = arr => arr.join(", ");
+
+      isDiceRolling = true;
+      const btnEl = document.getElementById("diceRollBtn");
+      const resultEl = document.getElementById("diceResult");
+      if (btnEl) btnEl.disabled = true;
+
+      const tickPreview = () => {
+        const preview = pickSeven();
+        const text = formatSeven(preview);
+        if (resultEl) {
+          resultEl.textContent = text;
+          resultEl.title = text;
+          resultEl.classList.add("is-rolling");
+        }
+      };
+
+      tickPreview();
+      diceRollTimer = setInterval(tickPreview, 80);
+
+      diceRollTimeout = setTimeout(() => {
+        if (diceRollTimer) {
+          clearInterval(diceRollTimer);
+          diceRollTimer = null;
+        }
+        diceRollTimeout = null;
+        isDiceRolling = false;
+        lastDiceResults = pickSeven();
+        const finalText = formatSeven(lastDiceResults);
+        if (resultEl) {
+          resultEl.textContent = finalText;
+          resultEl.title = finalText;
+          resultEl.classList.remove("is-rolling");
+        }
+        if (btnEl) btnEl.disabled = false;
+      }, DICE_DELAY_MS);
     }
 
     function getPointsRankMap() {
@@ -635,6 +763,7 @@
       saveState();
       render();
     }
+
     function resetWeekly() {
       const wp = state.week.players;
       if (wp.length === 0) return;
@@ -1049,11 +1178,32 @@
         ${extraAction}
       `;
 
+      let diceHtml = "";
+      if (activeTab === "week") {
+        const range = getNormalizedDiceRange(state.week);
+        const resultLabel = Array.isArray(lastDiceResults) && lastDiceResults.length > 0
+          ? lastDiceResults.join(", ")
+          : "-";
+        const rollDisabledAttr = isDiceRolling ? "disabled" : "";
+        diceHtml = `
+          <div class="dice-bar" aria-label="랜덤 주사위">
+            <div class="dice-range">
+              <input type="number" min="1" max="50" class="dice-input" value="${range.min}" aria-label="최소 숫자 (1~50)" onchange="updateDiceBound('min', this.value)" />
+              <span class="dice-tilde">~</span>
+              <input type="number" min="1" max="50" class="dice-input" value="${range.max}" aria-label="최대 숫자 (1~50)" onchange="updateDiceBound('max', this.value)" />
+            </div>
+            <span id="diceResult" class="dice-result" title="${esc(resultLabel)}" aria-live="polite">${esc(resultLabel)}</span>
+            <button id="diceRollBtn" type="button" class="dice-btn" onclick="rollDice()" ${rollDisabledAttr}>GO</button>
+          </div>
+        `;
+      }
+
       mount.innerHTML = `
         <div class="topbar">
           <div class="title-wrap">
             <input id="boardTitle" class="board-title" value="${esc(b.title)}" onchange="commitTitle(this.value)" />
             <div id="boardMeta" class="board-meta">${metaText}</div>
+            ${diceHtml}
           </div>
           <div class="actions">
             ${extraAddButtons}
@@ -1090,7 +1240,7 @@
 
           const modeBtnHtml = p.isSpecial
             ? ""
-            : `<button type="button" class="mode-btn${p.hardMode ? " is-hard" : ""}" onclick="toggleHardMode('${p.id}')" title="클릭해 이지(제곱) / 하드(세제곱) 전환">${p.hardMode ? "MAX" : "BASE"}</button>`;
+            : `<button type="button" class="mode-btn${p.hardMode ? " is-hard" : ""}" onclick="toggleHardMode('${p.id}')" title="클릭해 이지(제곱) / 하드(세제곱) 전환">${p.hardMode ? "MAX" : "TEAM"}</button>`;
 
           const scoreAreaHtml = p.isSpecial
             ? `
@@ -1225,4 +1375,3 @@
   </script>
 </body>
 </html>
-
