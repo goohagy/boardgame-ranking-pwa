@@ -101,6 +101,29 @@
     }
     .dice-result.is-rolling { transform: scale(1.03); }
 
+    .ab-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; width: 100%; min-width: 0;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    }
+    .ab-checks { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ab-item {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 14px; font-weight: 900; color: var(--text); cursor: pointer; user-select: none;
+      padding: 3px 8px; border-radius: 7px; background: var(--panel); border: 1px solid var(--line);
+    }
+    .ab-item input[type="checkbox"] {
+      width: 17px; height: 17px; margin: 0; cursor: pointer; accent-color: var(--accent);
+    }
+    .ab-time {
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .ab-reset-btn {
+      padding: 5px 10px; font-size: 12px; font-weight: 800; border-radius: 7px;
+      background: var(--panel); border-color: var(--reset-line); color: var(--reset-text);
+    }
+
     .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     button {
       border: 1px solid var(--line); background: var(--card); color: var(--text);
@@ -299,6 +322,20 @@
 
     function createDefaultDays() { return ["", "", "", "", "", "", ""]; }
 
+    function normalizeAbCheck(raw) {
+      const choice = raw?.choice === "A" || raw?.choice === "B" ? raw.choice : "";
+      const checkedAt = choice && typeof raw?.checkedAt === "string" ? raw.checkedAt : "";
+      return { choice, checkedAt };
+    }
+
+    function formatAbTimestamp(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return "";
+      const pad = n => String(n).padStart(2, "0");
+      return `${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
     function clampDiceBound(val, fallback) {
       const num = Number(val);
       if (!Number.isFinite(num)) return fallback;
@@ -456,6 +493,7 @@
           title: "보드게임 랭킹보드",
           diceMin: 10,
           diceMax: 20,
+          abCheck: { choice: "", checkedAt: "" },
           players: seed.map((s, i) => normalizeWeekPlayer({ ...s, redScore: 0, blueScore: 0 }, i))
         },
         points: {
@@ -565,6 +603,7 @@
           title: parsed.week.title || "보드게임 랭킹보드",
           diceMin: clampDiceBound(parsed.week.diceMin, 10),
           diceMax: clampDiceBound(parsed.week.diceMax, 20),
+          abCheck: normalizeAbCheck(parsed.week.abCheck),
           players: weekPlayers
         },
         points: {
@@ -603,6 +642,27 @@
           runnersUp: Math.max(0, Number(old?.runnersUp) || 0)
         };
       });
+    }
+
+    function setAbChoice(option) {
+      const current = normalizeAbCheck(state.week.abCheck);
+      pushUndoSnapshot();
+      if (current.choice === option) {
+        state.week.abCheck = { choice: "", checkedAt: "" };
+      } else {
+        state.week.abCheck = { choice: option, checkedAt: new Date().toISOString() };
+      }
+      saveState();
+      render();
+    }
+
+    function resetAbCheck() {
+      const current = normalizeAbCheck(state.week.abCheck);
+      if (!current.choice && !current.checkedAt) return;
+      pushUndoSnapshot();
+      state.week.abCheck = { choice: "", checkedAt: "" };
+      saveState();
+      render();
     }
 
     function updateDiceBound(kind, rawVal) {
@@ -856,6 +916,8 @@
         p.topNotes = createDefaultDays();
         p.bottomNotes = createDefaultDays();
       });
+
+      state.week.abCheck = { choice: "", checkedAt: "" };
 
       syncLinkedBoards();
       saveState();
@@ -1250,14 +1312,19 @@
         ${extraAction}
       `;
 
-      let diceHtml = "";
+      let weekBarsHtml = "";
       if (activeTab === "week") {
         const range = getNormalizedDiceRange(state.week);
         const resultLabel = Array.isArray(lastDiceResults) && lastDiceResults.length > 0
           ? lastDiceResults.join(", ")
           : "-";
         const rollDisabledAttr = isDiceRolling ? "disabled" : "";
-        diceHtml = `
+        const ab = normalizeAbCheck(state.week.abCheck);
+        const abTimeLabel = ab.choice && ab.checkedAt
+          ? `${ab.choice} 체크 · ${formatAbTimestamp(ab.checkedAt)}`
+          : "미체크";
+
+        weekBarsHtml = `
           <div class="dice-bar" aria-label="랜덤 주사위">
             <div class="dice-range">
               <input type="number" min="1" max="50" class="dice-input" value="${range.min}" aria-label="최소 숫자 (1~50)" onchange="updateDiceBound('min', this.value)" />
@@ -1267,6 +1334,20 @@
             <span id="diceResult" class="dice-result" title="${esc(resultLabel)}" aria-live="polite">${esc(resultLabel)}</span>
             <button id="diceRollBtn" type="button" class="dice-btn" onclick="rollDice()" ${rollDisabledAttr}>GO</button>
           </div>
+          <div class="ab-bar" aria-label="A/B 체크">
+            <div class="ab-checks">
+              <label class="ab-item">
+                <span>A</span>
+                <input type="checkbox" ${ab.choice === "A" ? "checked" : ""} onchange="setAbChoice('A')" />
+              </label>
+              <label class="ab-item">
+                <span>B</span>
+                <input type="checkbox" ${ab.choice === "B" ? "checked" : ""} onchange="setAbChoice('B')" />
+              </label>
+              <span class="ab-time">${esc(abTimeLabel)}</span>
+            </div>
+            <button type="button" class="ab-reset-btn" onclick="resetAbCheck()">체크 리셋</button>
+          </div>
         `;
       }
 
@@ -1275,7 +1356,7 @@
           <div class="title-wrap">
             <input id="boardTitle" class="board-title" value="${esc(b.title)}" onchange="commitTitle(this.value)" />
             <div id="boardMeta" class="board-meta">${metaText}</div>
-            ${diceHtml}
+            ${weekBarsHtml}
           </div>
           <div class="actions">
             ${extraAddButtons}
