@@ -101,12 +101,15 @@
     }
     .dice-result.is-rolling { transform: scale(1.03); }
 
+    .week-side-stack {
+      display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0;
+    }
     .ab-bar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 10px; width: 100%; min-width: 0;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; width: 100%; min-width: 0; min-height: 42px;
       background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
     }
-    .ab-checks { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .ab-checks { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: auto; }
     .ab-item {
       display: inline-flex; align-items: center; gap: 5px;
       font-size: 14px; font-weight: 900; color: var(--text); cursor: pointer; user-select: none;
@@ -117,12 +120,20 @@
     }
     .ab-time {
       font-size: 12px; font-weight: 700; color: var(--muted);
-      font-variant-numeric: tabular-nums;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
     }
-    .ab-reset-btn {
-      padding: 5px 10px; font-size: 12px; font-weight: 800; border-radius: 7px;
-      background: var(--panel); border-color: var(--reset-line); color: var(--reset-text);
+    .memo-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; width: 100%; min-width: 0; min-height: 42px;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
     }
+    .memo-input {
+      width: 58%; max-width: 300px; min-width: 130px; height: 28px;
+      border: 1px solid var(--line); border-radius: 7px;
+      background: var(--panel); color: var(--text); font-size: 13px; font-weight: 700;
+      padding: 0 8px; margin-left: auto; flex-shrink: 1;
+    }
+    .memo-input:focus { outline: none; border-color: var(--accent); }
 
     .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     button {
@@ -261,6 +272,7 @@
       .dice-input { width: 42px; height: 34px; font-size: 13px; }
       .dice-btn { height: 34px; padding: 0 11px; font-size: 12px; }
       .dice-result { height: 34px; padding: 0 6px; font-size: 13px; }
+      .memo-input { width: 56%; min-width: 120px; font-size: 12px; }
       .wlr-row { grid-template-columns: 44px clamp(88px, 24vw, 114px) minmax(0, 1fr); gap: 10px; padding: 10px 32px 10px 10px; }
       .wlr-stats { gap: 6px; }
       .wlr-card { min-height: 70px; padding: 6px 4px; }
@@ -328,7 +340,13 @@
       return { choice, checkedAt };
     }
 
-    function formatAbTimestamp(iso) {
+    function normalizeWeekMemo(raw) {
+      const text = typeof raw?.text === "string" ? raw.text : (typeof raw === "string" ? raw : "");
+      const updatedAt = text.trim() && typeof raw?.updatedAt === "string" ? raw.updatedAt : "";
+      return { text, updatedAt };
+    }
+
+    function formatTimestamp(iso) {
       if (!iso) return "";
       const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return "";
@@ -494,6 +512,7 @@
           diceMin: 10,
           diceMax: 20,
           abCheck: { choice: "", checkedAt: "" },
+          memo: { text: "", updatedAt: "" },
           players: seed.map((s, i) => normalizeWeekPlayer({ ...s, redScore: 0, blueScore: 0 }, i))
         },
         points: {
@@ -604,6 +623,7 @@
           diceMin: clampDiceBound(parsed.week.diceMin, 10),
           diceMax: clampDiceBound(parsed.week.diceMax, 20),
           abCheck: normalizeAbCheck(parsed.week.abCheck),
+          memo: normalizeWeekMemo(parsed.week.memo),
           players: weekPlayers
         },
         points: {
@@ -656,15 +676,40 @@
       render();
     }
 
-    function resetAbCheck() {
-      const current = normalizeAbCheck(state.week.abCheck);
-      if (!current.choice && !current.checkedAt) return;
+    function updateMemoTimeLabel() {
+      const memo = normalizeWeekMemo(state.week.memo);
+      const timeEl = document.getElementById("memoTimeLabel");
+      if (!timeEl) return;
+      timeEl.textContent = memo.text.trim() && memo.updatedAt
+        ? `메모 · ${formatTimestamp(memo.updatedAt)}`
+        : "메모 없음";
+    }
+
+    function handleWeekMemoInput(val) {
+      const current = normalizeWeekMemo(state.week.memo);
+      const trimmed = val.trim();
+      if (!trimmed) {
+        state.week.memo = { text: val, updatedAt: "" };
+      } else {
+        const updatedAt = current.updatedAt || new Date().toISOString();
+        state.week.memo = { text: val, updatedAt };
+      }
+      updateMemoTimeLabel();
+      saveBackupToLocalStorage();
+    }
+
+    function commitWeekMemo(val) {
+      const current = normalizeWeekMemo(state.week.memo);
+      const trimmed = val.trim();
+      const next = trimmed
+        ? { text: val, updatedAt: current.updatedAt || new Date().toISOString() }
+        : { text: "", updatedAt: "" };
+      if (next.text === current.text && next.updatedAt === current.updatedAt) return;
       pushUndoSnapshot();
-      state.week.abCheck = { choice: "", checkedAt: "" };
+      state.week.memo = next;
       saveState();
       render();
     }
-
     function updateDiceBound(kind, rawVal) {
       const fallback = kind === "min" ? 10 : 20;
       const clamped = clampDiceBound(rawVal, fallback);
@@ -918,6 +963,7 @@
       });
 
       state.week.abCheck = { choice: "", checkedAt: "" };
+      state.week.memo = { text: "", updatedAt: "" };
 
       syncLinkedBoards();
       saveState();
@@ -1321,8 +1367,12 @@
         const rollDisabledAttr = isDiceRolling ? "disabled" : "";
         const ab = normalizeAbCheck(state.week.abCheck);
         const abTimeLabel = ab.choice && ab.checkedAt
-          ? `${ab.choice} 체크 · ${formatAbTimestamp(ab.checkedAt)}`
+          ? `${ab.choice} 체크 · ${formatTimestamp(ab.checkedAt)}`
           : "미체크";
+        const memo = normalizeWeekMemo(state.week.memo);
+        const memoTimeLabel = memo.text.trim() && memo.updatedAt
+          ? `메모 · ${formatTimestamp(memo.updatedAt)}`
+          : "메모 없음";
 
         weekBarsHtml = `
           <div class="dice-bar" aria-label="랜덤 주사위">
@@ -1334,19 +1384,24 @@
             <span id="diceResult" class="dice-result" title="${esc(resultLabel)}" aria-live="polite">${esc(resultLabel)}</span>
             <button id="diceRollBtn" type="button" class="dice-btn" onclick="rollDice()" ${rollDisabledAttr}>GO</button>
           </div>
-          <div class="ab-bar" aria-label="A/B 체크">
-            <div class="ab-checks">
-              <label class="ab-item">
-                <span>A</span>
-                <input type="checkbox" ${ab.choice === "A" ? "checked" : ""} onchange="setAbChoice('A')" />
-              </label>
-              <label class="ab-item">
-                <span>B</span>
-                <input type="checkbox" ${ab.choice === "B" ? "checked" : ""} onchange="setAbChoice('B')" />
-              </label>
+          <div class="week-side-stack">
+            <div class="ab-bar" aria-label="A/B 체크">
               <span class="ab-time">${esc(abTimeLabel)}</span>
+              <div class="ab-checks">
+                <label class="ab-item">
+                  <span>A</span>
+                  <input type="checkbox" ${ab.choice === "A" ? "checked" : ""} onchange="setAbChoice('A')" />
+                </label>
+                <label class="ab-item">
+                  <span>B</span>
+                  <input type="checkbox" ${ab.choice === "B" ? "checked" : ""} onchange="setAbChoice('B')" />
+                </label>
+              </div>
             </div>
-            <button type="button" class="ab-reset-btn" onclick="resetAbCheck()">체크 리셋</button>
+            <div class="memo-bar" aria-label="간단 메모">
+              <span id="memoTimeLabel" class="ab-time">${esc(memoTimeLabel)}</span>
+              <input type="text" class="memo-input" value="${esc(memo.text)}" aria-label="간단 메모" oninput="handleWeekMemoInput(this.value)" onchange="commitWeekMemo(this.value)" />
+            </div>
           </div>
         `;
       }
