@@ -39,6 +39,9 @@
       --add-1st-text: #854d0e;
       --add-2nd-line: rgba(100, 116, 139, 0.35);
       --add-2nd-text: #334155;
+      --add-last-bg: #fef2f2;
+      --add-last-line: rgba(220, 38, 38, 0.35);
+      --add-last-text: #b91c1c;
       --select-bg: #e0f2fe;
       --select-line: #0284c7;
     }
@@ -66,41 +69,26 @@
       background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
     }
     .title-wrap { display: flex; flex-direction: column; gap: 6px; flex: 1 1 100%; min-width: 180px; }
-    .title-header {
-      display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0;
-    }
+    .title-header { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
     .board-title {
       flex: 1 1 auto; min-width: 0; width: auto; background: transparent; border: 1px solid transparent; border-radius: 8px;
       color: var(--text); font-size: 20px; font-weight: 800; padding: 2px 6px;
     }
     .board-title:focus { outline: none; border-color: var(--accent); background: rgba(15, 23, 42, 0.04); }
-    .reorder-controls {
-      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
-    }
+    .reorder-controls { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .reorder-btn {
       width: 34px; height: 34px; padding: 0; border-radius: 8px;
       display: inline-flex; align-items: center; justify-content: center;
       font-size: 15px; line-height: 1; background: var(--card); border: 1px solid var(--line);
     }
     .move-btn { color: var(--blue-point); font-weight: 900; }
-    .lock-btn.is-unlocked {
-      background: var(--select-bg);
-      border-color: var(--select-line);
-      color: var(--score-text);
+    .lock-btn.is-unlocked, .profile-lock-btn.is-unlocked {
+      background: var(--select-bg); border-color: var(--select-line); color: var(--score-text);
     }
-    .profile-lock-btn {
-      padding: 8px 10px; line-height: 1;
-    }
-    .profile-lock-btn.is-unlocked {
-      background: var(--select-bg);
-      border-color: var(--select-line);
-      color: var(--score-text);
-    }
-    .board-meta { padding: 0 6px; font-size: 12px; color: var(--muted); }
-
+    .profile-lock-btn { padding: 8px 10px; line-height: 1; }
+    .board-meta { padding: 0 6px; font-size: 12px; color: var(--muted); font-weight: 700; }
     .dice-bar {
-      display: flex; flex-wrap: nowrap; align-items: center; gap: 6px;
-      padding: 4px 6px; width: 100%; min-width: 0;
+      display: flex; flex-wrap: nowrap; align-items: center; gap: 6px; padding: 4px 6px; width: 100%; min-width: 0;
       background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
     }
     .dice-range { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
@@ -109,63 +97,42 @@
       background: var(--panel); color: var(--text); font-size: 14px; font-weight: 800;
       text-align: center; padding: 0 4px; -moz-appearance: textfield;
     }
-    .dice-input::-webkit-outer-spin-button,
-    .dice-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .dice-input::-webkit-outer-spin-button, .dice-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .dice-input:focus { outline: none; border-color: var(--accent); }
     .dice-tilde { font-size: 14px; font-weight: 900; color: var(--muted); user-select: none; }
     .dice-btn {
       height: 36px; padding: 0 14px; font-size: 13px; font-weight: 800; border-radius: 7px;
-      background: var(--accent); color: var(--accent-ink); border: 0;
-      margin-left: auto; flex-shrink: 0;
+      background: var(--accent); color: var(--accent-ink); border: 0; margin-left: auto; flex-shrink: 0;
     }
     .dice-result {
       flex: 1 1 auto; min-width: 0; height: 36px; padding: 0 10px; border-radius: 7px;
       display: inline-flex; align-items: center; justify-content: center;
-      background: var(--panel); border: 1.5px solid var(--accent);
-      color: var(--score-text); font-size: clamp(14px, 2.4vw, 18px); font-weight: 900;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      background: var(--panel); border: 1.5px solid var(--accent); color: var(--score-text);
+      font-size: clamp(14px, 2.4vw, 18px); font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       font-variant-numeric: tabular-nums;
     }
     .dice-result.is-rolling { transform: scale(1.03); }
-
-    .week-side-stack {
-      display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0;
-    }
-    .ab-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 10px; width: 100%; min-width: 0; min-height: 42px;
+    .week-side-stack { display: flex; flex-direction: column; gap: 6px; width: 100%; min-width: 0; }
+    .ab-bar, .memo-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; width: 100%; min-width: 0; min-height: 42px;
       background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
     }
     .ab-checks { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: auto; }
     .ab-item {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 14px; font-weight: 900; color: var(--text); cursor: pointer; user-select: none;
-      padding: 3px 8px; border-radius: 7px; background: var(--panel); border: 1px solid var(--line);
+      display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 900; color: var(--text);
+      cursor: pointer; user-select: none; padding: 3px 8px; border-radius: 7px; background: var(--panel); border: 1px solid var(--line);
     }
-    .ab-item input[type="checkbox"] {
-      width: 17px; height: 17px; margin: 0; cursor: pointer; accent-color: var(--accent);
-    }
-    .ab-time {
-      font-size: 12px; font-weight: 700; color: var(--muted);
-      font-variant-numeric: tabular-nums; white-space: nowrap;
-    }
-    .memo-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 10px; width: 100%; min-width: 0; min-height: 42px;
-      background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-    }
+    .ab-item input[type="checkbox"] { width: 17px; height: 17px; margin: 0; cursor: pointer; accent-color: var(--accent); }
+    .ab-time { font-size: 12px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
     .memo-input {
-      width: 58%; max-width: 300px; min-width: 130px; height: 28px;
-      border: 1px solid var(--line); border-radius: 7px;
-      background: var(--panel); color: var(--text); font-size: 13px; font-weight: 700;
-      padding: 0 8px; margin-left: auto; flex-shrink: 1;
+      width: 58%; max-width: 300px; min-width: 130px; height: 28px; border: 1px solid var(--line); border-radius: 7px;
+      background: var(--panel); color: var(--text); font-size: 13px; font-weight: 700; padding: 0 8px; margin-left: auto; flex-shrink: 1;
     }
     .memo-input:focus { outline: none; border-color: var(--accent); }
-
     .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     button {
-      border: 1px solid var(--line); background: var(--card); color: var(--text);
-      border-radius: 9px; padding: 8px 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 9px; padding: 8px 12px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
       transition: opacity 0.12s ease, transform 0.06s ease, background-color 0.12s ease, border-color 0.12s ease;
     }
     button:hover:not(:disabled) { opacity: 0.9; }
@@ -174,19 +141,14 @@
     .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
     .btn-special { background: var(--card); color: var(--text); border-color: var(--line); }
     .btn-reset { border-color: var(--reset-line); color: var(--reset-text); }
-    .list { width: 100%; flex: 1; display: flex; flex-direction: column; gap: 10px; }
-
-    .rank-col {
-      display: flex; flex-direction: column; align-items: center; gap: 5px;
-      height: 100%; min-width: 0;
-    }
+    .list { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+    .rank-col { display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; min-width: 0; }
     .rank {
       width: 100%; flex: 1; min-height: 76px; border-radius: 10px; display: grid; place-items: center;
       font-size: 22px; font-weight: 900; background: var(--bg); border: 1px solid var(--rank-line); color: var(--muted);
     }
     .rank-1 { background: var(--gold); border-color: var(--rank-line); color: var(--gold-ink); }
     .rank-2 { background: var(--silver); border-color: var(--rank-line); color: var(--silver-ink); }
-
     .avatar {
       width: 100%; aspect-ratio: 1 / 1; border-radius: 12px; overflow: hidden; background: var(--card);
       border: 1px solid var(--line); cursor: pointer; display: grid; place-items: center; color: var(--muted); font-size: 13px; text-align: center;
@@ -221,31 +183,20 @@
       background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 38px 12px 10px;
     }
     .week-row.is-reorderable { cursor: pointer; }
-    .week-row.is-selected {
-      background: var(--select-bg);
-      border-color: var(--select-line);
-      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
+    .week-row.is-selected, .week-row.is-special.is-selected {
+      background: var(--select-bg); border-color: var(--select-line); box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
     }
     .week-row.is-special { background: var(--special-bg); border-color: var(--special-line); padding-bottom: 10px; }
-    .week-row.is-special.is-selected {
-      background: var(--select-bg);
-      border-color: var(--select-line);
-      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
-    }
     .row-top { width: 100%; display: grid; grid-template-columns: 60px clamp(96px, 15vw, 128px) minmax(0, 1fr); gap: 12px; align-items: stretch; }
     .meta { min-width: 0; width: 100%; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
     .dual-score-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 340px; }
     .week-row.is-special .dual-score-wrap { display: flex; align-items: center; gap: 8px; max-width: none; width: 100%; }
     .week-row.is-special .score-box.blue { flex: 1 1 auto; min-width: 0; }
     .week-row.is-special .special-badge { flex-shrink: 0; }
-    .score-box {
-      height: 52px; width: 100%; text-align: center; font-size: 24px; font-weight: 900;
-      padding: 4px 8px; border-radius: 12px; background: var(--panel);
-    }
+    .score-box { height: 52px; width: 100%; text-align: center; font-size: 24px; font-weight: 900; padding: 4px 8px; border-radius: 12px; background: var(--panel); }
     .score-box.red { border: 2px solid var(--red-point); color: var(--red-text); }
     .score-box.blue { border: 2px solid var(--blue-point); color: var(--blue-text); }
     .score-box[readonly] { background: var(--panel); cursor: default; }
-
     .week-grid { width: 100%; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding-top: 2px; }
     .day-cell {
       background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
@@ -260,21 +211,14 @@
     .day-head { font-size: 14px; font-weight: 900; text-align: center; color: var(--muted); user-select: none; line-height: 1.2; padding: 1px 0; }
     .day-cell:nth-child(6) .day-head { color: var(--sat-text); }
     .day-cell:nth-child(7) .day-head { color: var(--sun-text); }
-
     .mode-btn {
       width: 100%; flex-shrink: 0; padding: 3px 4px; font-size: 10px; font-weight: 900; border-radius: 999px;
       border: 1px solid var(--line); background: var(--card); color: var(--muted); line-height: 1.2; text-align: center;
     }
-    .mode-btn.is-hard {
-      background: rgba(220, 38, 38, 0.10); border-color: rgba(220, 38, 38, 0.45); color: var(--red-text);
-    }
-
+    .mode-btn.is-hard { background: rgba(220, 38, 38, 0.10); border-color: rgba(220, 38, 38, 0.45); color: var(--red-text); }
     .wlr-row {
-      position: relative; width: 100%; display: grid;
-      grid-template-columns: 54px clamp(112px, 18vw, 164px) minmax(0, 1fr);
-      gap: 14px; align-items: stretch;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-      padding: 12px 38px 12px 10px;
+      position: relative; width: 100%; display: grid; grid-template-columns: 54px clamp(112px, 18vw, 164px) minmax(0, 1fr);
+      gap: 14px; align-items: stretch; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 38px 12px 10px;
     }
     .wlr-meta { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
     .wlr-name {
@@ -284,25 +228,24 @@
     .wlr-name[readonly] { cursor: default; }
     .wlr-name:focus { outline: none; border-color: var(--accent); background: rgba(15, 23, 42, 0.04); }
     .wlr-name[readonly]:focus { border-color: transparent; background: transparent; }
-    .wlr-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; flex: 1; }
+    .wlr-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; flex: 1; }
     .wlr-card {
       background: var(--stat-bg); border: 1px solid var(--line); border-radius: 12px;
       padding: 8px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 86px;
     }
     .wlr-card-1st { border-color: var(--add-1st-line); }
     .wlr-card-2nd { border-color: var(--add-2nd-line); }
+    .wlr-card-last { background: var(--add-last-bg); border-color: var(--add-last-line); }
     .wlr-label { font-size: 13px; font-weight: 900; letter-spacing: 0.06em; }
     .wlr-card-1st .wlr-label { color: var(--add-1st-text); }
     .wlr-card-2nd .wlr-label { color: var(--add-2nd-text); }
+    .wlr-card-last .wlr-label { color: var(--add-last-text); }
     .wlr-input {
       width: 100%; max-width: 180px; border: 0; background: transparent; color: var(--text);
-      text-align: center; font-size: clamp(36px, 6.2vw, 64px); font-weight: 900; line-height: 1; padding: 0;
-      -moz-appearance: textfield;
+      text-align: center; font-size: clamp(34px, 5.4vw, 58px); font-weight: 900; line-height: 1; padding: 0; -moz-appearance: textfield;
     }
-    .wlr-input::-webkit-outer-spin-button,
-    .wlr-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .wlr-input::-webkit-outer-spin-button, .wlr-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .wlr-input:focus { outline: none; border-bottom: 2px solid var(--accent); }
-
     .pts-row {
       position: relative; width: 100%; display: grid; grid-template-columns: 54px clamp(104px, 16vw, 148px) minmax(0, 1fr);
       gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 38px 10px 10px;
@@ -311,28 +254,32 @@
       width: 100%; max-width: 240px; height: 54px; text-align: left; font-size: 32px; font-weight: 900;
       padding: 4px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--score-text);
     }
+    .snap-panel {
+      width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .snap-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .snap-title { font-size: 14px; font-weight: 900; color: var(--text); }
+    .snap-sub { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .snap-list { display: flex; flex-direction: column; gap: 6px; }
+    .snap-item {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+      padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 13px;
+    }
+    .snap-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 900; }
+    .snap-item-body { color: var(--muted); font-weight: 700; line-height: 1.4; word-break: break-word; }
+    .snap-empty { font-size: 13px; color: var(--muted); padding: 6px 2px; }
     @media (max-width: 640px) {
-      .board-title { font-size: 17px; }
-      .reorder-btn { width: 30px; height: 30px; font-size: 13px; }
-      .dice-input { width: 42px; height: 34px; font-size: 13px; }
-      .dice-btn { height: 34px; padding: 0 11px; font-size: 12px; }
-      .dice-result { height: 34px; padding: 0 6px; font-size: 13px; }
-      .memo-input { width: 56%; min-width: 120px; font-size: 12px; }
+      .board-title { font-size: 17px; } .reorder-btn { width: 30px; height: 30px; font-size: 13px; }
+      .dice-input { width: 42px; height: 34px; font-size: 13px; } .dice-btn { height: 34px; padding: 0 11px; font-size: 12px; }
+      .dice-result { height: 34px; padding: 0 6px; font-size: 13px; } .memo-input { width: 56%; min-width: 120px; font-size: 12px; }
       .wlr-row { grid-template-columns: 44px clamp(88px, 24vw, 114px) minmax(0, 1fr); gap: 10px; padding: 10px 32px 10px 10px; }
-      .wlr-stats { gap: 6px; }
-      .wlr-card { min-height: 70px; padding: 6px 4px; }
-      .wlr-input { font-size: clamp(30px, 9vw, 46px); }
-      .week-row { padding: 10px 32px 10px 10px; }
-      .row-top { grid-template-columns: 52px clamp(84px, 23vw, 102px) minmax(0, 1fr); gap: 8px; }
-      .rank { min-height: 60px; font-size: 20px; }
-      .mode-btn { font-size: 9px; padding: 3px 2px; }
-      .dual-score-wrap { max-width: none; gap: 6px; }
-      .week-row.is-special .dual-score-wrap { gap: 8px; }
-      .score-box { height: 44px; font-size: 20px; border-radius: 10px; }
-      .week-grid { gap: 3px; }
-      .day-cell { padding: 5px 2px; border-radius: 8px; }
-      .day-head { font-size: 12px; }
-      .day-sub { height: 32px; font-size: 15px; padding: 2px 1px; }
+      .wlr-stats { gap: 6px; } .wlr-card { min-height: 70px; padding: 6px 4px; } .wlr-input { font-size: clamp(26px, 7.6vw, 42px); }
+      .week-row { padding: 10px 32px 10px 10px; } .row-top { grid-template-columns: 52px clamp(84px, 23vw, 102px) minmax(0, 1fr); gap: 8px; }
+      .rank { min-height: 60px; font-size: 20px; } .mode-btn { font-size: 9px; padding: 3px 2px; }
+      .dual-score-wrap { max-width: none; gap: 6px; } .week-row.is-special .dual-score-wrap { gap: 8px; }
+      .score-box { height: 44px; font-size: 20px; border-radius: 10px; } .week-grid { gap: 3px; }
+      .day-cell { padding: 5px 2px; border-radius: 8px; } .day-head { font-size: 12px; } .day-sub { height: 32px; font-size: 15px; padding: 2px 1px; }
       .pts-row { grid-template-columns: 44px clamp(92px, 26vw, 118px) minmax(0, 1fr); gap: 10px; padding: 10px 32px 10px 10px; }
       .score { max-width: none; height: 46px; font-size: 26px; }
     }
@@ -350,1376 +297,562 @@
     </nav>
     <main id="boardMount" class="app"></main>
   </div>
-
   <script>
-    const DB_NAME = "boardgame_ranking_light_db";
-    const DB_STORE = "state";
-    const STATE_KEY = "linked_v1";
-    const LS_BACKUP_KEY = "boardgame_ranking_light_backup_v1";
-    const DAYS = ["월", "화", "수", "목", "금", "토", "일"];
-    const UNDO_LIMIT = 40;
-    const DICE_MIN_LIMIT = 1;
-    const DICE_MAX_LIMIT = 50;
-    const DICE_COUNT = 7;
-    const DICE_DELAY_MS = 100;
+    const DB_NAME = "boardgame_ranking_light_db", DB_STORE = "state", STATE_KEY = "linked_v2", LS_BACKUP_KEY = "boardgame_ranking_light_backup_v2";
+    const DAYS = ["월", "화", "수", "목", "금", "토", "일"], UNDO_LIMIT = 40, SNAPSHOT_LIMIT = 5, DICE_MIN_LIMIT = 1, DICE_MAX_LIMIT = 50, DICE_COUNT = 7, DICE_DELAY_MS = 100;
+    let activeTab = "week", undoStack = [], diceRollTimer = null, diceRollTimeout = null, isDiceRolling = false, lastDiceResults = null;
+    let isWeekReorderLocked = true, isProfileLocked = true, selectedWeekPlayerId = null;
 
-    let activeTab = "week";
-    let undoStack = [];
-    let diceRollTimer = null;
-    let diceRollTimeout = null;
-    let isDiceRolling = false;
-    let lastDiceResults = null;
-
-    let isWeekReorderLocked = true;
-    let isProfileLocked = true;
-    let selectedWeekPlayerId = null;
-
-    function makeId() {
-      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-        return crypto.randomUUID();
-      }
-      return `id_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
-    }
-
+    function makeId() { return (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") ? crypto.randomUUID() : `id_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`; }
     function createDefaultDays() { return ["", "", "", "", "", "", ""]; }
-
-    function normalizeAbCheck(raw) {
-      const choice = raw?.choice === "A" || raw?.choice === "B" ? raw.choice : "";
-      const checkedAt = choice && typeof raw?.checkedAt === "string" ? raw.checkedAt : "";
-      return { choice, checkedAt };
-    }
-
-    function normalizeWeekMemo(raw) {
-      const text = typeof raw?.text === "string" ? raw.text : (typeof raw === "string" ? raw : "");
-      const updatedAt = text.trim() && typeof raw?.updatedAt === "string" ? raw.updatedAt : "";
-      return { text, updatedAt };
-    }
-
-    function formatTimestamp(iso) {
-      if (!iso) return "";
-      const d = new Date(iso);
-      if (Number.isNaN(d.getTime())) return "";
-      const pad = n => String(n).padStart(2, "0");
-      return `${pad(d.getMonth() + 1)}.${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function clampDiceBound(val, fallback) {
-      const num = Number(val);
-      if (!Number.isFinite(num)) return fallback;
-      return Math.max(DICE_MIN_LIMIT, Math.min(DICE_MAX_LIMIT, Math.floor(num)));
-    }
-
-    function getNormalizedDiceRange(weekBoard) {
-      let min = clampDiceBound(weekBoard?.diceMin, 10);
-      let max = clampDiceBound(weekBoard?.diceMax, 20);
-      if (min > max) [min, max] = [max, min];
-      return { min, max };
-    }
-
-    function clampNonNeg(n) {
-      const v = Number(n);
-      if (!Number.isFinite(v)) return 0;
-      return Math.max(0, v);
-    }
-
-    function parseLeadingNumber(str) {
-      const match = String(str ?? "").trim().match(/^-?\d+(\.\d+)?/);
-      if (!match) return null;
-      const n = Number(match[0]);
-      return Number.isFinite(n) ? n : null;
-    }
-
-    function hasAnyCompleteDayPair(wp) {
-      return DAYS.some((_, i) => {
-        const top = parseLeadingNumber(wp?.topNotes?.[i]);
-        const bottom = parseLeadingNumber(wp?.bottomNotes?.[i]);
-        return top !== null && bottom !== null && top > 0;
-      });
-    }
+    function normalizeAbCheck(raw) { const choice = raw?.choice === "A" || raw?.choice === "B" ? raw.choice : ""; return { choice, checkedAt: choice && typeof raw?.checkedAt === "string" ? raw.checkedAt : "" }; }
+    function normalizeWeekMemo(raw) { const text = typeof raw?.text === "string" ? raw.text : (typeof raw === "string" ? raw : ""); return { text, updatedAt: text.trim() && typeof raw?.updatedAt === "string" ? raw.updatedAt : "" }; }
+    function formatTimestamp(iso) { if (!iso) return ""; const d = new Date(iso); if (Number.isNaN(d.getTime())) return ""; const p = n => String(n).padStart(2, "0"); return `${p(d.getMonth() + 1)}.${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+    function clampDiceBound(val, fallback) { const num = Number(val); return Number.isFinite(num) ? Math.max(DICE_MIN_LIMIT, Math.min(DICE_MAX_LIMIT, Math.floor(num))) : fallback; }
+    function getNormalizedDiceRange(weekBoard) { let min = clampDiceBound(weekBoard?.diceMin, 10), max = clampDiceBound(weekBoard?.diceMax, 20); if (min > max) [min, max] = [max, min]; return { min, max }; }
+    function clampNonNeg(n) { const v = Number(n); return Number.isFinite(v) ? Math.max(0, v) : 0; }
+    function parseLeadingNumber(str) { const m = String(str ?? "").trim().match(/^-?\d+(\.\d+)?/); if (!m) return null; const n = Number(m[0]); return Number.isFinite(n) ? n : null; }
+    function hasAnyCompleteDayPair(wp) { return DAYS.some((_, i) => { const t = parseLeadingNumber(wp?.topNotes?.[i]), b = parseLeadingNumber(wp?.bottomNotes?.[i]); return t !== null && b !== null && t > 0; }); }
 
     function recalculateWeekFromDays(wp) {
       if (!wp || wp.isSpecial) return;
-
       const exp = wp.hardMode ? 3 : 2;
-      let dayCount = 0;
-      let blueSum = 0;
-      let redSum = 0;
-
+      let dayCount = 0, blueSum = 0, redSum = 0;
       for (let i = 0; i < DAYS.length; i++) {
-        const target = parseLeadingNumber(wp.topNotes?.[i]);
-        const actual = parseLeadingNumber(wp.bottomNotes?.[i]);
+        const target = parseLeadingNumber(wp.topNotes?.[i]), actual = parseLeadingNumber(wp.bottomNotes?.[i]);
         if (target === null || actual === null || target <= 0) continue;
-
-        const r = Math.max(0, Math.min(1, clampNonNeg(actual) / target));
-        const blue = 100 * Math.pow(r, exp);
-        const red = 100 - blue;
-
-        blueSum += blue;
-        redSum += red;
-        dayCount += 1;
+        const r = Math.max(0, Math.min(1, clampNonNeg(actual) / target)), blue = 100 * Math.pow(r, exp);
+        blueSum += blue; redSum += (100 - blue); dayCount += 1;
       }
-
-      if (dayCount === 0) {
-        wp.redScore = 0;
-        wp.blueScore = 0;
-        return;
-      }
-
-      wp.blueScore = blueSum / dayCount;
-      wp.redScore = redSum / dayCount;
+      if (dayCount === 0) { wp.redScore = 0; wp.blueScore = 0; return; }
+      wp.blueScore = blueSum / dayCount; wp.redScore = redSum / dayCount;
     }
 
-    function getPairPercents(redVal, blueVal) {
-      const r = clampNonNeg(redVal);
-      const b = clampNonNeg(blueVal);
-      const sum = r + b;
-      if (sum <= 0) return { redPct: 0, bluePct: 0 };
-      const redPct = (r / sum) * 100;
-      const bluePct = 100 - redPct;
-      return { redPct, bluePct };
-    }
-
-    function formatDisplayScore(n) {
-      const v = Number(n);
-      if (!Number.isFinite(v)) return "0";
-      return String(Math.round(v));
-    }
+    function getPairPercents(redVal, blueVal) { const r = clampNonNeg(redVal), b = clampNonNeg(blueVal), sum = r + b; if (sum <= 0) return { redPct: 0, bluePct: 0 }; const redPct = (r / sum) * 100; return { redPct, bluePct: 100 - redPct }; }
+    function formatDisplayScore(n) { const v = Number(n); return Number.isFinite(v) ? String(Math.round(v)) : "0"; }
 
     function normalizeWeekPlayer(p, idx) {
-      const isSpecial = Boolean(p?.isSpecial);
-      const hardMode = Boolean(p?.hardMode);
-      const topNotes = Array.isArray(p?.topNotes)
-        ? DAYS.map((_, i) => String(p.topNotes[i] ?? ""))
-        : createDefaultDays();
-      const bottomNotes = Array.isArray(p?.bottomNotes)
-        ? DAYS.map((_, i) => String(p.bottomNotes[i] ?? ""))
-        : (Array.isArray(p?.days) ? DAYS.map((_, i) => String(p.days[i] ?? "")) : createDefaultDays());
-
-      const normalized = {
-        id: p?.id || makeId(),
-        name: p?.name || (isSpecial ? `스페셜 ${idx + 1}` : `플레이어 ${idx + 1}`),
-        isSpecial,
-        hardMode,
-        redScore: clampNonNeg(p?.redScore ?? p?.score ?? 0),
-        blueScore: clampNonNeg(p?.blueScore ?? 0),
-        avatar: p?.avatar || "",
-        topNotes,
-        bottomNotes
-      };
-
-      if (!isSpecial && hasAnyCompleteDayPair(normalized)) {
-        recalculateWeekFromDays(normalized);
-      }
+      const isSpecial = Boolean(p?.isSpecial), hardMode = Boolean(p?.hardMode);
+      const topNotes = Array.isArray(p?.topNotes) ? DAYS.map((_, i) => String(p.topNotes[i] ?? "")) : createDefaultDays();
+      const bottomNotes = Array.isArray(p?.bottomNotes) ? DAYS.map((_, i) => String(p.bottomNotes[i] ?? "")) : (Array.isArray(p?.days) ? DAYS.map((_, i) => String(p.days[i] ?? "")) : createDefaultDays());
+      const normalized = { id: p?.id || makeId(), name: p?.name || (isSpecial ? `스페셜 ${idx + 1}` : `플레이어 ${idx + 1}`), isSpecial, hardMode, redScore: clampNonNeg(p?.redScore ?? p?.score ?? 0), blueScore: clampNonNeg(p?.blueScore ?? 0), avatar: p?.avatar || "", topNotes, bottomNotes };
+      if (!isSpecial && hasAnyCompleteDayPair(normalized)) recalculateWeekFromDays(normalized);
       return normalized;
     }
 
     function getSpecialBluePercent(players) {
       const normalPlayers = players.filter(p => !p.isSpecial);
-      if (normalPlayers.length === 0) return 0;
+      if (!normalPlayers.length) return 0;
       const activePlayers = normalPlayers.filter(p => (clampNonNeg(p.redScore) + clampNonNeg(p.blueScore)) > 0);
-      if (activePlayers.length === 0) return 0;
-      const totalBluePct = activePlayers.reduce((sum, p) => {
-        const pair = getPairPercents(p.redScore, p.blueScore);
-        return sum + pair.bluePct;
-      }, 0);
-      return totalBluePct / activePlayers.length;
+      if (!activePlayers.length) return 0;
+      return activePlayers.reduce((sum, p) => sum + getPairPercents(p.redScore, p.blueScore).bluePct, 0) / activePlayers.length;
     }
-
-    function getSpecialPercents(players) {
-      const bluePct = getSpecialBluePercent(players);
-      const redPct = bluePct > 0 ? (100 - bluePct) : 0;
-      return { redPct, bluePct };
-    }
-
-    function getEffectiveWeekScore(p, players) {
-      if (p.isSpecial) return getSpecialPercents(players).bluePct;
-      return getPairPercents(p.redScore, p.blueScore).redPct;
-    }
+    function getSpecialPercents(players) { const bluePct = getSpecialBluePercent(players); return { redPct: bluePct > 0 ? (100 - bluePct) : 0, bluePct }; }
+    function getEffectiveWeekScore(p, players) { return p.isSpecial ? getSpecialPercents(players).bluePct : getPairPercents(p.redScore, p.blueScore).redPct; }
 
     function getWeekRankMap(players) {
-      const scored = players.map((p, i) => ({
-        id: p.id,
-        score: getEffectiveWeekScore(p, players),
-        _i: i
-      }));
-      const ranked = [...scored].sort((a, c) => (c.score - a.score) || (a._i - c._i));
-      const rankMap = new Map();
-      let r = 1;
-      ranked.forEach((item, idx) => {
-        if (idx > 0 && item.score < ranked[idx - 1].score) r = idx + 1;
-        rankMap.set(item.id, r);
-      });
+      const ranked = players.map((p, i) => ({ id: p.id, score: getEffectiveWeekScore(p, players), _i: i })).sort((a, c) => (c.score - a.score) || (a._i - c._i));
+      const rankMap = new Map(); let r = 1;
+      ranked.forEach((item, idx) => { if (idx > 0 && item.score < ranked[idx - 1].score) r = idx + 1; rankMap.set(item.id, r); });
       return rankMap;
     }
 
-    function toggleWeekReorderLock() {
-      isWeekReorderLocked = !isWeekReorderLocked;
-      if (isWeekReorderLocked) {
-        selectedWeekPlayerId = null;
-      }
-      render();
-    }
-
-    function toggleProfileLock() {
-      isProfileLocked = !isProfileLocked;
-      render();
-    }
-
-    function selectWeekPlayer(id) {
-      if (activeTab !== "week" || isWeekReorderLocked) return;
-      if (!state.week.players.some(p => p.id === id)) return;
-      selectedWeekPlayerId = selectedWeekPlayerId === id ? null : id;
-      render();
-    }
+    function toggleWeekReorderLock() { isWeekReorderLocked = !isWeekReorderLocked; if (isWeekReorderLocked) selectedWeekPlayerId = null; render(); }
+    function toggleProfileLock() { isProfileLocked = !isProfileLocked; render(); }
+    function selectWeekPlayer(id) { if (activeTab !== "week" || isWeekReorderLocked || !state.week.players.some(p => p.id === id)) return; selectedWeekPlayerId = selectedWeekPlayerId === id ? null : id; render(); }
 
     function moveSelectedWeekPlayer(direction) {
       if (activeTab !== "week" || isWeekReorderLocked || !selectedWeekPlayerId) return;
-      const players = state.week.players;
-      const idx = players.findIndex(p => p.id === selectedWeekPlayerId);
+      const players = state.week.players, idx = players.findIndex(p => p.id === selectedWeekPlayerId);
       if (idx === -1) return;
-
       const targetIdx = direction === "up" ? idx - 1 : idx + 1;
       if (targetIdx < 0 || targetIdx >= players.length) return;
-
       pushUndoSnapshot();
-      const [moved] = players.splice(idx, 1);
-      players.splice(targetIdx, 0, moved);
-      syncLinkedBoards();
-      saveState();
-      render();
+      const [moved] = players.splice(idx, 1); players.splice(targetIdx, 0, moved);
+      syncLinkedBoards(); saveState(); render();
     }
 
     function makeInitialState() {
       const seed = [1, 2, 3].map(n => ({ id: makeId(), name: `플레이어 ${n}`, avatar: "", isSpecial: false, hardMode: false }));
       return {
-        week: {
-          title: "보드게임 랭킹보드",
-          diceMin: 10,
-          diceMax: 20,
-          abCheck: { choice: "", checkedAt: "" },
-          memo: { text: "", updatedAt: "" },
-          players: seed.map((s, i) => normalizeWeekPlayer({ ...s, redScore: 0, blueScore: 0 }, i))
-        },
-        points: {
-          title: "포인트 랭킹보드",
-          players: seed.map(s => ({ ...s, score: 0 }))
-        },
-        wlr: {
-          title: "우승·준우승 랭킹보드",
-          players: seed.map(s => ({ ...s, wins: 0, runnersUp: 0 }))
-        }
+        round: 1,
+        snapshots: [],
+        week: { title: "보드게임 랭킹보드", diceMin: 10, diceMax: 20, abCheck: { choice: "", checkedAt: "" }, memo: { text: "", updatedAt: "" }, players: seed.map((s, i) => normalizeWeekPlayer({ ...s, redScore: 0, blueScore: 0 }, i)) },
+        points: { title: "포인트 랭킹보드", players: seed.map(s => ({ ...s, score: 0 })) },
+        wlr: { title: "우승·준우승 랭킹보드", players: seed.map(s => ({ ...s, wins: 0, runnersUp: 0, lastPlace: 0 })) }
       };
     }
 
     let state = makeInitialState();
-
-    function cloneState(obj) {
-      return JSON.parse(JSON.stringify(obj));
-    }
-
-    function pushUndoSnapshot() {
-      undoStack.push(cloneState(state));
-      if (undoStack.length > UNDO_LIMIT) {
-        undoStack.shift();
-      }
-    }
+    function cloneState(obj) { return JSON.parse(JSON.stringify(obj)); }
+    function pushUndoSnapshot() { undoStack.push(cloneState(state)); if (undoStack.length > UNDO_LIMIT) undoStack.shift(); }
 
     function undoLastStep() {
-      if (undoStack.length === 0) return;
-      if (!confirm("되돌릴까요?")) return;
-      const prev = undoStack.pop();
-      const parsed = parseSavedState(prev);
+      if (!undoStack.length || !confirm("되돌릴까요?")) return;
+      const parsed = parseSavedState(undoStack.pop());
       if (!parsed) return;
       state = parsed;
-      if (selectedWeekPlayerId && !state.week.players.some(p => p.id === selectedWeekPlayerId)) {
-        selectedWeekPlayerId = null;
-      }
-      syncLinkedBoards();
-      saveState();
-      render();
+      if (selectedWeekPlayerId && !state.week.players.some(p => p.id === selectedWeekPlayerId)) selectedWeekPlayerId = null;
+      syncLinkedBoards(); saveState(); render();
     }
 
     function openDB() {
       return new Promise((resolve, reject) => {
         if (!("indexedDB" in window)) return reject(new Error("no indexedDB"));
         const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE); };
+        req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
       });
     }
-
-    function saveBackupToLocalStorage(savedAt = new Date().toISOString()) {
-      try {
-        localStorage.setItem(LS_BACKUP_KEY, JSON.stringify({ ...state, savedAt }));
-      } catch {}
-    }
-
-    function loadBackupFromLocalStorage() {
-      try {
-        const raw = localStorage.getItem(LS_BACKUP_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch {
-        return null;
-      }
-    }
+    function saveBackupToLocalStorage(savedAt = new Date().toISOString()) { try { localStorage.setItem(LS_BACKUP_KEY, JSON.stringify({ ...state, savedAt })); } catch {} }
+    function loadBackupFromLocalStorage() { try { const raw = localStorage.getItem(LS_BACKUP_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; } }
 
     async function saveState() {
-      const badge = document.getElementById("saveBadge");
-      const savedAt = new Date().toISOString();
+      const badge = document.getElementById("saveBadge"), savedAt = new Date().toISOString();
       saveBackupToLocalStorage(savedAt);
       try {
         const db = await openDB();
-        await new Promise((resolve, reject) => {
-          const tx = db.transaction(DB_STORE, "readwrite");
-          tx.objectStore(DB_STORE).put({ ...state, savedAt }, STATE_KEY);
-          tx.oncomplete = () => resolve();
-          tx.onerror = () => reject(tx.error);
-        });
-        db.close();
-        if (badge) badge.textContent = `저장됨 · ${new Date().toTimeString().slice(0, 5)}`;
-      } catch {
-        if (badge) badge.textContent = "백업 저장됨 · 확인 필요";
-      }
+        await new Promise((resolve, reject) => { const tx = db.transaction(DB_STORE, "readwrite"); tx.objectStore(DB_STORE).put({ ...state, savedAt }, STATE_KEY); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+        db.close(); if (badge) badge.textContent = `저장됨 · ${new Date().toTimeString().slice(0, 5)}`;
+      } catch { if (badge) badge.textContent = "백업 저장됨 · 확인 필요"; }
     }
 
     async function loadFromDB() {
       try {
         const db = await openDB();
-        const val = await new Promise((resolve, reject) => {
-          const tx = db.transaction(DB_STORE, "readonly");
-          const req = tx.objectStore(DB_STORE).get(STATE_KEY);
-          req.onsuccess = () => resolve(req.result);
-          req.onerror = () => reject(req.error);
-        });
-        db.close();
-        return val || null;
-      } catch {
-        return null;
-      }
+        const val = await new Promise((resolve, reject) => { const tx = db.transaction(DB_STORE, "readonly"); const req = tx.objectStore(DB_STORE).get(STATE_KEY); req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
+        db.close(); return val || null;
+      } catch { return null; }
+    }
+
+    function normalizeSnapshots(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.slice(-SNAPSHOT_LIMIT).map(s => ({
+        round: Math.max(1, Math.floor(Number(s?.round) || 1)),
+        savedAt: typeof s?.savedAt === "string" ? s.savedAt : "",
+        first: Array.isArray(s?.first) ? s.first.map(String) : [],
+        second: Array.isArray(s?.second) ? s.second.map(String) : [],
+        last: Array.isArray(s?.last) ? s.last.map(String) : [],
+        entries: Array.isArray(s?.entries) ? s.entries.map(e => ({
+          id: String(e?.id || ""),
+          name: String(e?.name || ""),
+          gained: Number(e?.gained) || 0,
+          total: Number(e?.total) || 0
+        })) : []
+      }));
     }
 
     function parseSavedState(parsed) {
       if (!parsed?.week || !Array.isArray(parsed.week.players)) return null;
-      const weekPlayers = parsed.week.players.map((p, i) => normalizeWeekPlayer(p, i));
       return {
-        week: {
-          title: parsed.week.title || "보드게임 랭킹보드",
-          diceMin: clampDiceBound(parsed.week.diceMin, 10),
-          diceMax: clampDiceBound(parsed.week.diceMax, 20),
-          abCheck: normalizeAbCheck(parsed.week.abCheck),
-          memo: normalizeWeekMemo(parsed.week.memo),
-          players: weekPlayers
-        },
-        points: {
-          title: parsed.points?.title || "포인트 랭킹보드",
-          players: Array.isArray(parsed.points?.players) ? parsed.points.players : []
-        },
-        wlr: {
-          title: parsed.wlr?.title || "우승·준우승 랭킹보드",
-          players: Array.isArray(parsed.wlr?.players) ? parsed.wlr.players : []
-        }
+        round: Math.max(1, Math.floor(Number(parsed.round) || 1)),
+        snapshots: normalizeSnapshots(parsed.snapshots),
+        week: { title: parsed.week.title || "보드게임 랭킹보드", diceMin: clampDiceBound(parsed.week.diceMin, 10), diceMax: clampDiceBound(parsed.week.diceMax, 20), abCheck: normalizeAbCheck(parsed.week.abCheck), memo: normalizeWeekMemo(parsed.week.memo), players: parsed.week.players.map((p, i) => normalizeWeekPlayer(p, i)) },
+        points: { title: parsed.points?.title || "포인트 랭킹보드", players: Array.isArray(parsed.points?.players) ? parsed.points.players : [] },
+        wlr: { title: parsed.wlr?.title || "우승·준우승 랭킹보드", players: Array.isArray(parsed.wlr?.players) ? parsed.wlr.players.map(p => ({ ...p, wins: Math.max(0, Number(p?.wins) || 0), runnersUp: Math.max(0, Number(p?.runnersUp) || 0), lastPlace: Math.max(0, Number(p?.lastPlace) || 0) })) : [] }
       };
     }
 
     function syncLinkedBoards() {
       const prevPoints = new Map(state.points.players.map(p => [p.id, p]));
-      state.points.players = state.week.players.map(wp => {
-        const oldPts = prevPoints.get(wp.id);
-        return {
-          id: wp.id,
-          name: wp.name,
-          avatar: wp.avatar,
-          isSpecial: wp.isSpecial,
-          score: Number.isFinite(Number(oldPts?.score)) ? Number(oldPts.score) : 0
-        };
-      });
-
+      state.points.players = state.week.players.map(wp => ({ id: wp.id, name: wp.name, avatar: wp.avatar, isSpecial: wp.isSpecial, score: Number.isFinite(Number(prevPoints.get(wp.id)?.score)) ? Number(prevPoints.get(wp.id).score) : 0 }));
       const prevWlr = new Map(state.wlr.players.map(p => [p.id, p]));
-      state.wlr.players = state.week.players.map(wp => {
-        const old = prevWlr.get(wp.id) || prevPoints.get(wp.id);
-        return {
-          id: wp.id,
-          name: wp.name,
-          avatar: wp.avatar,
-          isSpecial: wp.isSpecial,
-          wins: Math.max(0, Number(old?.wins) || 0),
-          runnersUp: Math.max(0, Number(old?.runnersUp) || 0)
-        };
-      });
+      state.wlr.players = state.week.players.map(wp => { const old = prevWlr.get(wp.id) || prevPoints.get(wp.id); return { id: wp.id, name: wp.name, avatar: wp.avatar, isSpecial: wp.isSpecial, wins: Math.max(0, Number(old?.wins) || 0), runnersUp: Math.max(0, Number(old?.runnersUp) || 0), lastPlace: Math.max(0, Number(old?.lastPlace) || 0) }; });
     }
 
-    function setAbChoice(option) {
-      const current = normalizeAbCheck(state.week.abCheck);
-      pushUndoSnapshot();
-      if (current.choice === option) {
-        state.week.abCheck = { choice: "", checkedAt: "" };
-      } else {
-        state.week.abCheck = { choice: option, checkedAt: new Date().toISOString() };
-      }
-      saveState();
-      render();
-    }
-
-    function updateMemoTimeLabel() {
-      const memo = normalizeWeekMemo(state.week.memo);
-      const timeEl = document.getElementById("memoTimeLabel");
-      if (!timeEl) return;
-      timeEl.textContent = memo.text.trim() && memo.updatedAt
-        ? `메모 · ${formatTimestamp(memo.updatedAt)}`
-        : "메모 없음";
-    }
-
-    function handleWeekMemoInput(val) {
-      const current = normalizeWeekMemo(state.week.memo);
-      const trimmed = val.trim();
-      if (!trimmed) {
-        state.week.memo = { text: val, updatedAt: "" };
-      } else {
-        const updatedAt = current.updatedAt || new Date().toISOString();
-        state.week.memo = { text: val, updatedAt };
-      }
-      updateMemoTimeLabel();
-      saveBackupToLocalStorage();
-    }
-
-    function commitWeekMemo(val) {
-      const current = normalizeWeekMemo(state.week.memo);
-      const trimmed = val.trim();
-      const next = trimmed
-        ? { text: val, updatedAt: current.updatedAt || new Date().toISOString() }
-        : { text: "", updatedAt: "" };
-      if (next.text === current.text && next.updatedAt === current.updatedAt) return;
-      pushUndoSnapshot();
-      state.week.memo = next;
-      saveState();
-      render();
-    }
-
-    function updateDiceBound(kind, rawVal) {
-      const fallback = kind === "min" ? 10 : 20;
-      const clamped = clampDiceBound(rawVal, fallback);
-      if (kind === "min") {
-        state.week.diceMin = clamped;
-      } else {
-        state.week.diceMax = clamped;
-      }
-      saveState();
-      render();
-    }
+    function setAbChoice(option) { const cur = normalizeAbCheck(state.week.abCheck); pushUndoSnapshot(); state.week.abCheck = cur.choice === option ? { choice: "", checkedAt: "" } : { choice: option, checkedAt: new Date().toISOString() }; saveState(); render(); }
+    function updateMemoTimeLabel() { const m = normalizeWeekMemo(state.week.memo), el = document.getElementById("memoTimeLabel"); if (el) el.textContent = m.text.trim() && m.updatedAt ? `메모 · ${formatTimestamp(m.updatedAt)}` : "메모 없음"; }
+    function handleWeekMemoInput(val) { const cur = normalizeWeekMemo(state.week.memo); state.week.memo = val.trim() ? { text: val, updatedAt: cur.updatedAt || new Date().toISOString() } : { text: val, updatedAt: "" }; updateMemoTimeLabel(); saveBackupToLocalStorage(); }
+    function commitWeekMemo(val) { const cur = normalizeWeekMemo(state.week.memo), next = val.trim() ? { text: val, updatedAt: cur.updatedAt || new Date().toISOString() } : { text: "", updatedAt: "" }; if (next.text === cur.text && next.updatedAt === cur.updatedAt) return; pushUndoSnapshot(); state.week.memo = next; saveState(); render(); }
+    function updateDiceBound(kind, rawVal) { state.week[kind === "min" ? "diceMin" : "diceMax"] = clampDiceBound(rawVal, kind === "min" ? 10 : 20); saveState(); render(); }
 
     function rollDice() {
       if (isDiceRolling) return;
-      const { min, max } = getNormalizedDiceRange(state.week);
-      state.week.diceMin = min;
-      state.week.diceMax = max;
-
-      if (diceRollTimer) {
-        clearInterval(diceRollTimer);
-        diceRollTimer = null;
-      }
-      if (diceRollTimeout) {
-        clearTimeout(diceRollTimeout);
-        diceRollTimeout = null;
-      }
-
-      const pickSeven = () => Array.from(
-        { length: DICE_COUNT },
-        () => Math.floor(Math.random() * (max - min + 1)) + min
-      );
-      const formatSeven = arr => arr.join(", ");
-
+      const { min, max } = getNormalizedDiceRange(state.week); state.week.diceMin = min; state.week.diceMax = max;
+      if (diceRollTimer) clearInterval(diceRollTimer); if (diceRollTimeout) clearTimeout(diceRollTimeout);
+      const pickSeven = () => Array.from({ length: DICE_COUNT }, () => Math.floor(Math.random() * (max - min + 1)) + min);
       isDiceRolling = true;
-      const btnEl = document.getElementById("diceRollBtn");
-      const resultEl = document.getElementById("diceResult");
+      const btnEl = document.getElementById("diceRollBtn"), resultEl = document.getElementById("diceResult");
       if (btnEl) btnEl.disabled = true;
-
-      const tickPreview = () => {
-        const preview = pickSeven();
-        const text = formatSeven(preview);
-        if (resultEl) {
-          resultEl.textContent = text;
-          resultEl.title = text;
-          resultEl.classList.add("is-rolling");
-        }
-      };
-
-      tickPreview();
-      diceRollTimer = setInterval(tickPreview, 80);
-
-      diceRollTimeout = setTimeout(() => {
-        if (diceRollTimer) {
-          clearInterval(diceRollTimer);
-          diceRollTimer = null;
-        }
-        diceRollTimeout = null;
-        isDiceRolling = false;
-        lastDiceResults = pickSeven();
-        const finalText = formatSeven(lastDiceResults);
-        if (resultEl) {
-          resultEl.textContent = finalText;
-          resultEl.title = finalText;
-          resultEl.classList.remove("is-rolling");
-        }
-        if (btnEl) btnEl.disabled = false;
-      }, DICE_DELAY_MS);
+      const tick = () => { const t = pickSeven().join(", "); if (resultEl) { resultEl.textContent = t; resultEl.title = t; resultEl.classList.add("is-rolling"); } };
+      tick(); diceRollTimer = setInterval(tick, 80);
+      diceRollTimeout = setTimeout(() => { clearInterval(diceRollTimer); diceRollTimer = null; diceRollTimeout = null; isDiceRolling = false; lastDiceResults = pickSeven(); const t = lastDiceResults.join(", "); if (resultEl) { resultEl.textContent = t; resultEl.title = t; resultEl.classList.remove("is-rolling"); } if (btnEl) btnEl.disabled = false; }, DICE_DELAY_MS);
     }
 
-    function commitTitle(val) {
-      const b = state[activeTab];
-      const next = val.trim() || b.title;
-      if (next === b.title) return;
-      pushUndoSnapshot();
-      b.title = next;
-      saveState();
-      render();
-    }
-
+    function commitTitle(val) { const b = state[activeTab], next = val.trim() || b.title; if (next === b.title) return; pushUndoSnapshot(); b.title = next; saveState(); render(); }
     function addPlayer(isSpecial = false) {
       if (isSpecial && state.week.players.some(p => p.isSpecial)) return;
-      pushUndoSnapshot();
-      const idx = state.week.players.length;
-      const p = normalizeWeekPlayer({
-        id: makeId(),
-        name: isSpecial ? `스페셜 ${idx + 1}` : `플레이어 ${idx + 1}`,
-        isSpecial,
-        hardMode: false,
-        redScore: 0,
-        blueScore: 0,
-        avatar: "",
-        topNotes: createDefaultDays(),
-        bottomNotes: createDefaultDays()
-      }, idx);
-      state.week.players.push(p);
-      syncLinkedBoards();
-      saveState();
-      render();
+      pushUndoSnapshot(); const idx = state.week.players.length;
+      state.week.players.push(normalizeWeekPlayer({ id: makeId(), name: isSpecial ? `스페셜 ${idx + 1}` : `플레이어 ${idx + 1}`, isSpecial, hardMode: false, redScore: 0, blueScore: 0, avatar: "", topNotes: createDefaultDays(), bottomNotes: createDefaultDays() }, idx));
+      syncLinkedBoards(); saveState(); render();
     }
-
-    function removePlayer(id) {
-      pushUndoSnapshot();
-      state.week.players = state.week.players.filter(p => p.id !== id);
-      if (selectedWeekPlayerId === id) selectedWeekPlayerId = null;
-      syncLinkedBoards();
-      saveState();
-      render();
-    }
-
-    function updateName(id, val) {
-      if (isProfileLocked) return;
-      const next = val.trim() || "이름 없음";
-      const wp = state.week.players.find(p => p.id === id);
-      if (!wp || wp.name === next) return;
-      pushUndoSnapshot();
-      wp.name = next;
-      syncLinkedBoards();
-      saveState();
-      render();
-    }
-
-    function toggleHardMode(id) {
-      const wp = state.week.players.find(p => p.id === id);
-      if (!wp || wp.isSpecial) return;
-      pushUndoSnapshot();
-      wp.hardMode = !wp.hardMode;
-      recalculateWeekFromDays(wp);
-      saveState();
-      render();
-    }
-
-    function setWeekRedPercent(id, val) {
-      const wp = state.week.players.find(p => p.id === id);
-      if (!wp || wp.isSpecial) return;
-      const redPct = Math.max(0, Math.min(100, clampNonNeg(val)));
-      const bluePct = 100 - redPct;
-      if (redPct === wp.redScore && bluePct === wp.blueScore) return;
-      pushUndoSnapshot();
-      wp.redScore = redPct;
-      wp.blueScore = bluePct;
-      saveState();
-      render();
-    }
-
-    function setWeekBluePercent(id, val) {
-      const wp = state.week.players.find(p => p.id === id);
-      if (!wp || wp.isSpecial) return;
-      const bluePct = Math.max(0, Math.min(100, clampNonNeg(val)));
-      const redPct = 100 - bluePct;
-      if (redPct === wp.redScore && bluePct === wp.blueScore) return;
-      pushUndoSnapshot();
-      wp.redScore = redPct;
-      wp.blueScore = bluePct;
-      saveState();
-      render();
-    }
+    function removePlayer(id) { pushUndoSnapshot(); state.week.players = state.week.players.filter(p => p.id !== id); if (selectedWeekPlayerId === id) selectedWeekPlayerId = null; syncLinkedBoards(); saveState(); render(); }
+    function updateName(id, val) { if (isProfileLocked) return; const next = val.trim() || "이름 없음", wp = state.week.players.find(p => p.id === id); if (!wp || wp.name === next) return; pushUndoSnapshot(); wp.name = next; syncLinkedBoards(); saveState(); render(); }
+    function toggleHardMode(id) { const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial) return; pushUndoSnapshot(); wp.hardMode = !wp.hardMode; recalculateWeekFromDays(wp); saveState(); render(); }
+    function setWeekRedPercent(id, val) { const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial) return; const r = Math.max(0, Math.min(100, clampNonNeg(val))), b = 100 - r; if (r === wp.redScore && b === wp.blueScore) return; pushUndoSnapshot(); wp.redScore = r; wp.blueScore = b; saveState(); render(); }
+    function setWeekBluePercent(id, val) { const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial) return; const b = Math.max(0, Math.min(100, clampNonNeg(val))), r = 100 - b; if (r === wp.redScore && b === wp.blueScore) return; pushUndoSnapshot(); wp.redScore = r; wp.blueScore = b; saveState(); render(); }
 
     function refreshWeekLiveRanksAndScores() {
-      const players = state.week.players;
-      const rankMap = getWeekRankMap(players);
-      const specialPair = getSpecialPercents(players);
-
+      const players = state.week.players, rankMap = getWeekRankMap(players), specialPair = getSpecialPercents(players);
       players.forEach(p => {
-        const rank = rankMap.get(p.id) ?? 1;
-        const row = document.querySelector(`.week-row[data-player-id="${p.id}"]`);
+        const rank = rankMap.get(p.id) ?? 1, row = document.querySelector(`.week-row[data-player-id="${p.id}"]`);
         if (!row) return;
-
         const rankEl = row.querySelector(".rank");
-        if (rankEl) {
-          rankEl.textContent = String(rank);
-          rankEl.classList.remove("rank-1", "rank-2");
-          if (rank <= 2) rankEl.classList.add(`rank-${rank}`);
-        }
-
+        if (rankEl) { rankEl.textContent = String(rank); rankEl.classList.remove("rank-1", "rank-2"); if (rank <= 2) rankEl.classList.add(`rank-${rank}`); }
         const pair = p.isSpecial ? specialPair : getPairPercents(p.redScore, p.blueScore);
-        const redInput = row.querySelector(".score-box.red");
-        const blueInput = row.querySelector(".score-box.blue");
-        if (redInput && document.activeElement !== redInput) {
-          redInput.value = formatDisplayScore(pair.redPct);
-        }
-        if (blueInput && document.activeElement !== blueInput) {
-          blueInput.value = formatDisplayScore(pair.bluePct);
-        }
+        const redInput = row.querySelector(".score-box.red"), blueInput = row.querySelector(".score-box.blue");
+        if (redInput && document.activeElement !== redInput) redInput.value = formatDisplayScore(pair.redPct);
+        if (blueInput && document.activeElement !== blueInput) blueInput.value = formatDisplayScore(pair.bluePct);
       });
     }
 
-    function handleDayNoteInput(id, kind, dayIdx, val) {
-      const wp = state.week.players.find(p => p.id === id);
-      if (!wp || wp.isSpecial) return;
-      if (kind === "top") {
-        wp.topNotes[dayIdx] = val;
-      } else {
-        wp.bottomNotes[dayIdx] = val;
-      }
-      recalculateWeekFromDays(wp);
-      refreshWeekLiveRanksAndScores();
-    }
+    function handleDayNoteInput(id, kind, dayIdx, val) { const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial) return; if (kind === "top") wp.topNotes[dayIdx] = val; else wp.bottomNotes[dayIdx] = val; recalculateWeekFromDays(wp); refreshWeekLiveRanksAndScores(); }
+    function updateDayNote(id, kind, dayIdx, val) { const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial) return; const prev = kind === "top" ? wp.topNotes[dayIdx] : wp.bottomNotes[dayIdx]; if (prev === val) return; pushUndoSnapshot(); if (kind === "top") wp.topNotes[dayIdx] = val; else wp.bottomNotes[dayIdx] = val; recalculateWeekFromDays(wp); saveState(); render(); }
 
-    function updateDayNote(id, kind, dayIdx, val) {
-      const wp = state.week.players.find(p => p.id === id);
-      if (!wp || wp.isSpecial) return;
-      const prevVal = kind === "top" ? wp.topNotes[dayIdx] : wp.bottomNotes[dayIdx];
-      if (prevVal === val) return;
-      pushUndoSnapshot();
-      if (kind === "top") {
-        wp.topNotes[dayIdx] = val;
-      } else {
-        wp.bottomNotes[dayIdx] = val;
-      }
-      recalculateWeekFromDays(wp);
-      saveState();
-      render();
-    }
-
-    function resetWeekly() {
+    function computeWeeklyPreview() {
       const wp = state.week.players;
-      if (wp.length === 0) return;
-      if (!confirm("이번 주 점수를 포인트에 누적하고,\n누적된 포인트 랭킹으로 우승·준우승을 반영한 뒤 요일을 리셋할까요?")) return;
-
-      pushUndoSnapshot();
-
       const ptsMap = new Map(state.points.players.map(p => [p.id, Number(p.score) || 0]));
-      wp.forEach(p => {
-        const delta = getEffectiveWeekScore(p, wp);
-        ptsMap.set(p.id, (ptsMap.get(p.id) || 0) + delta);
+      const entries = wp.map((p, i) => {
+        const gained = getEffectiveWeekScore(p, wp);
+        const total = (ptsMap.get(p.id) || 0) + gained;
+        return { id: p.id, name: p.name, gained, total, _i: i };
       });
-      state.points.players = wp.map(p => ({
-        id: p.id, name: p.name, avatar: p.avatar, isSpecial: p.isSpecial, score: ptsMap.get(p.id) || 0
-      }));
-
-      const ptsRanked = state.points.players
-        .map((p, i) => ({ ...p, _i: i }))
-        .sort((a, c) => (c.score - a.score) || (a._i - c._i));
+      const ranked = [...entries].sort((a, c) => (c.total - a.total) || (a._i - c._i));
       const rankMap = new Map();
       let rank = 1;
-      ptsRanked.forEach((p, idx) => {
-        if (idx > 0 && p.score < ptsRanked[idx - 1].score) rank = idx + 1;
-        rankMap.set(p.id, rank);
+      ranked.forEach((item, idx) => {
+        if (idx > 0 && item.total < ranked[idx - 1].total) rank = idx + 1;
+        rankMap.set(item.id, rank);
       });
+      const minRank = ranked.length ? rankMap.get(ranked[0].id) : 0;
+      const maxRank = ranked.length ? rankMap.get(ranked[ranked.length - 1].id) : 0;
+      const hasDistinctLast = ranked.length >= 2 && minRank !== maxRank;
+      const first = ranked.filter(item => rankMap.get(item.id) === 1).map(item => item.name);
+      const second = ranked.filter(item => rankMap.get(item.id) === 2).map(item => item.name);
+      const last = hasDistinctLast ? ranked.filter(item => rankMap.get(item.id) === maxRank).map(item => item.name) : [];
+      return { entries, ranked, rankMap, first, second, last };
+    }
+    function resetWeekly() {
+      const wp = state.week.players;
+      if (!wp.length) return;
+      const currentRound = Math.max(1, Math.floor(Number(state.round) || 1));
+      const preview = computeWeeklyPreview();
+      const gainedSummary = preview.entries
+        .map(e => `${e.name} +${formatDisplayScore(e.gained)}`)
+        .join(", ");
+      const msg = [
+        `제 ${currentRound}회차 주간 리셋을 진행할까요?`,
+        `예상 1st: ${preview.first.length ? preview.first.join(", ") : "-"}`,
+        `예상 2nd: ${preview.second.length ? preview.second.join(", ") : "없음"}`,
+        `예상 Last: ${preview.last.length ? preview.last.join(", ") : "제외(전원 동점)"}`,
+        `획득: ${gainedSummary}`
+      ].join("\n");
+      if (!confirm(msg)) return;
+
+      pushUndoSnapshot();
+
+      const nextPtsMap = new Map(preview.entries.map(e => [e.id, e.total]));
+      state.points.players = wp.map(p => ({
+        id: p.id, name: p.name, avatar: p.avatar, isSpecial: p.isSpecial, score: nextPtsMap.get(p.id) || 0
+      }));
+
+      const firstSet = new Set(preview.first);
+      const secondSet = new Set(preview.second);
+      const lastSet = new Set(preview.last);
 
       const wlrMap = new Map(state.wlr.players.map(p => [p.id, p]));
       wp.forEach(p => {
-        const r = rankMap.get(p.id);
         const entry = wlrMap.get(p.id);
         if (entry) {
-          if (r === 1) entry.wins = (Number(entry.wins) || 0) + 1;
-          if (r === 2) entry.runnersUp = (Number(entry.runnersUp) || 0) + 1;
+          if (firstSet.has(p.name)) entry.wins = (Number(entry.wins) || 0) + 1;
+          if (secondSet.has(p.name)) entry.runnersUp = (Number(entry.runnersUp) || 0) + 1;
+          if (lastSet.has(p.name)) entry.lastPlace = (Number(entry.lastPlace) || 0) + 1;
         }
-        p.redScore = 0;
-        p.blueScore = 0;
-        p.topNotes = createDefaultDays();
-        p.bottomNotes = createDefaultDays();
+        p.redScore = 0; p.blueScore = 0; p.topNotes = createDefaultDays(); p.bottomNotes = createDefaultDays();
       });
+
+      const snapEntries = preview.ranked.map(e => ({
+        id: e.id,
+        name: e.name,
+        gained: Math.round(e.gained),
+        total: Math.round(e.total)
+      }));
+      const nextSnaps = Array.isArray(state.snapshots) ? [...state.snapshots] : [];
+      nextSnaps.push({
+        round: currentRound,
+        savedAt: new Date().toISOString(),
+        first: preview.first,
+        second: preview.second,
+        last: preview.last,
+        entries: snapEntries
+      });
+      state.snapshots = nextSnaps.slice(-SNAPSHOT_LIMIT);
+      state.round = currentRound + 1;
 
       state.week.abCheck = { choice: "", checkedAt: "" };
       state.week.memo = { text: "", updatedAt: "" };
 
-      syncLinkedBoards();
-      saveState();
-      render();
+      syncLinkedBoards(); saveState(); render();
     }
 
-    function setRecord(id, field, val) {
-      const t = state.wlr.players.find(p => p.id === id);
-      if (!t) return;
-      const num = Number(val);
-      const n = Number.isFinite(num) ? Math.max(0, Math.floor(num)) : 0;
-      if (n === t[field]) return;
-      pushUndoSnapshot();
-      t[field] = n;
-      saveState();
-      render();
-    }
-
-    function setPointsScore(id, val) {
-      const t = state.points.players.find(p => p.id === id);
-      if (!t) return;
-      const num = Number(val);
-      const n = Number.isFinite(num) ? num : 0;
-      if (n === t.score) return;
-      pushUndoSnapshot();
-      t.score = n;
-      saveState();
-      render();
-    }
+    function setRecord(id, field, val) { const t = state.wlr.players.find(p => p.id === id); if (!t) return; const n = Number.isFinite(Number(val)) ? Math.max(0, Math.floor(Number(val))) : 0; if (n === t[field]) return; pushUndoSnapshot(); t[field] = n; saveState(); render(); }
+    function setPointsScore(id, val) { const t = state.points.players.find(p => p.id === id); if (!t) return; const n = Number.isFinite(Number(val)) ? Number(val) : 0; if (n === t.score) return; pushUndoSnapshot(); t.score = n; saveState(); render(); }
 
     function handleAvatar(event, id) {
-      if (isProfileLocked) {
-        event.target.value = "";
-        return;
-      }
-      const file = event.target.files?.[0];
-      if (!file) return;
+      if (isProfileLocked) { event.target.value = ""; return; }
+      const file = event.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const maxSide = 1024;
-          const minSide = Math.min(img.width, img.height);
-          const outSize = Math.min(minSide, maxSide);
-          const canvas = document.createElement("canvas");
-          canvas.width = outSize;
-          canvas.height = outSize;
-          const ctx = canvas.getContext("2d");
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, outSize, outSize);
-          const wp = state.week.players.find(p => p.id === id);
-          if (wp) {
-            pushUndoSnapshot();
-            wp.avatar = canvas.toDataURL("image/jpeg", 0.95);
-            syncLinkedBoards();
-            saveState();
-            render();
-          }
-        };
-        img.src = reader.result;
-      };
+      reader.onload = () => { const img = new Image(); img.onload = () => {
+        const minSide = Math.min(img.width, img.height), outSize = Math.min(minSide, 1024), canvas = document.createElement("canvas");
+        canvas.width = outSize; canvas.height = outSize; const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, outSize, outSize);
+        const wp = state.week.players.find(p => p.id === id);
+        if (wp) { pushUndoSnapshot(); wp.avatar = canvas.toDataURL("image/jpeg", 0.95); syncLinkedBoards(); saveState(); render(); }
+      }; img.src = reader.result; };
       reader.readAsDataURL(file);
     }
 
-    function exportJSON() {
-      saveState();
-      const blob = new Blob([JSON.stringify({ ...state, savedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "boardgame_light_ranking.json";
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
+    function exportJSON() { saveState(); const blob = new Blob([JSON.stringify({ ...state, savedAt: new Date().toISOString() }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "boardgame_light_ranking.json"; a.click(); URL.revokeObjectURL(url); }
     function importJSON(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
+      const file = event.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          const next = parseSavedState(parsed);
-          if (!next) throw new Error("형식 오류");
-          pushUndoSnapshot();
-          state = next;
-          selectedWeekPlayerId = null;
-          syncLinkedBoards();
-          saveState();
-          render();
-        } catch {
-          alert("올바른 세이브 JSON 파일이 아닙니다.");
-        }
-        event.target.value = "";
-      };
+      reader.onload = () => { try { const next = parseSavedState(JSON.parse(reader.result)); if (!next) throw new Error(); pushUndoSnapshot(); state = next; selectedWeekPlayerId = null; syncLinkedBoards(); saveState(); render(); } catch { alert("올바른 세이브 JSON 파일이 아닙니다."); } event.target.value = ""; };
       reader.readAsText(file);
     }
+    function loadImage(src) { return new Promise(resolve => { if (!src) return resolve(null); const img = new Image(); img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = src; }); }
+    function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+    function downloadCanvas(canvas, filename) { const url = canvas.toDataURL("image/png"); const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); }
 
-    function loadImage(src) {
-      return new Promise(resolve => {
-        if (!src) return resolve(null);
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
-      });
-    }
-
-    function roundRect(ctx, x, y, w, h, r) {
-      ctx.beginPath();
-      ctx.moveTo(x + r, y);
-      ctx.arcTo(x + w, y, x + w, y + h, r);
-      ctx.arcTo(x + w, y + h, x, y + h, r);
-      ctx.arcTo(x, y + h, x, y, r);
-      ctx.arcTo(x, y, x + w, y, r);
-      ctx.closePath();
-    }
-
-    function downloadCanvas(canvas, filename) {
-      const url = canvas.toDataURL("image/png");
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      a.click();
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const words = String(text || "").split(" ");
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width <= maxWidth) {
+          line = test;
+        } else {
+          if (line) lines.push(line);
+          line = word;
+        }
+      }
+      if (line) lines.push(line);
+      return lines.length ? lines : ["-"];
     }
 
     async function exportPng720() {
-      const tab = activeTab;
-      const b = state[tab];
-      const palette = {
-        bg: "#f4f6f9", panel: "#ffffff", specialBg: "#ffffff", card: "#eef2f6", line: "rgba(15,23,42,0.12)",
-        text: "#0f172a", muted: "#475569", score: "#0369a1", gold: "#eab308", goldText: "#111827",
-        silver: "#cbd5e1", silverText: "#0f172a", rankBg: "#f1f5f9", rankText: "#475569",
-        boxBg: "#f8fafc", statBg: "#f8fafc",
-        redStroke: "#dc2626", redText: "#991b1b",
-        blueStroke: "#2563eb", blueText: "#1e40af",
-        satStroke: "rgba(29,78,216,0.28)", sunStroke: "rgba(185,28,28,0.28)", emptyNote: "#94a3b8",
-        firstLine: "rgba(161, 98, 7, 0.28)", firstLabel: "#854d0e", firstNum: "#0f172a",
-        secondLine: "rgba(100, 116, 139, 0.28)", secondLabel: "#475569", secondNum: "#0f172a"
-      };
-      const SCALE = 2;
-      const width = 720;
-      const pad = 24;
-      const gap = 12;
-
+      const tab = activeTab, b = state[tab];
+      const palette = { bg: "#f4f6f9", panel: "#ffffff", card: "#eef2f6", line: "rgba(15,23,42,0.12)", text: "#0f172a", muted: "#475569", score: "#0369a1", gold: "#eab308", goldText: "#111827", silver: "#cbd5e1", silverText: "#0f172a", rankBg: "#f1f5f9", rankText: "#475569", boxBg: "#f8fafc", statBg: "#f8fafc", redStroke: "#dc2626", redText: "#991b1b", blueStroke: "#2563eb", blueText: "#1e40af", satStroke: "rgba(29,78,216,0.28)", sunStroke: "rgba(185,28,28,0.28)", emptyNote: "#94a3b8", firstLine: "rgba(161, 98, 7, 0.28)", firstLabel: "#854d0e", firstNum: "#0f172a", secondLine: "rgba(100, 116, 139, 0.28)", secondLabel: "#475569", secondNum: "#0f172a", lastBg: "#fef2f2", lastLine: "rgba(220, 38, 38, 0.35)", lastLabel: "#b91c1c", lastNum: "#991b1b" };
+      const SCALE = 2, width = 720, pad = 24, gap = 12;
+      const roundLabel = `${Math.max(1, Math.floor(Number(state.round) || 1))}회차`;
       if (tab === "week") {
-        const items = b.players.map((p, i) => ({ ...p, _i: i }));
-        const weekRankMap = getWeekRankMap(items);
-        const specialPair = getSpecialPercents(items);
-        const headerH = 84, normalRowH = 236, specialRowH = 152;
-        const rowHeights = items.map(p => p.isSpecial ? specialRowH : normalRowH);
-        const totalRowsH = rowHeights.length > 0 ? rowHeights.reduce((a, c) => a + c, 0) + (rowHeights.length - 1) * gap : normalRowH;
-        const height = pad * 2 + headerH + totalRowsH;
-        const canvas = document.createElement("canvas");
-        canvas.width = width * SCALE; canvas.height = height * SCALE;
-        const ctx = canvas.getContext("2d");
-        ctx.scale(SCALE, SCALE); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+        const items = b.players.map((p, i) => ({ ...p, _i: i })), weekRankMap = getWeekRankMap(items), specialPair = getSpecialPercents(items);
+        const headerH = 84, normalRowH = 236, specialRowH = 152, rowHeights = items.map(p => p.isSpecial ? specialRowH : normalRowH);
+        const height = pad * 2 + headerH + (rowHeights.length ? rowHeights.reduce((a, c) => a + c, 0) + (rowHeights.length - 1) * gap : normalRowH);
+        const canvas = document.createElement("canvas"); canvas.width = width * SCALE; canvas.height = height * SCALE;
+        const ctx = canvas.getContext("2d"); ctx.scale(SCALE, SCALE); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
         ctx.fillStyle = palette.bg; ctx.fillRect(0, 0, width, height);
-        ctx.fillStyle = palette.text; ctx.font = "800 32px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textBaseline = "middle";
-        ctx.fillText(b.title || "보드게임 랭킹보드", pad, pad + 22);
-        ctx.fillStyle = palette.muted; ctx.font = "700 22px -apple-system, 'Noto Sans KR', sans-serif";
-        ctx.fillText(`${items.length}명 · ${formatDateTime({ year: "numeric", month: "short", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" })}`, pad, pad + 58);
-
-        const imgs = await Promise.all(items.map(p => loadImage(p.avatar)));
-        let curY = pad + headerH;
+        ctx.fillStyle = palette.text; ctx.font = "800 32px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textBaseline = "middle"; ctx.fillText(b.title || "보드게임 랭킹보드", pad, pad + 22);
+        ctx.fillStyle = palette.muted; ctx.font = "700 22px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(`${roundLabel} · ${items.length}명 · ${formatDateTime({ year: "numeric", month: "short", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" })}`, pad, pad + 58);
+        const imgs = await Promise.all(items.map(p => loadImage(p.avatar))); let curY = pad + headerH;
         items.forEach((p, i) => {
-          const rank = weekRankMap.get(p.id) ?? 1;
-          const rowH = rowHeights[i];
-          const y = curY;
-          curY += rowH + gap;
-
-          roundRect(ctx, pad, y, width - pad * 2, rowH, 16);
-          ctx.fillStyle = palette.panel;
-          ctx.fill();
-          ctx.strokeStyle = palette.line;
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          const topH = 124, rx = pad + 14, ry = y + 14, rw = 62;
-          const badgeH = p.isSpecial ? 0 : 22, badgeGap = p.isSpecial ? 0 : 6;
-          const rh = topH - 16 - badgeH - badgeGap;
-
+          const rank = weekRankMap.get(p.id) ?? 1, rowH = rowHeights[i], y = curY; curY += rowH + gap;
+          roundRect(ctx, pad, y, width - pad * 2, rowH, 16); ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.line; ctx.lineWidth = 1.5; ctx.stroke();
+          const topH = 124, rx = pad + 14, ry = y + 14, rw = 62, badgeH = p.isSpecial ? 0 : 22, badgeGap = p.isSpecial ? 0 : 6, rh = topH - 16 - badgeH - badgeGap;
           if (!p.isSpecial) {
-            const modeText = p.hardMode ? "MAX" : "TEAM";
-            roundRect(ctx, rx, ry, rw, badgeH, badgeH / 2);
-            ctx.fillStyle = p.hardMode ? "rgba(220,38,38,0.10)" : palette.card;
-            ctx.fill();
-            ctx.strokeStyle = p.hardMode ? "rgba(220,38,38,0.45)" : palette.line;
-            ctx.lineWidth = 1;
-            ctx.stroke();
-            ctx.fillStyle = p.hardMode ? palette.redText : palette.muted;
-            ctx.font = "900 11px -apple-system, 'Noto Sans KR', sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText(modeText, rx + rw / 2, ry + badgeH / 2 + 0.5);
-            ctx.textAlign = "left";
+            roundRect(ctx, rx, ry, rw, badgeH, badgeH / 2); ctx.fillStyle = p.hardMode ? "rgba(220,38,38,0.10)" : palette.card; ctx.fill(); ctx.strokeStyle = p.hardMode ? "rgba(220,38,38,0.45)" : palette.line; ctx.lineWidth = 1; ctx.stroke();
+            ctx.fillStyle = p.hardMode ? palette.redText : palette.muted; ctx.font = "900 11px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(p.hardMode ? "MAX" : "TEAM", rx + rw / 2, ry + badgeH / 2 + 0.5); ctx.textAlign = "left";
           }
-
           const rankY = ry + badgeH + badgeGap;
-          roundRect(ctx, rx, rankY, rw, rh, 12);
-          ctx.fillStyle = rank === 1 ? palette.gold : rank === 2 ? palette.silver : palette.rankBg; ctx.fill();
-          ctx.fillStyle = rank === 1 ? palette.goldText : rank === 2 ? palette.silverText : palette.rankText;
-          ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(String(rank), rx + rw / 2, rankY + rh / 2 + 1); ctx.textAlign = "left";
-
+          roundRect(ctx, rx, rankY, rw, rh, 12); ctx.fillStyle = rank === 1 ? palette.gold : rank === 2 ? palette.silver : palette.rankBg; ctx.fill();
+          ctx.fillStyle = rank === 1 ? palette.goldText : rank === 2 ? palette.silverText : palette.rankText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(rank), rx + rw / 2, rankY + rh / 2 + 1); ctx.textAlign = "left";
           const imgSize = topH - 16, ix = rx + rw + 12, iy = ry;
           ctx.save(); roundRect(ctx, ix, iy, imgSize, imgSize, 12); ctx.clip();
-          if (imgs[i]) ctx.drawImage(imgs[i], ix, iy, imgSize, imgSize);
-          else {
-            ctx.fillStyle = palette.card; ctx.fillRect(ix, iy, imgSize, imgSize);
-            ctx.fillStyle = palette.muted; ctx.font = "600 13px -apple-system, 'Noto Sans KR', sans-serif";
-            ctx.textAlign = "center"; ctx.fillText("NO PHOTO", ix + imgSize / 2, iy + imgSize / 2); ctx.textAlign = "left";
-          }
+          if (imgs[i]) ctx.drawImage(imgs[i], ix, iy, imgSize, imgSize); else { ctx.fillStyle = palette.card; ctx.fillRect(ix, iy, imgSize, imgSize); ctx.fillStyle = palette.muted; ctx.font = "600 13px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("NO PHOTO", ix + imgSize / 2, iy + imgSize / 2); ctx.textAlign = "left"; }
           ctx.restore();
-
-          const boxW = 104, boxH = 60, boxGap = 8;
-          const blueX = width - pad - 14 - boxW;
-          const redX = blueX - boxGap - boxW;
-          const boxY = iy + (imgSize - boxH) / 2;
-
-          const nameX = ix + imgSize + 14;
-          const pair = p.isSpecial ? specialPair : getPairPercents(p.redScore, p.blueScore);
-          const redVal = formatDisplayScore(pair.redPct);
-          const blueVal = formatDisplayScore(pair.bluePct);
-
+          const boxW = 104, boxH = 60, boxGap = 8, blueX = width - pad - 14 - boxW, redX = blueX - boxGap - boxW, boxY = iy + (imgSize - boxH) / 2, nameX = ix + imgSize + 14;
+          const pair = p.isSpecial ? specialPair : getPairPercents(p.redScore, p.blueScore), redVal = formatDisplayScore(pair.redPct), blueVal = formatDisplayScore(pair.bluePct);
           if (p.isSpecial) {
-            const rightEdge = width - pad - 14;
-            const maxNameW = rightEdge - nameX;
-            ctx.fillStyle = palette.text; ctx.font = "800 24px -apple-system, 'Noto Sans KR', sans-serif";
-            let label = p.name;
-            while (label.length > 1 && ctx.measureText(label).width > maxNameW) label = label.slice(0, -1);
-            if (label !== p.name) label += "…";
-            ctx.fillText(label, nameX, iy + 30);
-
-            const badgeW = 64, sBadgeH = 26, badgeGap2 = 8;
-            const badgeX = rightEdge - badgeW;
-            const specBlueW = Math.max(boxW, badgeX - badgeGap2 - nameX);
-            const specBlueY = iy + 48;
-
-            roundRect(ctx, nameX, specBlueY, specBlueW, boxH, 10);
-            ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.blueStroke; ctx.lineWidth = 2.5; ctx.stroke();
-            ctx.fillStyle = palette.blueText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
-            ctx.fillText(blueVal, nameX + specBlueW / 2, specBlueY + boxH / 2 + 2);
-            ctx.textAlign = "left";
-
-            const badgeY = specBlueY + (boxH - sBadgeH) / 2;
-            roundRect(ctx, badgeX, badgeY, badgeW, sBadgeH, sBadgeH / 2);
-            ctx.fillStyle = palette.card; ctx.fill(); ctx.strokeStyle = palette.line; ctx.lineWidth = 1; ctx.stroke();
-            ctx.fillStyle = palette.muted; ctx.font = "900 13px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
-            ctx.fillText("point", badgeX + badgeW / 2, badgeY + sBadgeH / 2 + 1);
-            ctx.textAlign = "left";
-            return;
+            const rightEdge = width - pad - 14; ctx.fillStyle = palette.text; ctx.font = "800 24px -apple-system, 'Noto Sans KR', sans-serif";
+            let label = p.name; while (label.length > 1 && ctx.measureText(label).width > rightEdge - nameX) label = label.slice(0, -1); if (label !== p.name) label += "…"; ctx.fillText(label, nameX, iy + 30);
+            const badgeW = 64, sBadgeH = 26, badgeX = rightEdge - badgeW, specBlueW = Math.max(boxW, badgeX - 8 - nameX), specBlueY = iy + 48;
+            roundRect(ctx, nameX, specBlueY, specBlueW, boxH, 10); ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.blueStroke; ctx.lineWidth = 2.5; ctx.stroke();
+            ctx.fillStyle = palette.blueText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(blueVal, nameX + specBlueW / 2, specBlueY + boxH / 2 + 2); ctx.textAlign = "left";
+            roundRect(ctx, badgeX, specBlueY + (boxH - sBadgeH) / 2, badgeW, sBadgeH, sBadgeH / 2); ctx.fillStyle = palette.card; ctx.fill(); ctx.strokeStyle = palette.line; ctx.lineWidth = 1; ctx.stroke();
+            ctx.fillStyle = palette.muted; ctx.font = "900 13px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("point", badgeX + badgeW / 2, specBlueY + boxH / 2 + 1); ctx.textAlign = "left"; return;
           }
-
-          const maxNameW = (redX - 12) - nameX;
           ctx.fillStyle = palette.text; ctx.font = "800 24px -apple-system, 'Noto Sans KR', sans-serif";
-          let label = p.name;
-          while (label.length > 1 && ctx.measureText(label).width > maxNameW) label = label.slice(0, -1);
-          if (label !== p.name) label += "…";
-          ctx.fillText(label, nameX, iy + imgSize / 2 + 1);
-
-          roundRect(ctx, redX, boxY, boxW, boxH, 10);
-          ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.redStroke; ctx.lineWidth = 2.5; ctx.stroke();
-          ctx.fillStyle = palette.redText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(redVal, redX + boxW / 2, boxY + boxH / 2 + 2);
-
-          roundRect(ctx, blueX, boxY, boxW, boxH, 10);
-          ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.blueStroke; ctx.lineWidth = 2.5; ctx.stroke();
-          ctx.fillStyle = palette.blueText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif";
-          ctx.fillText(blueVal, blueX + boxW / 2, boxY + boxH / 2 + 2);
-          ctx.textAlign = "left";
-
+          let label = p.name; while (label.length > 1 && ctx.measureText(label).width > (redX - 12) - nameX) label = label.slice(0, -1); if (label !== p.name) label += "…"; ctx.fillText(label, nameX, iy + imgSize / 2 + 1);
+          roundRect(ctx, redX, boxY, boxW, boxH, 10); ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.redStroke; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.fillStyle = palette.redText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(redVal, redX + boxW / 2, boxY + boxH / 2 + 2);
+          roundRect(ctx, blueX, boxY, boxW, boxH, 10); ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.blueStroke; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.fillStyle = palette.blueText; ctx.fillText(blueVal, blueX + boxW / 2, boxY + boxH / 2 + 2); ctx.textAlign = "left";
           const gridX = pad + 14, gridY = y + topH + 4, gridW = width - (pad + 14) * 2, cellGap = 6, cellW = (gridW - cellGap * 6) / 7, cellH = 92;
           DAYS.forEach((d, di) => {
-            const cx = gridX + di * (cellW + cellGap);
-            roundRect(ctx, cx, gridY, cellW, cellH, 8); ctx.fillStyle = palette.boxBg; ctx.fill();
-            ctx.strokeStyle = di === 6 ? palette.sunStroke : di === 5 ? palette.satStroke : palette.line; ctx.lineWidth = 1; ctx.stroke();
-
-            const topNote = String(p.topNotes?.[di] ?? "").trim() || "-";
-            const botNote = String(p.bottomNotes?.[di] ?? "").trim() || "-";
-            ctx.textAlign = "center";
-            ctx.fillStyle = topNote === "-" ? palette.emptyNote : palette.text;
-            ctx.font = "800 18px -apple-system, 'Noto Sans KR', sans-serif";
-            ctx.fillText(topNote, cx + cellW / 2, gridY + 20);
-
-            ctx.fillStyle = di === 6 ? "#b91c1c" : di === 5 ? "#1d4ed8" : palette.muted;
-            ctx.font = "900 16px -apple-system, 'Noto Sans KR', sans-serif";
-            ctx.fillText(d, cx + cellW / 2, gridY + 47);
-
-            ctx.fillStyle = botNote === "-" ? palette.emptyNote : palette.text;
-            ctx.font = "800 18px -apple-system, 'Noto Sans KR', sans-serif";
-            ctx.fillText(botNote, cx + cellW / 2, gridY + 74);
-            ctx.textAlign = "left";
+            const cx = gridX + di * (cellW + cellGap); roundRect(ctx, cx, gridY, cellW, cellH, 8); ctx.fillStyle = palette.boxBg; ctx.fill(); ctx.strokeStyle = di === 6 ? palette.sunStroke : di === 5 ? palette.satStroke : palette.line; ctx.lineWidth = 1; ctx.stroke();
+            const topNote = String(p.topNotes?.[di] ?? "").trim() || "-", botNote = String(p.bottomNotes?.[di] ?? "").trim() || "-";
+            ctx.textAlign = "center"; ctx.fillStyle = topNote === "-" ? palette.emptyNote : palette.text; ctx.font = "800 18px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(topNote, cx + cellW / 2, gridY + 20);
+            ctx.fillStyle = di === 6 ? "#b91c1c" : di === 5 ? "#1d4ed8" : palette.muted; ctx.font = "900 16px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(d, cx + cellW / 2, gridY + 47);
+            ctx.fillStyle = botNote === "-" ? palette.emptyNote : palette.text; ctx.font = "800 18px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(botNote, cx + cellW / 2, gridY + 74); ctx.textAlign = "left";
           });
         });
-        downloadCanvas(canvas, `${(b.title || "ranking").replace(/\s+/g, "_")}_week_1440.png`);
-        return;
+        downloadCanvas(canvas, `${(b.title || "ranking").replace(/\s+/g, "_")}_week_1440.png`); return;
       }
-
-      const ranked = tab === "wlr"
-        ? b.players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.wins - a.wins) || (c.runnersUp - a.runnersUp) || (a._i - c._i))
-        : b.players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.score - a.score) || (a._i - c._i));
-
-      const headerH = 86, rowH = 132, count = Math.max(ranked.length, 1);
-      const height = pad * 2 + headerH + count * rowH + (count - 1) * gap;
-      const canvas = document.createElement("canvas");
-      canvas.width = width * SCALE; canvas.height = height * SCALE;
-      const ctx = canvas.getContext("2d");
-      ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      const ranked = tab === "wlr" ? b.players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.wins - a.wins) || (c.runnersUp - a.runnersUp) || (a._i - c._i)) : b.players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.score - a.score) || (a._i - c._i));
+      const latestSnap = Array.isArray(state.snapshots) && state.snapshots.length ? state.snapshots[state.snapshots.length - 1] : null;
+      const tmpCanvas = document.createElement("canvas");
+      const tmpCtx = tmpCanvas.getContext("2d");
+      tmpCtx.font = "700 17px -apple-system, 'Noto Sans KR', sans-serif";
+      const snapMaxW = width - pad * 2 - 28;
+      let snapLines = [];
+      let snapHeading = "";
+      if (latestSnap) {
+        snapHeading = `직전 결과 · 제 ${latestSnap.round}회차`;
+        const bodyText = tab === "points"
+          ? (latestSnap.entries.length ? latestSnap.entries.map(e => `${e.name} +${formatDisplayScore(e.gained)}(${formatDisplayScore(e.total)})`).join(" · ") : "-")
+          : `1st: ${latestSnap.first.length ? latestSnap.first.join(", ") : "-"} · 2nd: ${latestSnap.second.length ? latestSnap.second.join(", ") : "없음"} · Last: ${latestSnap.last.length ? latestSnap.last.join(", ") : "제외"}`;
+        snapLines = wrapCanvasLines(tmpCtx, bodyText, snapMaxW);
+      }
+      const snapBoxH = latestSnap ? (46 + snapLines.length * 24 + 14) : 0;
+      const headerH = 86, rowH = 132, count = Math.max(ranked.length, 1), height = pad * 2 + headerH + count * rowH + (count - 1) * gap + (latestSnap ? gap + snapBoxH : 0);
+      const canvas = document.createElement("canvas"); canvas.width = width * SCALE; canvas.height = height * SCALE;
+      const ctx = canvas.getContext("2d"); ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
       ctx.fillStyle = palette.bg; ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = palette.text; ctx.font = "800 30px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textBaseline = "middle";
-      ctx.fillText(b.title || "랭킹보드", pad, pad + 22);
-      ctx.fillStyle = palette.muted; ctx.font = "700 20px -apple-system, 'Noto Sans KR', sans-serif";
-      ctx.fillText(`${ranked.length}명 · ${formatDateTime({ year: "numeric", month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" })}`, pad, pad + 60);
-
-      const imgs = await Promise.all(ranked.map(p => loadImage(p.avatar)));
-      let rank = 1;
+      ctx.fillStyle = palette.text; ctx.font = "800 30px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textBaseline = "middle"; ctx.fillText(b.title || "랭킹보드", pad, pad + 22);
+      ctx.fillStyle = palette.muted; ctx.font = "700 20px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(`${roundLabel} · ${ranked.length}명 · ${formatDateTime({ year: "numeric", month: "long", day: "numeric", weekday: "short", hour: "2-digit", minute: "2-digit" })}`, pad, pad + 60);
+      const imgs = await Promise.all(ranked.map(p => loadImage(p.avatar))); let rank = 1;
       ranked.forEach((p, i) => {
-        if (i > 0) {
-          const prev = ranked[i - 1];
-          const diff = tab === "wlr" ? (p.wins < prev.wins || (p.wins === prev.wins && p.runnersUp < prev.runnersUp)) : (p.score < prev.score);
-          if (diff) rank = i + 1;
-        }
-        const y = pad + headerH + i * (rowH + gap);
-        roundRect(ctx, pad, y, width - pad * 2, rowH, 16);
-        ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.line; ctx.lineWidth = 1.5; ctx.stroke();
-
-        const rx = pad + 14, ry = y + 18, rw = 54, rh = rowH - 36;
-        roundRect(ctx, rx, ry, rw, rh, 12);
-        ctx.fillStyle = rank === 1 ? palette.gold : rank === 2 ? palette.silver : palette.rankBg; ctx.fill();
-        ctx.fillStyle = rank === 1 ? palette.goldText : rank === 2 ? palette.silverText : palette.rankText;
-        ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center";
-        ctx.fillText(String(rank), rx + rw / 2, ry + rh / 2 + 1); ctx.textAlign = "left";
-
-        const imgSize = rowH - 24, ix = rx + rw + 14, iy = y + 12;
-        ctx.save(); roundRect(ctx, ix, iy, imgSize, imgSize, 12); ctx.clip();
-        if (imgs[i]) ctx.drawImage(imgs[i], ix, iy, imgSize, imgSize);
-        else {
-          ctx.fillStyle = palette.card; ctx.fillRect(ix, iy, imgSize, imgSize);
-          ctx.fillStyle = palette.muted; ctx.font = "600 14px -apple-system, 'Noto Sans KR', sans-serif";
-          ctx.textAlign = "center"; ctx.fillText("NO PHOTO", ix + imgSize / 2, iy + imgSize / 2); ctx.textAlign = "left";
-        }
+        if (i > 0) { const prev = ranked[i - 1]; if (tab === "wlr" ? (p.wins < prev.wins || (p.wins === prev.wins && p.runnersUp < prev.runnersUp)) : (p.score < prev.score)) rank = i + 1; }
+        const y = pad + headerH + i * (rowH + gap); roundRect(ctx, pad, y, width - pad * 2, rowH, 16); ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.line; ctx.lineWidth = 1.5; ctx.stroke();
+        const rx = pad + 14, ry = y + 18, rw = 54, rh = rowH - 36; roundRect(ctx, rx, ry, rw, rh, 12); ctx.fillStyle = rank === 1 ? palette.gold : rank === 2 ? palette.silver : palette.rankBg; ctx.fill();
+        ctx.fillStyle = rank === 1 ? palette.goldText : rank === 2 ? palette.silverText : palette.rankText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(rank), rx + rw / 2, ry + rh / 2 + 1); ctx.textAlign = "left";
+        const imgSize = rowH - 24, ix = rx + rw + 14, iy = y + 12; ctx.save(); roundRect(ctx, ix, iy, imgSize, imgSize, 12); ctx.clip();
+        if (imgs[i]) ctx.drawImage(imgs[i], ix, iy, imgSize, imgSize); else { ctx.fillStyle = palette.card; ctx.fillRect(ix, iy, imgSize, imgSize); ctx.fillStyle = palette.muted; ctx.font = "600 14px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("NO PHOTO", ix + imgSize / 2, iy + imgSize / 2); ctx.textAlign = "left"; }
         ctx.restore();
-
         if (tab === "wlr") {
-          const rightEdge = width - pad - 14, boxW = 90, boxGap = 12, boxH = rowH - 32, boxY = y + 16, x2 = rightEdge - boxW, x1 = x2 - boxGap - boxW;
-          roundRect(ctx, x1, boxY, boxW, boxH, 12); ctx.fillStyle = palette.statBg; ctx.fill(); ctx.strokeStyle = palette.firstLine; ctx.lineWidth = 1; ctx.stroke();
-          ctx.fillStyle = palette.firstLabel; ctx.font = "800 15px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("1st", x1 + boxW / 2, boxY + 22);
-          ctx.fillStyle = palette.firstNum; ctx.font = "900 40px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(String(p.wins), x1 + boxW / 2, boxY + 64);
-
-          roundRect(ctx, x2, boxY, boxW, boxH, 12); ctx.fillStyle = palette.statBg; ctx.fill(); ctx.strokeStyle = palette.secondLine; ctx.lineWidth = 1; ctx.stroke();
-          ctx.fillStyle = palette.secondLabel; ctx.font = "800 15px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("2nd", x2 + boxW / 2, boxY + 22);
-          ctx.fillStyle = palette.secondNum; ctx.font = "900 40px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(String(p.runnersUp), x2 + boxW / 2, boxY + 64); ctx.textAlign = "left";
-
-          const nameX = ix + imgSize + 14, maxNameW = x1 - 14 - nameX;
-          ctx.fillStyle = palette.text; ctx.font = "800 26px -apple-system, 'Noto Sans KR', sans-serif";
-          let label = p.name;
-          while (label.length > 1 && ctx.measureText(label).width > maxNameW) label = label.slice(0, -1);
-          if (label !== p.name) label += "…";
-          ctx.fillText(label, nameX, y + rowH / 2 + 1);
+          const rightEdge = width - pad - 14, boxW = 74, boxGap = 8, boxH = rowH - 32, boxY = y + 16, x3 = rightEdge - boxW, x2 = x3 - boxGap - boxW, x1 = x2 - boxGap - boxW;
+          roundRect(ctx, x1, boxY, boxW, boxH, 12); ctx.fillStyle = palette.statBg; ctx.fill(); ctx.strokeStyle = palette.firstLine; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = palette.firstLabel; ctx.font = "800 14px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("1st", x1 + boxW / 2, boxY + 22); ctx.fillStyle = palette.firstNum; ctx.font = "900 36px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(String(p.wins), x1 + boxW / 2, boxY + 64);
+          roundRect(ctx, x2, boxY, boxW, boxH, 12); ctx.fillStyle = palette.statBg; ctx.fill(); ctx.strokeStyle = palette.secondLine; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = palette.secondLabel; ctx.font = "800 14px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("2nd", x2 + boxW / 2, boxY + 22); ctx.fillStyle = palette.secondNum; ctx.font = "900 36px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(String(p.runnersUp), x2 + boxW / 2, boxY + 64);
+          roundRect(ctx, x3, boxY, boxW, boxH, 12); ctx.fillStyle = palette.lastBg; ctx.fill(); ctx.strokeStyle = palette.lastLine; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = palette.lastLabel; ctx.font = "800 14px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("Last", x3 + boxW / 2, boxY + 22); ctx.fillStyle = palette.lastNum; ctx.font = "900 36px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(String(p.lastPlace || 0), x3 + boxW / 2, boxY + 64); ctx.textAlign = "left";
+          const nameX = ix + imgSize + 14; ctx.fillStyle = palette.text; ctx.font = "800 24px -apple-system, 'Noto Sans KR', sans-serif";
+          let label = p.name; while (label.length > 1 && ctx.measureText(label).width > x1 - 14 - nameX) label = label.slice(0, -1); if (label !== p.name) label += "…"; ctx.fillText(label, nameX, y + rowH / 2 + 1);
         } else {
-          ctx.fillStyle = palette.score; ctx.font = "900 38px -apple-system, 'Noto Sans KR', sans-serif";
-          ctx.textAlign = "right"; ctx.fillText(formatDisplayScore(p.score), width - pad - 22, y + rowH / 2 + 1); ctx.textAlign = "left";
-
-          const nameX = ix + imgSize + 18, maxNameW = (width - pad - 125) - nameX;
-          ctx.fillStyle = palette.text; ctx.font = "800 28px -apple-system, 'Noto Sans KR', sans-serif";
-          let label = p.name;
-          while (label.length > 1 && ctx.measureText(label).width > maxNameW) label = label.slice(0, -1);
-          if (label !== p.name) label += "…";
-          ctx.fillText(label, nameX, y + rowH / 2 + 1);
+          ctx.fillStyle = palette.score; ctx.font = "900 38px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "right"; ctx.fillText(formatDisplayScore(p.score), width - pad - 22, y + rowH / 2 + 1); ctx.textAlign = "left";
+          const nameX = ix + imgSize + 18; ctx.fillStyle = palette.text; ctx.font = "800 28px -apple-system, 'Noto Sans KR', sans-serif";
+          let label = p.name; while (label.length > 1 && ctx.measureText(label).width > (width - pad - 125) - nameX) label = label.slice(0, -1); if (label !== p.name) label += "…"; ctx.fillText(label, nameX, y + rowH / 2 + 1);
         }
       });
+      if (latestSnap) {
+        const sy = pad + headerH + count * rowH + (count - 1) * gap + gap;
+        roundRect(ctx, pad, sy, width - pad * 2, snapBoxH, 16); ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.line; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = palette.text; ctx.font = "900 19px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "left"; ctx.fillText(snapHeading, pad + 14, sy + 24);
+        ctx.fillStyle = palette.muted; ctx.font = "700 17px -apple-system, 'Noto Sans KR', sans-serif";
+        snapLines.forEach((ln, li) => ctx.fillText(ln, pad + 14, sy + 54 + li * 24));
+      }
       downloadCanvas(canvas, `${(b.title || "ranking").replace(/\s+/g, "_")}_${tab}_1440.png`);
     }
 
     function formatDateTime(opts) { return new Date().toLocaleString("ko-KR", opts); }
 
+    function renderSnapshotPanel(tab) {
+      if (tab !== "points" && tab !== "wlr") return "";
+      const snaps = Array.isArray(state.snapshots) ? [...state.snapshots].slice(-SNAPSHOT_LIMIT).reverse() : [];
+      const title = tab === "points" ? "최근 5회차 포인트 스냅샷" : "최근 5회차 우승·준우승 스냅샷";
+      const sub = tab === "points" ? "회차별 획득량 · 누적" : "회차별 1st / 2nd / Last";
+      if (!snaps.length) {
+        return `<section class="snap-panel"><div class="snap-head"><span class="snap-title">${esc(title)}</span><span class="snap-sub">${esc(sub)}</span></div><div class="snap-empty">아직 기록된 회차 스냅샷이 없습니다. 주간 리셋 시 자동 기록됩니다.</div></section>`;
+      }
+      const itemsHtml = snaps.map(s => {
+        const timeStr = s.savedAt ? formatTimestamp(s.savedAt) : "";
+        if (tab === "points") {
+          const body = s.entries.length
+            ? s.entries.map(e => `${esc(e.name)} +${formatDisplayScore(e.gained)} (누적 ${formatDisplayScore(e.total)})`).join(" · ")
+            : "-";
+          return `<div class="snap-item"><div class="snap-item-top"><span>제 ${s.round}회차</span><span class="snap-sub">${esc(timeStr)}</span></div><div class="snap-item-body">${body}</div></div>`;
+        }
+        const firstText = s.first.length ? s.first.join(", ") : "-";
+        const secondText = s.second.length ? s.second.join(", ") : "없음";
+        const lastText = s.last.length ? s.last.join(", ") : "제외";
+        return `<div class="snap-item"><div class="snap-item-top"><span>제 ${s.round}회차</span><span class="snap-sub">${esc(timeStr)}</span></div><div class="snap-item-body">1st: ${esc(firstText)} · 2nd: ${esc(secondText)} · Last: ${esc(lastText)}</div></div>`;
+      }).join("");
+      return `<section class="snap-panel"><div class="snap-head"><span class="snap-title">${esc(title)}</span><span class="snap-sub">${esc(sub)}</span></div><div class="snap-list">${itemsHtml}</div></section>`;
+    }
+
     function render() {
-      const mount = document.getElementById("boardMount");
-      const b = state[activeTab];
-      const metaText = `${b.players.length}명 · ${formatDateTime({ year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`;
-
+      const mount = document.getElementById("boardMount"), b = state[activeTab];
+      const roundNum = Math.max(1, Math.floor(Number(state.round) || 1));
+      const metaText = `${roundNum}회차 · ${b.players.length}명 · ${formatDateTime({ year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`;
       let extraAction = "", extraAddButtons = `<button class="btn-primary" onclick="addPlayer(false)">+ 추가</button>`;
-      const undoDisabled = undoStack.length === 0 ? "disabled" : "";
-      const undoTitle = undoStack.length > 0 ? `되돌리기 (${undoStack.length}/${UNDO_LIMIT}단계)` : "되돌릴 기록 없음";
-
+      const undoDisabled = undoStack.length === 0 ? "disabled" : "", undoTitle = undoStack.length ? `되돌리기 (${undoStack.length}/${UNDO_LIMIT}단계)` : "되돌릴 기록 없음";
       if (activeTab === "week") {
         const hasSpecial = b.players.some(p => p.isSpecial);
-        const specialBtnAttr = hasSpecial ? `disabled title="스페셜 캐릭터는 1개만 만들 수 있습니다."` : `title="스페셜 캐릭터 추가 (최대 1개)"`;
-        extraAddButtons += `<button class="btn-special" onclick="addPlayer(true)" ${specialBtnAttr}>+ 스페셜</button>`;
-        extraAction = `<button class="btn-reset" onclick="resetWeekly()" title="요일 점수를 포인트에 누적하고 포인트 랭킹으로 우승·준우승 반영 후 리셋">주간 리셋</button>`;
+        extraAddButtons += `<button class="btn-special" onclick="addPlayer(true)" ${hasSpecial ? `disabled title="스페셜 캐릭터는 1개만 만들 수 있습니다."` : `title="스페셜 캐릭터 추가 (최대 1개)"`}>+ 스페셜</button>`;
+        extraAction = `<button class="btn-reset" onclick="resetWeekly()" title="요일 점수를 포인트에 누적하고 포인트 랭킹으로 우승·준우승·꼴찌 반영 후 리셋">주간 리셋</button>`;
       }
-
-      const profileLockCls = isProfileLocked ? "" : "is-unlocked";
-      const profileLockIcon = isProfileLocked ? "🔒" : "🔓";
-      const profileLockTitle = isProfileLocked
-        ? "사진·이름 잠금 상태 (눌러서 해제)"
-        : "사진·이름 수정 가능 (눌러서 잠금)";
-
-      const tailButtons = `
-        <button onclick="undoLastStep()" ${undoDisabled} title="${undoTitle}">되돌리기</button>
-        <button onclick="exportPng720()">이미지 저장</button>
-        ${extraAction}
-      `;
-
-      let reorderControlsHtml = "";
-      let weekBarsHtml = "";
+      const profileLockCls = isProfileLocked ? "" : "is-unlocked", profileLockIcon = isProfileLocked ? "🔒" : "🔓";
+      const profileLockTitle = isProfileLocked ? "사진·이름 잠금 상태 (눌러서 해제)" : "사진·이름 수정 가능 (눌러서 잠금)";
+      let reorderControlsHtml = "", weekBarsHtml = "";
       if (activeTab === "week") {
-        const selectedIdx = selectedWeekPlayerId
-          ? b.players.findIndex(p => p.id === selectedWeekPlayerId)
-          : -1;
-        const canMoveUp = !isWeekReorderLocked && selectedIdx > 0;
-        const canMoveDown = !isWeekReorderLocked && selectedIdx !== -1 && selectedIdx < b.players.length - 1;
-        const lockCls = isWeekReorderLocked ? "" : "is-unlocked";
-        const lockIcon = isWeekReorderLocked ? "🔒" : "🔓";
-        const lockTitle = isWeekReorderLocked
-          ? "순서 변경 잠금 상태 (눌러서 해제)"
-          : "순서 변경 해제됨 (카드 선택 가능, 눌러서 잠금)";
-
-        reorderControlsHtml = `
-          <div class="reorder-controls" aria-label="요일 카드 순서 변경">
-            <button type="button" class="reorder-btn lock-btn ${lockCls}" onclick="toggleWeekReorderLock()" title="${lockTitle}" aria-label="${lockTitle}">${lockIcon}</button>
-            <button type="button" class="reorder-btn move-btn" onclick="moveSelectedWeekPlayer('up')" ${canMoveUp ? "" : "disabled"} title="선택한 카드 위로 이동" aria-label="위로 이동">🔺</button>
-            <button type="button" class="reorder-btn move-btn" onclick="moveSelectedWeekPlayer('down')" ${canMoveDown ? "" : "disabled"} title="선택한 카드 아래로 이동" aria-label="아래로 이동">🔻</button>
-          </div>
-        `;
-
-        const range = getNormalizedDiceRange(state.week);
-        const resultLabel = Array.isArray(lastDiceResults) && lastDiceResults.length > 0
-          ? lastDiceResults.join(", ")
-          : "-";
-        const rollDisabledAttr = isDiceRolling ? "disabled" : "";
-        const ab = normalizeAbCheck(state.week.abCheck);
-        const abTimeLabel = ab.choice && ab.checkedAt
-          ? `${ab.choice} 체크 · ${formatTimestamp(ab.checkedAt)}`
-          : "미체크";
-        const memo = normalizeWeekMemo(state.week.memo);
-        const memoTimeLabel = memo.text.trim() && memo.updatedAt
-          ? `메모 · ${formatTimestamp(memo.updatedAt)}`
-          : "메모 없음";
-
-        weekBarsHtml = `
-          <div class="dice-bar" aria-label="랜덤 주사위">
-            <div class="dice-range">
-              <input type="number" min="1" max="50" class="dice-input" value="${range.min}" aria-label="최소 숫자 (1~50)" onchange="updateDiceBound('min', this.value)" />
-              <span class="dice-tilde">~</span>
-              <input type="number" min="1" max="50" class="dice-input" value="${range.max}" aria-label="최대 숫자 (1~50)" onchange="updateDiceBound('max', this.value)" />
-            </div>
-            <span id="diceResult" class="dice-result" title="${esc(resultLabel)}" aria-live="polite">${esc(resultLabel)}</span>
-            <button id="diceRollBtn" type="button" class="dice-btn" onclick="rollDice()" ${rollDisabledAttr}>GO</button>
-          </div>
-          <div class="week-side-stack">
-            <div class="ab-bar" aria-label="A/B 체크">
-              <span class="ab-time">${esc(abTimeLabel)}</span>
-              <div class="ab-checks">
-                <label class="ab-item">
-                  <span>A</span>
-                  <input type="checkbox" ${ab.choice === "A" ? "checked" : ""} onchange="setAbChoice('A')" />
-                </label>
-                <label class="ab-item">
-                  <span>B</span>
-                  <input type="checkbox" ${ab.choice === "B" ? "checked" : ""} onchange="setAbChoice('B')" />
-                </label>
-              </div>
-            </div>
-            <div class="memo-bar" aria-label="간단 메모">
-              <span id="memoTimeLabel" class="ab-time">${esc(memoTimeLabel)}</span>
-              <input type="text" class="memo-input" value="${esc(memo.text)}" aria-label="간단 메모" oninput="handleWeekMemoInput(this.value)" onchange="commitWeekMemo(this.value)" />
-            </div>
-          </div>
-        `;
+        const selectedIdx = selectedWeekPlayerId ? b.players.findIndex(p => p.id === selectedWeekPlayerId) : -1;
+        const canMoveUp = !isWeekReorderLocked && selectedIdx > 0, canMoveDown = !isWeekReorderLocked && selectedIdx !== -1 && selectedIdx < b.players.length - 1;
+        const lockCls = isWeekReorderLocked ? "" : "is-unlocked", lockIcon = isWeekReorderLocked ? "🔒" : "🔓";
+        const lockTitle = isWeekReorderLocked ? "순서 변경 잠금 상태 (눌러서 해제)" : "순서 변경 해제됨 (카드 선택 가능, 눌러서 잠금)";
+        reorderControlsHtml = `<div class="reorder-controls" aria-label="요일 카드 순서 변경"><button type="button" class="reorder-btn lock-btn ${lockCls}" onclick="toggleWeekReorderLock()" title="${lockTitle}" aria-label="${lockTitle}">${lockIcon}</button><button type="button" class="reorder-btn move-btn" onclick="moveSelectedWeekPlayer('up')" ${canMoveUp ? "" : "disabled"} title="선택한 카드 위로 이동" aria-label="위로 이동">🔺</button><button type="button" class="reorder-btn move-btn" onclick="moveSelectedWeekPlayer('down')" ${canMoveDown ? "" : "disabled"} title="선택한 카드 아래로 이동" aria-label="아래로 이동">🔻</button></div>`;
+        const range = getNormalizedDiceRange(state.week), resultLabel = Array.isArray(lastDiceResults) && lastDiceResults.length ? lastDiceResults.join(", ") : "-";
+        const ab = normalizeAbCheck(state.week.abCheck), abTimeLabel = ab.choice && ab.checkedAt ? `${ab.choice} 체크 · ${formatTimestamp(ab.checkedAt)}` : "미체크";
+        const memo = normalizeWeekMemo(state.week.memo), memoTimeLabel = memo.text.trim() && memo.updatedAt ? `메모 · ${formatTimestamp(memo.updatedAt)}` : "메모 없음";
+        weekBarsHtml = `<div class="dice-bar" aria-label="랜덤 주사위"><div class="dice-range"><input type="number" min="1" max="50" class="dice-input" value="${range.min}" aria-label="최소 숫자 (1~50)" onchange="updateDiceBound('min', this.value)" /><span class="dice-tilde">~</span><input type="number" min="1" max="50" class="dice-input" value="${range.max}" aria-label="최대 숫자 (1~50)" onchange="updateDiceBound('max', this.value)" /></div><span id="diceResult" class="dice-result" title="${esc(resultLabel)}" aria-live="polite">${esc(resultLabel)}</span><button id="diceRollBtn" type="button" class="dice-btn" onclick="rollDice()" ${isDiceRolling ? "disabled" : ""}>GO</button></div><div class="week-side-stack"><div class="ab-bar" aria-label="A/B 체크"><span class="ab-time">${esc(abTimeLabel)}</span><div class="ab-checks"><label class="ab-item"><span>A</span><input type="checkbox" ${ab.choice === "A" ? "checked" : ""} onchange="setAbChoice('A')" /></label><label class="ab-item"><span>B</span><input type="checkbox" ${ab.choice === "B" ? "checked" : ""} onchange="setAbChoice('B')" /></label></div></div><div class="memo-bar" aria-label="간단 메모"><span id="memoTimeLabel" class="ab-time">${esc(memoTimeLabel)}</span><input type="text" class="memo-input" value="${esc(memo.text)}" aria-label="간단 메모" oninput="handleWeekMemoInput(this.value)" onchange="commitWeekMemo(this.value)" /></div></div>`;
       }
-
-      mount.innerHTML = `
-        <div class="topbar">
-          <div class="title-wrap">
-            <div class="title-header">
-              <input id="boardTitle" class="board-title" value="${esc(b.title)}" onchange="commitTitle(this.value)" />
-              ${reorderControlsHtml}
-            </div>
-            <div id="boardMeta" class="board-meta">${metaText}</div>
-            ${weekBarsHtml}
-          </div>
-          <div class="actions">
-            ${extraAddButtons}
-            <button onclick="exportJSON()">세이브</button>
-            <button onclick="document.getElementById('importFile').click()">불러오기</button>
-            <button type="button" class="profile-lock-btn ${profileLockCls}" onclick="toggleProfileLock()" title="${profileLockTitle}" aria-label="${profileLockTitle}">${profileLockIcon}</button>
-            <input id="importFile" type="file" accept="application/json" style="display:none" onchange="importJSON(event)" />
-            ${tailButtons}
-          </div>
-        </div>
-        <div id="list" class="list"></div>
-      `;
-
+      mount.innerHTML = `<div class="topbar"><div class="title-wrap"><div class="title-header"><input id="boardTitle" class="board-title" value="${esc(b.title)}" onchange="commitTitle(this.value)" />${reorderControlsHtml}</div><div id="boardMeta" class="board-meta">${metaText}</div>${weekBarsHtml}</div><div class="actions">${extraAddButtons}<button onclick="exportJSON()">세이브</button><button onclick="document.getElementById('importFile').click()">불러오기</button><button type="button" class="profile-lock-btn ${profileLockCls}" onclick="toggleProfileLock()" title="${profileLockTitle}" aria-label="${profileLockTitle}">${profileLockIcon}</button><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importJSON(event)" /><button onclick="undoLastStep()" ${undoDisabled} title="${undoTitle}">되돌리기</button><button onclick="exportPng720()">이미지 저장</button>${extraAction}</div></div><div id="list" class="list"></div>${renderSnapshotPanel(activeTab)}`;
       const list = document.getElementById("list"), players = b.players;
-      if (players.length === 0) { list.innerHTML = `<div class="empty">"+ 추가"를 눌러 플레이어를 넣어주세요.</div>`; return; }
-
-      const nameReadonlyAttr = isProfileLocked ? "readonly" : "";
-      const avatarLockCls = isProfileLocked ? " is-locked" : "";
-      const avatarDisabledAttr = isProfileLocked ? "disabled" : "";
-      const avatarTitle = isProfileLocked ? "사진·이름 잠금 상태 (상단 자물쇠로 해제)" : "클릭해서 사진 첨부";
-
+      if (!players.length) { list.innerHTML = `<div class="empty">"+ 추가"를 눌러 플레이어를 넣어주세요.</div>`; return; }
+      const nameReadonlyAttr = isProfileLocked ? "readonly" : "", avatarLockCls = isProfileLocked ? " is-locked" : "", avatarDisabledAttr = isProfileLocked ? "disabled" : "", avatarTitle = isProfileLocked ? "사진·이름 잠금 상태 (상단 자물쇠로 해제)" : "클릭해서 사진 첨부";
       if (activeTab === "week") {
-        const weekRankMap = getWeekRankMap(players);
-        const specialPair = getSpecialPercents(players);
-
+        const weekRankMap = getWeekRankMap(players), specialPair = getSpecialPercents(players);
         players.forEach(p => {
-          const rank = weekRankMap.get(p.id) ?? 1, rankCls = rank <= 2 ? `rank-${rank}` : "";
-          const pair = p.isSpecial ? specialPair : getPairPercents(p.redScore, p.blueScore);
-          const redDisplay = formatDisplayScore(pair.redPct);
-          const blueDisplay = formatDisplayScore(pair.bluePct);
-          const isSelected = !isWeekReorderLocked && selectedWeekPlayerId === p.id;
-          const daysHtml = p.isSpecial ? "" : `
-            <div class="week-grid">${DAYS.map((d, di) => `
-              <div class="day-cell">
-                <input class="day-sub" value="${esc(p.topNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 상단 입력" oninput="handleDayNoteInput('${p.id}', 'top', ${di}, this.value)" onchange="updateDayNote('${p.id}', 'top', ${di}, this.value)" />
-                <div class="day-head">${d}</div>
-                <input class="day-sub" value="${esc(p.bottomNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 하단 입력" oninput="handleDayNoteInput('${p.id}', 'bottom', ${di}, this.value)" onchange="updateDayNote('${p.id}', 'bottom', ${di}, this.value)" />
-              </div>
-            `).join("")}</div>
-          `;
-
-          const modeBtnHtml = p.isSpecial
-            ? ""
-            : `<button type="button" class="mode-btn${p.hardMode ? " is-hard" : ""}" onclick="toggleHardMode('${p.id}')" title="클릭해 이지(제곱) / 하드(세제곱) 전환">${p.hardMode ? "MAX" : "TEAM"}</button>`;
-
-          const scoreAreaHtml = p.isSpecial
-            ? `
-              <div class="dual-score-wrap">
-                <input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" readonly aria-label="파란 비율" />
-                <span class="special-badge">Point</span>
-              </div>
-            `
-            : `
-              <div class="dual-score-wrap">
-                <input type="number" step="1" min="0" max="100" class="score-box red" value="${redDisplay}" aria-label="빨간 비율" onchange="setWeekRedPercent('${p.id}', this.value)" />
-                <input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" aria-label="파란 비율" onchange="setWeekBluePercent('${p.id}', this.value)" />
-              </div>
-            `;
-
-          const row = document.createElement("div");
-          row.className = `week-row${p.isSpecial ? " is-special" : ""}${!isWeekReorderLocked ? " is-reorderable" : ""}${isSelected ? " is-selected" : ""}`;
-          row.dataset.playerId = p.id;
-          row.addEventListener("click", e => {
-            if (isWeekReorderLocked) return;
-            if (e.target.closest("input, button, label")) return;
-            selectWeekPlayer(p.id);
-          });
-          row.innerHTML = `
-            <div class="row-top">
-              <div class="rank-col">
-                ${modeBtnHtml}
-                <div class="rank ${rankCls}" title="요일 실시간 등수">${rank}</div>
-              </div>
-              <label class="avatar${avatarLockCls}" title="${avatarTitle}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" ${avatarDisabledAttr} onchange="handleAvatar(event, '${p.id}')" /></label>
-              <div class="meta">
-                <div class="name-row">
-                  <input class="name" value="${esc(p.name)}" aria-label="이름" ${nameReadonlyAttr} onchange="updateName('${p.id}', this.value)" />
-                </div>
-                ${scoreAreaHtml}
-              </div>
-            </div>
-            ${daysHtml}
-            <button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>
-          `;
+          const rank = weekRankMap.get(p.id) ?? 1, rankCls = rank <= 2 ? `rank-${rank}` : "", pair = p.isSpecial ? specialPair : getPairPercents(p.redScore, p.blueScore);
+          const redDisplay = formatDisplayScore(pair.redPct), blueDisplay = formatDisplayScore(pair.bluePct), isSelected = !isWeekReorderLocked && selectedWeekPlayerId === p.id;
+          const daysHtml = p.isSpecial ? "" : `<div class="week-grid">${DAYS.map((d, di) => `<div class="day-cell"><input class="day-sub" value="${esc(p.topNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 상단 입력" oninput="handleDayNoteInput('${p.id}', 'top', ${di}, this.value)" onchange="updateDayNote('${p.id}', 'top', ${di}, this.value)" /><div class="day-head">${d}</div><input class="day-sub" value="${esc(p.bottomNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 하단 입력" oninput="handleDayNoteInput('${p.id}', 'bottom', ${di}, this.value)" onchange="updateDayNote('${p.id}', 'bottom', ${di}, this.value)" /></div>`).join("")}</div>`;
+          const modeBtnHtml = p.isSpecial ? "" : `<button type="button" class="mode-btn${p.hardMode ? " is-hard" : ""}" onclick="toggleHardMode('${p.id}')" title="클릭해 이지(제곱) / 하드(세제곱) 전환">${p.hardMode ? "MAX" : "TEAM"}</button>`;
+          const scoreAreaHtml = p.isSpecial ? `<div class="dual-score-wrap"><input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" readonly aria-label="파란 비율" /><span class="special-badge">Point</span></div>` : `<div class="dual-score-wrap"><input type="number" step="1" min="0" max="100" class="score-box red" value="${redDisplay}" aria-label="빨간 비율" onchange="setWeekRedPercent('${p.id}', this.value)" /><input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" aria-label="파란 비율" onchange="setWeekBluePercent('${p.id}', this.value)" /></div>`;
+          const row = document.createElement("div"); row.className = `week-row${p.isSpecial ? " is-special" : ""}${!isWeekReorderLocked ? " is-reorderable" : ""}${isSelected ? " is-selected" : ""}`; row.dataset.playerId = p.id;
+          row.addEventListener("click", e => { if (!isWeekReorderLocked && !e.target.closest("input, button, label")) selectWeekPlayer(p.id); });
+          row.innerHTML = `<div class="row-top"><div class="rank-col">${modeBtnHtml}<div class="rank ${rankCls}" title="요일 실시간 등수">${rank}</div></div><label class="avatar${avatarLockCls}" title="${avatarTitle}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" ${avatarDisabledAttr} onchange="handleAvatar(event, '${p.id}')" /></label><div class="meta"><div class="name-row"><input class="name" value="${esc(p.name)}" aria-label="이름" ${nameReadonlyAttr} onchange="updateName('${p.id}', this.value)" /></div>${scoreAreaHtml}</div></div>${daysHtml}<button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>`;
           list.appendChild(row);
-        });
-        return;
+        }); return;
       }
-
       if (activeTab === "points") {
-        const ranked = players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.score - a.score) || (a._i - c._i));
-        let rank = 1;
+        const ranked = players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.score - a.score) || (a._i - c._i)); let rank = 1;
         ranked.forEach((p, idx) => {
           if (idx > 0 && p.score < ranked[idx - 1].score) rank = idx + 1;
-          const rankCls = rank <= 2 ? `rank-${rank}` : "";
-          const row = document.createElement("div");
-          row.className = "pts-row";
-          row.innerHTML = `
-            <div class="rank-col"><div class="rank ${rankCls}">${rank}</div></div>
-            <label class="avatar${avatarLockCls}" title="${avatarTitle}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" ${avatarDisabledAttr} onchange="handleAvatar(event, '${p.id}')" /></label>
-            <div class="meta">
-              <input type="number" step="1" class="score" value="${formatDisplayScore(p.score)}" aria-label="점수" onchange="setPointsScore('${p.id}', this.value)" />
-              <div class="name-row">
-                <input class="name" value="${esc(p.name)}" aria-label="이름" ${nameReadonlyAttr} onchange="updateName('${p.id}', this.value)" />
-                ${p.isSpecial ? `<span class="special-badge">PLAYER</span>` : ""}
-              </div>
-            </div>
-            <button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>
-          `;
+          const row = document.createElement("div"); row.className = "pts-row";
+          row.innerHTML = `<div class="rank-col"><div class="rank ${rank <= 2 ? `rank-${rank}` : ""}">${rank}</div></div><label class="avatar${avatarLockCls}" title="${avatarTitle}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" ${avatarDisabledAttr} onchange="handleAvatar(event, '${p.id}')" /></label><div class="meta"><input type="number" step="1" class="score" value="${formatDisplayScore(p.score)}" aria-label="점수" onchange="setPointsScore('${p.id}', this.value)" /><div class="name-row"><input class="name" value="${esc(p.name)}" aria-label="이름" ${nameReadonlyAttr} onchange="updateName('${p.id}', this.value)" />${p.isSpecial ? `<span class="special-badge">PLAYER</span>` : ""}</div></div><button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>`;
           list.appendChild(row);
-        });
-        return;
+        }); return;
       }
-
-      const ranked = players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.wins - a.wins) || (c.runnersUp - a.runnersUp) || (a._i - c._i));
-      let rank = 1;
+      const ranked = players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.wins - a.wins) || (c.runnersUp - a.runnersUp) || (a._i - c._i)); let rank = 1;
       ranked.forEach((p, idx) => {
         if (idx > 0 && (p.wins < ranked[idx - 1].wins || (p.wins === ranked[idx - 1].wins && p.runnersUp < ranked[idx - 1].runnersUp))) rank = idx + 1;
-        const rankCls = rank <= 2 ? `rank-${rank}` : "";
-        const row = document.createElement("div");
-        row.className = "wlr-row";
-        row.innerHTML = `
-          <div class="rank-col"><div class="rank ${rankCls}">${rank}</div></div>
-          <label class="avatar${avatarLockCls}" title="${avatarTitle}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" ${avatarDisabledAttr} onchange="handleAvatar(event, '${p.id}')" /></label>
-          <div class="wlr-meta">
-            <div class="name-row">
-              <input class="wlr-name" value="${esc(p.name)}" aria-label="이름" ${nameReadonlyAttr} onchange="updateName('${p.id}', this.value)" />
-              ${p.isSpecial ? `<span class="special-badge">PLAYER</span>` : ""}
-            </div>
-            <div class="wlr-stats">
-              <div class="wlr-card wlr-card-1st">
-                <span class="wlr-label">1st</span>
-                <input type="number" min="0" class="wlr-input" value="${p.wins}" aria-label="우승 횟수" onchange="setRecord('${p.id}', 'wins', this.value)" />
-              </div>
-              <div class="wlr-card wlr-card-2nd">
-                <span class="wlr-label">2nd</span>
-                <input type="number" min="0" class="wlr-input" value="${p.runnersUp}" aria-label="준우승 횟수" onchange="setRecord('${p.id}', 'runnersUp', this.value)" />
-              </div>
-            </div>
-          </div>
-          <button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>
-        `;
+        const row = document.createElement("div"); row.className = "wlr-row";
+        row.innerHTML = `<div class="rank-col"><div class="rank ${rank <= 2 ? `rank-${rank}` : ""}">${rank}</div></div><label class="avatar${avatarLockCls}" title="${avatarTitle}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" ${avatarDisabledAttr} onchange="handleAvatar(event, '${p.id}')" /></label><div class="wlr-meta"><div class="name-row"><input class="wlr-name" value="${esc(p.name)}" aria-label="이름" ${nameReadonlyAttr} onchange="updateName('${p.id}', this.value)" />${p.isSpecial ? `<span class="special-badge">PLAYER</span>` : ""}</div><div class="wlr-stats"><div class="wlr-card wlr-card-1st"><span class="wlr-label">1st</span><input type="number" min="0" class="wlr-input" value="${p.wins}" aria-label="우승 횟수" onchange="setRecord('${p.id}', 'wins', this.value)" /></div><div class="wlr-card wlr-card-2nd"><span class="wlr-label">2nd</span><input type="number" min="0" class="wlr-input" value="${p.runnersUp}" aria-label="준우승 횟수" onchange="setRecord('${p.id}', 'runnersUp', this.value)" /></div><div class="wlr-card wlr-card-last"><span class="wlr-label">Last</span><input type="number" min="0" class="wlr-input" value="${p.lastPlace || 0}" aria-label="꼴찌 횟수" onchange="setRecord('${p.id}', 'lastPlace', this.value)" /></div></div></div><button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>`;
         list.appendChild(row);
       });
     }
 
-    function switchTab(tab) {
-      if (!state[tab]) return;
-      activeTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
-      render();
-    }
-
+    function switchTab(tab) { if (!state[tab]) return; activeTab = tab; document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab)); render(); }
     function esc(str) { return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
-
     window.addEventListener("pagehide", () => { saveBackupToLocalStorage(); saveState(); });
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden") { saveBackupToLocalStorage(); saveState(); }
-    });
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { saveBackupToLocalStorage(); saveState(); } });
+    if ("serviceWorker" in navigator) window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
 
     (async () => {
-      const dbRaw = await loadFromDB();
-      const lsRaw = loadBackupFromLocalStorage();
-      const dbSaved = parseSavedState(dbRaw);
-      const lsSaved = parseSavedState(lsRaw);
-
-      const dbTime = Date.parse(dbRaw?.savedAt || "") || 0;
-      const lsTime = Date.parse(lsRaw?.savedAt || "") || 0;
-
-      const chosen = (lsSaved && (!dbSaved || lsTime > dbTime)) ? lsSaved : (dbSaved || lsSaved);
-      if (chosen) {
-        state = chosen;
-        syncLinkedBoards();
-      }
-      render();
-      await saveState();
+      const dbRaw = await loadFromDB(), lsRaw = loadBackupFromLocalStorage(), dbSaved = parseSavedState(dbRaw), lsSaved = parseSavedState(lsRaw);
+      const chosen = (lsSaved && (!dbSaved || (Date.parse(lsRaw?.savedAt || "") || 0) > (Date.parse(dbRaw?.savedAt || "") || 0))) ? lsSaved : (dbSaved || lsSaved);
+      if (chosen) { state = chosen; syncLinkedBoards(); }
+      render(); await saveState();
     })();
   </script>
 </body>
 </html>
+
