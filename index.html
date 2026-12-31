@@ -162,14 +162,32 @@
     .avatar.is-locked { cursor: default; pointer-events: none; }
     .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .avatar input[type="file"] { display: none; }
-    .name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .name-row { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100%; }
     .name {
-      flex: 1 1 auto; min-width: 0; width: 100%; background: transparent; border: 1px solid transparent; border-radius: 8px;
+      flex: 1 1 auto; min-width: 0; width: auto; background: transparent; border: 1px solid transparent; border-radius: 8px;
       color: var(--text); font-size: clamp(18px, 2.2vw, 25px); font-weight: 800; padding: 2px 6px;
     }
     .name[readonly] { cursor: default; }
     .name:focus { outline: none; border-color: var(--accent); background: rgba(15, 23, 42, 0.04); }
     .name[readonly]:focus { border-color: transparent; background: transparent; }
+    .char-note {
+      flex-shrink: 0; margin-left: auto;
+      width: 100%; max-width: 72px; height: 28px; padding: 0 6px;
+      border-radius: 7px; border: 1px dashed transparent;
+      background: transparent; color: var(--text);
+      font-size: 14px; font-weight: 900; text-align: center;
+      pointer-events: none; opacity: 1;
+      transition: opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    }
+    .char-note:disabled { opacity: 1; color: var(--text); -webkit-text-fill-color: var(--text); }
+    .week-row.is-profile-unlocked .char-note {
+      pointer-events: auto; opacity: 1;
+      border: 1px dashed rgba(15, 23, 42, 0.28);
+      background: var(--bg); color: var(--text);
+    }
+    .week-row.is-profile-unlocked .char-note:focus {
+      outline: none; border-style: solid; border-color: var(--accent); background: var(--panel);
+    }
     .special-badge {
       flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
       font-size: 11px; font-weight: 900; line-height: 1; text-align: center; padding: 3px 7px; border-radius: 999px;
@@ -270,21 +288,6 @@
       width: 100%; max-width: 240px; height: 54px; text-align: left; font-size: 32px; font-weight: 900;
       padding: 4px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--score-text);
     }
-    .snap-panel {
-      width: 100%; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
-      padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
-    }
-    .snap-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .snap-title { font-size: 14px; font-weight: 900; color: var(--text); }
-    .snap-sub { font-size: 12px; font-weight: 700; color: var(--muted); }
-    .snap-list { display: flex; flex-direction: column; gap: 6px; }
-    .snap-item {
-      background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
-      padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; font-size: 13px;
-    }
-    .snap-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 900; }
-    .snap-item-body { color: var(--muted); font-weight: 700; line-height: 1.4; word-break: break-word; }
-    .snap-empty { font-size: 13px; color: var(--muted); padding: 6px 2px; }
     .toast {
       position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(16px);
       background: #0f172a; color: #ffffff; border-radius: 10px; padding: 10px 16px;
@@ -301,6 +304,7 @@
       .wlr-stats { gap: 6px; } .wlr-card { min-height: 70px; padding: 6px 4px; } .wlr-input { font-size: clamp(26px, 7.6vw, 42px); }
       .week-row { padding: 10px 32px 10px 10px; } .row-top { grid-template-columns: 56px clamp(84px, 23vw, 102px) minmax(0, 1fr); gap: 8px; }
       .rank { min-height: 62px; font-size: 20px; } .trait-btn { height: 20px; font-size: 9px; }
+      .char-note { max-width: 56px; height: 26px; font-size: 13px; }
       .dual-score-wrap { max-width: none; gap: 6px; } .week-row.is-special .dual-score-wrap { gap: 8px; }
       .score-box { height: 44px; font-size: 20px; border-radius: 10px; } .week-grid { gap: 3px; }
       .day-cell { padding: 5px 2px; border-radius: 8px; } .day-head { font-size: 12px; } .day-sub { height: 32px; font-size: 15px; padding: 2px 1px; }
@@ -379,7 +383,8 @@
       const isSpecial = Boolean(p?.isSpecial), hardMode = Boolean(p?.hardMode);
       const topNotes = Array.isArray(p?.topNotes) ? DAYS.map((_, i) => String(p.topNotes[i] ?? "")) : createDefaultDays();
       const bottomNotes = Array.isArray(p?.bottomNotes) ? DAYS.map((_, i) => String(p.bottomNotes[i] ?? "")) : (Array.isArray(p?.days) ? DAYS.map((_, i) => String(p.days[i] ?? "")) : createDefaultDays());
-      const normalized = { id: p?.id || makeId(), name: p?.name || (isSpecial ? `스페셜 ${idx + 1}` : `플레이어 ${idx + 1}`), isSpecial, hardMode, redScore: clampNonNeg(p?.redScore ?? p?.score ?? 0), blueScore: clampNonNeg(p?.blueScore ?? 0), avatar: p?.avatar || "", topNotes, bottomNotes };
+      const note = typeof p?.note === "string" ? p.note : "";
+      const normalized = { id: p?.id || makeId(), name: p?.name || (isSpecial ? `스페셜 ${idx + 1}` : `플레이어 ${idx + 1}`), isSpecial, hardMode, note, redScore: clampNonNeg(p?.redScore ?? p?.score ?? 0), blueScore: clampNonNeg(p?.blueScore ?? 0), avatar: p?.avatar || "", topNotes, bottomNotes };
       if (!isSpecial && hasAnyCompleteDayPair(normalized)) recalculateWeekFromDays(normalized);
       return normalized;
     }
@@ -417,7 +422,7 @@
     }
 
     function makeInitialState() {
-      const seed = [1, 2, 3].map(n => ({ id: makeId(), name: `플레이어 ${n}`, avatar: "", isSpecial: false, hardMode: false }));
+      const seed = [1, 2, 3].map(n => ({ id: makeId(), name: `플레이어 ${n}`, avatar: "", isSpecial: false, hardMode: false, note: "" }));
       return {
         schemaVersion: SCHEMA_VERSION,
         buildTag: BUILD_TAG,
@@ -594,11 +599,12 @@
     function addPlayer(isSpecial = false) {
       if (isSpecial && state.week.players.some(p => p.isSpecial)) return;
       pushUndoSnapshot(); const idx = state.week.players.length;
-      state.week.players.push(normalizeWeekPlayer({ id: makeId(), name: isSpecial ? `스페셜 ${idx + 1}` : `플레이어 ${idx + 1}`, isSpecial, hardMode: false, redScore: 0, blueScore: 0, avatar: "", topNotes: createDefaultDays(), bottomNotes: createDefaultDays() }, idx));
+      state.week.players.push(normalizeWeekPlayer({ id: makeId(), name: isSpecial ? `스페셜 ${idx + 1}` : `플레이어 ${idx + 1}`, isSpecial, hardMode: false, note: "", redScore: 0, blueScore: 0, avatar: "", topNotes: createDefaultDays(), bottomNotes: createDefaultDays() }, idx));
       syncLinkedBoards(); saveState(); render();
     }
     function removePlayer(id) { pushUndoSnapshot(); state.week.players = state.week.players.filter(p => p.id !== id); if (selectedWeekPlayerId === id) selectedWeekPlayerId = null; syncLinkedBoards(); saveState(); render(); }
     function updateName(id, val) { if (isProfileLocked) return; const next = val.trim() || "이름 없음", wp = state.week.players.find(p => p.id === id); if (!wp || wp.name === next) return; pushUndoSnapshot(); wp.name = next; syncLinkedBoards(); saveState(); render(); }
+    function updateCharNote(id, val) { if (isProfileLocked) return; const next = String(val ?? "").trim(), wp = state.week.players.find(p => p.id === id); if (!wp || wp.note === next) return; pushUndoSnapshot(); wp.note = next; saveState(); }
     function toggleHardMode(id) { if (isProfileLocked) return; const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial) return; pushUndoSnapshot(); wp.hardMode = !wp.hardMode; recalculateWeekFromDays(wp); saveState(); render(); }
     function setWeekRedPercent(id, val) { const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial) return; const r = Math.max(0, Math.min(100, clampNonNeg(val))), b = 100 - r; if (r === wp.redScore && b === wp.blueScore) return; pushUndoSnapshot(); wp.redScore = r; wp.blueScore = b; saveState(); render(); }
     function setWeekBluePercent(id, val) { const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial) return; const b = Math.max(0, Math.min(100, clampNonNeg(val))), r = 100 - b; if (r === wp.redScore && b === wp.blueScore) return; pushUndoSnapshot(); wp.redScore = r; wp.blueScore = b; saveState(); render(); }
@@ -720,7 +726,6 @@
       for (const word of words) { const test = line ? `${line} ${word}` : word; if (ctx.measureText(test).width <= maxWidth) line = test; else { if (line) lines.push(line); line = word; } }
       if (line) lines.push(line); return lines.length ? lines : ["-"];
     }
-
     async function exportPng720() {
       const tab = activeTab, b = state[tab];
       const palette = { bg: "#f4f6f9", panel: "#ffffff", card: "#eef2f6", line: "rgba(15,23,42,0.12)", text: "#0f172a", muted: "#475569", score: "#0369a1", gold: "#eab308", goldText: "#111827", silver: "#cbd5e1", silverText: "#0f172a", rankBg: "#f1f5f9", rankText: "#475569", boxBg: "#f8fafc", statBg: "#f8fafc", redStroke: "#dc2626", redText: "#991b1b", blueStroke: "#2563eb", blueText: "#1e40af", satStroke: "rgba(29,78,216,0.28)", sunStroke: "rgba(185,28,28,0.28)", emptyNote: "#94a3b8", firstLine: "rgba(161, 98, 7, 0.28)", firstLabel: "#854d0e", firstNum: "#0f172a", secondLine: "rgba(100, 116, 139, 0.28)", secondLabel: "#475569", secondNum: "#0f172a", lastBg: "#fef2f2", lastLine: "rgba(220, 38, 38, 0.35)", lastLabel: "#b91c1c", lastNum: "#991b1b" };
@@ -824,23 +829,6 @@
 
     function formatDateTime(opts) { return new Date().toLocaleString("ko-KR", opts); }
 
-    function renderSnapshotPanel(tab) {
-      if (tab !== "points" && tab !== "wlr") return "";
-      const snaps = Array.isArray(state.snapshots) ? [...state.snapshots].slice(-SNAPSHOT_LIMIT).reverse() : [];
-      const title = tab === "points" ? "최근 5회차 포인트 스냅샷" : "최근 5회차 우승·준우승 스냅샷";
-      const sub = tab === "points" ? "회차별 획득량 · 누적" : "회차별 1st / 2nd / Last";
-      if (!snaps.length) return `<section class="snap-panel"><div class="snap-head"><span class="snap-title">${esc(title)}</span><span class="snap-sub">${esc(sub)}</span></div><div class="snap-empty">아직 기록된 회차 스냅샷이 없습니다. 주간 리셋 시 자동 기록됩니다.</div></section>`;
-      const itemsHtml = snaps.map(s => {
-        const timeStr = s.savedAt ? formatTimestamp(s.savedAt) : "";
-        if (tab === "points") {
-          const body = s.entries.length ? s.entries.map(e => `${esc(e.name)} +${formatDisplayScore(e.gained)} (누적 ${formatDisplayScore(e.total)})`).join(" · ") : "-";
-          return `<div class="snap-item"><div class="snap-item-top"><span>제 ${s.round}회차</span><span class="snap-sub">${esc(timeStr)}</span></div><div class="snap-item-body">${body}</div></div>`;
-        }
-        return `<div class="snap-item"><div class="snap-item-top"><span>제 ${s.round}회차</span><span class="snap-sub">${esc(timeStr)}</span></div><div class="snap-item-body">1st: ${esc(s.first.length ? s.first.join(", ") : "-")} · 2nd: ${esc(s.second.length ? s.second.join(", ") : "없음")} · Last: ${esc(s.last.length ? s.last.join(", ") : "제외")}</div></div>`;
-      }).join("");
-      return `<section class="snap-panel"><div class="snap-head"><span class="snap-title">${esc(title)}</span><span class="snap-sub">${esc(sub)}</span></div><div class="snap-list">${itemsHtml}</div></section>`;
-    }
-
     function render() {
       const mount = document.getElementById("boardMount"), b = state[activeTab];
       const roundNum = Math.max(1, Math.floor(Number(state.round) || 1));
@@ -868,7 +856,7 @@
         const memo = normalizeWeekMemo(state.week.memo), memoTimeLabel = memo.text.trim() && memo.updatedAt ? `메모 · ${formatTimestamp(memo.updatedAt)}` : "메모 없음";
         weekBarsHtml = `<div class="dice-bar" aria-label="랜덤 주사위"><div class="dice-range"><input type="number" min="1" max="50" class="dice-input" value="${range.min}" aria-label="최소 숫자 (1~50)" onchange="updateDiceBound('min', this.value)" /><span class="dice-tilde">~</span><input type="number" min="1" max="50" class="dice-input" value="${range.max}" aria-label="최대 숫자 (1~50)" onchange="updateDiceBound('max', this.value)" /></div><span id="diceResult" class="dice-result" title="${esc(resultLabel)}" aria-live="polite">${esc(resultLabel)}</span><button id="diceRollBtn" type="button" class="dice-btn" onclick="rollDice()" ${isDiceRolling ? "disabled" : ""}>GO</button></div><div class="week-side-stack"><div class="ab-bar" aria-label="A/B 체크"><span class="ab-time">${esc(abTimeLabel)}</span><div class="ab-checks"><label class="ab-item"><span>A</span><input type="checkbox" ${ab.choice === "A" ? "checked" : ""} onchange="setAbChoice('A')" /></label><label class="ab-item"><span>B</span><input type="checkbox" ${ab.choice === "B" ? "checked" : ""} onchange="setAbChoice('B')" /></label></div></div><div class="memo-bar" aria-label="간단 메모"><span id="memoTimeLabel" class="ab-time">${esc(memoTimeLabel)}</span><input type="text" class="memo-input" value="${esc(memo.text)}" aria-label="간단 메모" oninput="handleWeekMemoInput(this.value)" onchange="commitWeekMemo(this.value)" /></div></div>`;
       }
-      mount.innerHTML = `<div class="topbar"><div class="title-wrap"><div class="title-header"><input id="boardTitle" class="board-title" value="${esc(b.title)}" onchange="commitTitle(this.value)" />${reorderControlsHtml}</div><div id="boardMeta" class="board-meta">${metaText}</div>${weekBarsHtml}</div><div class="actions">${extraAddButtons}<button onclick="exportJSON()">세이브</button><button onclick="document.getElementById('importFile').click()">불러오기</button><button type="button" class="profile-lock-btn ${profileLockCls}" onclick="toggleProfileLock()" title="${profileLockTitle}" aria-label="${profileLockTitle}">${profileLockIcon}</button><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importJSON(event)" /><button onclick="undoLastStep()" ${undoDisabled} title="${undoTitle}">되돌리기</button><button onclick="restorePreResetBackup()" ${canRestorePreReset ? "" : "disabled"} title="${restoreTitle}">리셋 복구</button><button onclick="exportPng720()">이미지 저장</button>${extraAction}</div></div><div id="list" class="list"></div>${renderSnapshotPanel(activeTab)}`;
+      mount.innerHTML = `<div class="topbar"><div class="title-wrap"><div class="title-header"><input id="boardTitle" class="board-title" value="${esc(b.title)}" onchange="commitTitle(this.value)" />${reorderControlsHtml}</div><div id="boardMeta" class="board-meta">${metaText}</div>${weekBarsHtml}</div><div class="actions">${extraAddButtons}<button onclick="exportJSON()">세이브</button><button onclick="document.getElementById('importFile').click()">불러오기</button><button type="button" class="profile-lock-btn ${profileLockCls}" onclick="toggleProfileLock()" title="${profileLockTitle}" aria-label="${profileLockTitle}">${profileLockIcon}</button><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importJSON(event)" /><button onclick="undoLastStep()" ${undoDisabled} title="${undoTitle}">되돌리기</button><button onclick="restorePreResetBackup()" ${canRestorePreReset ? "" : "disabled"} title="${restoreTitle}">리셋 복구</button><button onclick="exportPng720()">이미지 저장</button>${extraAction}</div></div><div id="list" class="list"></div>`;
       const syncBtn = document.getElementById("syncReloadBtn");
       if (syncBtn) syncBtn.style.display = hasRemoteUpdate ? "inline-flex" : "none";
       const list = document.getElementById("list"), players = b.players;
@@ -881,10 +869,11 @@
           const redDisplay = formatDisplayScore(pair.redPct), blueDisplay = formatDisplayScore(pair.bluePct), isSelected = !isWeekReorderLocked && selectedWeekPlayerId === p.id;
           const daysHtml = p.isSpecial ? "" : `<div class="week-grid">${DAYS.map((d, di) => `<div class="day-cell"><input class="day-sub" value="${esc(p.topNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 상단 입력" oninput="handleDayNoteInput('${p.id}', 'top', ${di}, this.value)" onchange="updateDayNote('${p.id}', 'top', ${di}, this.value)" /><div class="day-head">${d}</div><input class="day-sub" value="${esc(p.bottomNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 하단 입력" oninput="handleDayNoteInput('${p.id}', 'bottom', ${di}, this.value)" onchange="updateDayNote('${p.id}', 'bottom', ${di}, this.value)" /></div>`).join("")}</div>`;
           const modeBtnHtml = p.isSpecial ? "" : `<button type="button" class="trait-btn mode-btn${p.hardMode ? " is-active" : ""}" onclick="toggleHardMode('${p.id}')" ${isProfileLocked ? `disabled tabindex="-1" aria-hidden="true"` : `title="클릭해 MAX(세제곱) 특성 토글"`}>MAX</button>`;
+          const noteInputHtml = `<input type="text" class="char-note" value="${esc(p.note ?? "")}" aria-label="${esc(p.name)} 메모" ${isProfileLocked ? `disabled tabindex="-1" aria-hidden="true"` : ""} onchange="updateCharNote('${p.id}', this.value)" />`;
           const scoreAreaHtml = p.isSpecial ? `<div class="dual-score-wrap"><input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" readonly aria-label="파란 비율" /><span class="special-badge">Point</span></div>` : `<div class="dual-score-wrap"><input type="number" step="1" min="0" max="100" class="score-box red" value="${redDisplay}" aria-label="빨간 비율" onchange="setWeekRedPercent('${p.id}', this.value)" /><input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" aria-label="파란 비율" onchange="setWeekBluePercent('${p.id}', this.value)" /></div>`;
           const row = document.createElement("div"); row.className = `week-row${p.isSpecial ? " is-special" : ""}${!isProfileLocked ? " is-profile-unlocked" : ""}${!isWeekReorderLocked ? " is-reorderable" : ""}${isSelected ? " is-selected" : ""}`; row.dataset.playerId = p.id;
           row.addEventListener("click", e => { if (!isWeekReorderLocked && !e.target.closest("input, button, label")) selectWeekPlayer(p.id); });
-          row.innerHTML = `<div class="row-top"><div class="rank-col">${modeBtnHtml}<div class="rank ${rankCls}" title="요일 실시간 등수">${rank}</div></div><label class="avatar${avatarLockCls}" title="${avatarTitle}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" ${avatarDisabledAttr} onchange="handleAvatar(event, '${p.id}')" /></label><div class="meta"><div class="name-row"><input class="name" value="${esc(p.name)}" aria-label="이름" ${nameReadonlyAttr} onchange="updateName('${p.id}', this.value)" /></div>${scoreAreaHtml}</div></div>${daysHtml}<button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>`;
+          row.innerHTML = `<div class="row-top"><div class="rank-col">${modeBtnHtml}<div class="rank ${rankCls}" title="요일 실시간 등수">${rank}</div></div><label class="avatar${avatarLockCls}" title="${avatarTitle}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" ${avatarDisabledAttr} onchange="handleAvatar(event, '${p.id}')" /></label><div class="meta"><div class="name-row"><input class="name" value="${esc(p.name)}" aria-label="이름" ${nameReadonlyAttr} onchange="updateName('${p.id}', this.value)" />${noteInputHtml}</div>${scoreAreaHtml}</div></div>${daysHtml}<button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>`;
           list.appendChild(row);
         }); return;
       }
@@ -934,3 +923,4 @@
   </script>
 </body>
 </html>
+
