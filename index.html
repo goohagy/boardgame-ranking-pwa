@@ -148,12 +148,12 @@
     .btn-special { background: var(--card); color: var(--text); border-color: var(--line); }
     .btn-reset { border-color: var(--reset-line); color: var(--reset-text); }
     .list { width: 100%; display: flex; flex-direction: column; gap: 10px; }
-    .rank-col { display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; min-width: 0; }
+    .rank-col { display: flex; flex-direction: column; align-items: center; gap: 3px; height: 100%; min-width: 0; }
     .rank {
-      width: 100%; flex: 1; min-height: 76px; border-radius: 10px; display: grid; place-items: center;
-      font-size: 22px; font-weight: 900; background: var(--bg); border: 1px solid var(--rank-line); color: var(--muted);
+      width: 100%; flex: 1; min-height: 64px; border-radius: 9px; display: grid; place-items: center;
+      font-size: 20px; font-weight: 900; background: var(--bg); border: 1px solid var(--rank-line); color: var(--muted);
     }
-    .rank.is-shutdown { font-size: 14px; letter-spacing: -0.02em; background: var(--card); color: var(--red-text); border-color: rgba(220, 38, 38, 0.35); }
+    .rank.is-shutdown { font-size: 12px; letter-spacing: -0.02em; background: var(--card); color: var(--red-text); border-color: rgba(220, 38, 38, 0.35); }
     .rank-1 { background: var(--gold); border-color: var(--rank-line); color: var(--gold-ink); }
     .rank-2 { background: var(--silver); border-color: var(--rank-line); color: var(--silver-ink); }
     .avatar {
@@ -207,13 +207,12 @@
       position: relative; width: 100%; display: flex; flex-direction: column; gap: 10px;
       background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 38px 12px 10px;
     }
-    .week-row.is-shutdown { border-color: rgba(220, 38, 38, 0.35); background: #fffafa; }
     .week-row.is-reorderable { cursor: pointer; }
     .week-row.is-selected, .week-row.is-special.is-selected {
       background: var(--select-bg); border-color: var(--select-line); box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
     }
     .week-row.is-special { background: var(--special-bg); border-color: var(--special-line); padding-bottom: 10px; }
-    .row-top { width: 100%; display: grid; grid-template-columns: 64px clamp(96px, 15vw, 128px) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+    .row-top { width: 100%; display: grid; grid-template-columns: 44px clamp(106px, 16vw, 136px) minmax(0, 1fr); gap: 10px; align-items: stretch; }
     .meta { min-width: 0; width: 100%; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
     .dual-score-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 340px; }
     .dual-score-wrap.is-shutdown-single { grid-template-columns: minmax(0, 1fr); max-width: 180px; }
@@ -239,7 +238,7 @@
     .day-cell:nth-child(6) .day-head { color: var(--sat-text); }
     .day-cell:nth-child(7) .day-head { color: var(--sun-text); }
     .trait-btn {
-      width: 100%; height: 22px; flex-shrink: 0; padding: 0 3px; font-size: 10px; font-weight: 900;
+      width: 100%; height: 20px; flex-shrink: 0; padding: 0 2px; font-size: 9px; font-weight: 900;
       border-radius: 999px; border: 1px solid transparent; background: transparent; color: transparent;
       line-height: 1; text-align: center; pointer-events: none; opacity: 0;
       transition: opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
@@ -310,8 +309,8 @@
       .dice-result { height: 34px; padding: 0 6px; font-size: 13px; } .memo-input { width: 56%; min-width: 120px; font-size: 12px; }
       .wlr-row { grid-template-columns: 44px clamp(88px, 24vw, 114px) minmax(0, 1fr); gap: 10px; padding: 10px 32px 10px 10px; }
       .wlr-stats { gap: 6px; } .wlr-card { min-height: 70px; padding: 6px 4px; } .wlr-input { font-size: clamp(26px, 7.6vw, 42px); }
-      .week-row { padding: 10px 32px 10px 10px; } .row-top { grid-template-columns: 56px clamp(84px, 23vw, 102px) minmax(0, 1fr); gap: 8px; }
-      .rank { min-height: 62px; font-size: 20px; } .trait-btn { height: 20px; font-size: 9px; }
+      .week-row { padding: 10px 32px 10px 10px; } .row-top { grid-template-columns: 38px clamp(96px, 27vw, 118px) minmax(0, 1fr); gap: 7px; }
+      .rank { min-height: 54px; font-size: 18px; } .trait-btn { height: 18px; font-size: 8px; padding: 0 1px; }
       .char-note { max-width: 56px; height: 26px; font-size: 13px; }
       .dual-score-wrap { max-width: none; gap: 6px; } .week-row.is-special .dual-score-wrap { gap: 8px; }
       .score-box { height: 44px; font-size: 20px; border-radius: 10px; } .week-grid { gap: 3px; }
@@ -422,11 +421,7 @@
     }
 
     function toggleWeekReorderLock() { isWeekReorderLocked = !isWeekReorderLocked; if (isWeekReorderLocked) selectedWeekPlayerId = null; render(); }
-    function toggleProfileLock() {
-      isProfileLocked = !isProfileLocked;
-      render();
-      if (!isProfileLocked) showToast("잠금 해제: MAX 위·SD(셧다운) 아래 배지로 요일 레이스 제외 및 빨강 수기 점수 반영 가능");
-    }
+    function toggleProfileLock() { isProfileLocked = !isProfileLocked; render(); }
     function selectWeekPlayer(id) { if (activeTab !== "week" || isWeekReorderLocked || !state.week.players.some(p => p.id === id)) return; selectedWeekPlayerId = selectedWeekPlayerId === id ? null : id; render(); }
 
     function moveSelectedWeekPlayer(direction) {
@@ -810,20 +805,20 @@
         items.forEach((p, i) => {
           const isSd = !p.isSpecial && Boolean(p.shutdown);
           const rank = weekRankMap.get(p.id) ?? 1, rowH = rowHeights[i], y = curY; curY += rowH + gap;
-          roundRect(ctx, pad, y, width - pad * 2, rowH, 16); ctx.fillStyle = isSd ? "#fffafa" : palette.panel; ctx.fill(); ctx.strokeStyle = isSd ? "rgba(220,38,38,0.35)" : palette.line; ctx.lineWidth = 1.5; ctx.stroke();
-          const topH = 124, rx = pad + 14, ry = y + 14, rw = 62, badgeH = 20, badgeGap = 4;
+          roundRect(ctx, pad, y, width - pad * 2, rowH, 16); ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.line; ctx.lineWidth = 1.5; ctx.stroke();
+          const topH = 124, rx = pad + 14, ry = y + 14, rw = 48, badgeH = 18, badgeGap = 3;
           const showMaxBadge = !p.isSpecial && p.hardMode, showSdBadge = isSd;
           const topBadgeH = showMaxBadge ? badgeH : 0, topBadgeGap = showMaxBadge ? badgeGap : 0;
           const botBadgeH = showSdBadge ? badgeH : 0, botBadgeGap = showSdBadge ? badgeGap : 0;
           const rh = Math.max(44, topH - 16 - topBadgeH - topBadgeGap - botBadgeH - botBadgeGap);
-          if (showMaxBadge) { roundRect(ctx, rx, ry, rw, badgeH, badgeH / 2); ctx.fillStyle = "rgba(220,38,38,0.10)"; ctx.fill(); ctx.strokeStyle = "rgba(220,38,38,0.45)"; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = palette.redText; ctx.font = "900 10px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("MAX", rx + rw / 2, ry + badgeH / 2 + 0.5); ctx.textAlign = "left"; }
+          if (showMaxBadge) { roundRect(ctx, rx, ry, rw, badgeH, badgeH / 2); ctx.fillStyle = "rgba(220,38,38,0.10)"; ctx.fill(); ctx.strokeStyle = "rgba(220,38,38,0.45)"; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = palette.redText; ctx.font = "900 9px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("MAX", rx + rw / 2, ry + badgeH / 2 + 0.5); ctx.textAlign = "left"; }
           const rankY = ry + topBadgeH + topBadgeGap;
           roundRect(ctx, rx, rankY, rw, rh, 12);
           ctx.fillStyle = isSd ? palette.card : (rank === 1 ? palette.gold : rank === 2 ? palette.silver : palette.rankBg); ctx.fill();
           ctx.fillStyle = isSd ? palette.redText : (rank === 1 ? palette.goldText : rank === 2 ? palette.silverText : palette.rankText);
-          ctx.font = isSd ? "900 15px -apple-system, 'Noto Sans KR', sans-serif" : "900 24px -apple-system, 'Noto Sans KR', sans-serif";
+          ctx.font = isSd ? "900 13px -apple-system, 'Noto Sans KR', sans-serif" : "900 24px -apple-system, 'Noto Sans KR', sans-serif";
           ctx.textAlign = "center"; ctx.fillText(isSd ? "OFF" : String(rank), rx + rw / 2, rankY + rh / 2 + 1); ctx.textAlign = "left";
-          if (showSdBadge) { const sdy = rankY + rh + botBadgeGap; roundRect(ctx, rx, sdy, rw, badgeH, badgeH / 2); ctx.fillStyle = "rgba(15,23,42,0.08)"; ctx.fill(); ctx.strokeStyle = "rgba(15,23,42,0.35)"; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = palette.text; ctx.font = "900 10px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("SD", rx + rw / 2, sdy + badgeH / 2 + 0.5); ctx.textAlign = "left"; }
+          if (showSdBadge) { const sdy = rankY + rh + botBadgeGap; roundRect(ctx, rx, sdy, rw, badgeH, badgeH / 2); ctx.fillStyle = "rgba(15,23,42,0.08)"; ctx.fill(); ctx.strokeStyle = "rgba(15,23,42,0.35)"; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = palette.text; ctx.font = "900 9px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("SD", rx + rw / 2, sdy + badgeH / 2 + 0.5); ctx.textAlign = "left"; }
           const imgSize = topH - 16, ix = rx + rw + 12, iy = ry; ctx.save(); roundRect(ctx, ix, iy, imgSize, imgSize, 12); ctx.clip();
           if (imgs[i]) ctx.drawImage(imgs[i], ix, iy, imgSize, imgSize); else { ctx.fillStyle = palette.card; ctx.fillRect(ix, iy, imgSize, imgSize); ctx.fillStyle = palette.muted; ctx.font = "600 13px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("NO PHOTO", ix + imgSize / 2, iy + imgSize / 2); ctx.textAlign = "left"; }
           ctx.restore();
