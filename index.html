@@ -62,7 +62,13 @@
       border-radius: 9px; padding: 8px 14px; font-size: 14px; font-weight: 800; cursor: pointer;
     }
     .tab-btn.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+    .status-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
     .save-badge { font-size: 12px; font-weight: 700; color: var(--muted); padding: 0 4px; }
+    .save-badge.is-warn { color: var(--reset-text); font-weight: 900; }
+    .sync-reload-btn {
+      border: 1px solid var(--accent); background: var(--select-bg); color: var(--score-text);
+      border-radius: 8px; padding: 5px 10px; font-size: 12px; font-weight: 800; cursor: pointer;
+    }
     .app { width: 100%; flex: 1; display: flex; flex-direction: column; padding-bottom: 12px; gap: 10px; }
     .topbar {
       width: 100%; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
@@ -187,7 +193,7 @@
       background: var(--select-bg); border-color: var(--select-line); box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.22);
     }
     .week-row.is-special { background: var(--special-bg); border-color: var(--special-line); padding-bottom: 10px; }
-    .row-top { width: 100%; display: grid; grid-template-columns: 60px clamp(96px, 15vw, 128px) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+    .row-top { width: 100%; display: grid; grid-template-columns: 64px clamp(96px, 15vw, 128px) minmax(0, 1fr); gap: 12px; align-items: stretch; }
     .meta { min-width: 0; width: 100%; display: flex; flex-direction: column; justify-content: center; gap: 8px; }
     .dual-score-wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 340px; }
     .week-row.is-special .dual-score-wrap { display: flex; align-items: center; gap: 8px; max-width: none; width: 100%; }
@@ -211,11 +217,21 @@
     .day-head { font-size: 14px; font-weight: 900; text-align: center; color: var(--muted); user-select: none; line-height: 1.2; padding: 1px 0; }
     .day-cell:nth-child(6) .day-head { color: var(--sat-text); }
     .day-cell:nth-child(7) .day-head { color: var(--sun-text); }
-    .mode-btn {
-      width: 100%; flex-shrink: 0; padding: 3px 4px; font-size: 10px; font-weight: 900; border-radius: 999px;
-      border: 1px solid var(--line); background: var(--card); color: var(--muted); line-height: 1.2; text-align: center;
+    .trait-btn {
+      width: 100%; height: 22px; flex-shrink: 0; padding: 0 3px; font-size: 10px; font-weight: 900;
+      border-radius: 999px; border: 1px solid transparent; background: transparent; color: transparent;
+      line-height: 1; text-align: center; pointer-events: none; opacity: 0;
+      transition: opacity 0.12s ease, background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
     }
-    .mode-btn.is-hard { background: rgba(220, 38, 38, 0.10); border-color: rgba(220, 38, 38, 0.45); color: var(--red-text); }
+    .week-row.is-profile-unlocked .trait-btn {
+      pointer-events: auto; opacity: 1; border: 1px dashed rgba(15, 23, 42, 0.24);
+      background: rgba(255, 255, 255, 0.72); color: rgba(71, 85, 105, 0.68);
+    }
+    .trait-btn.mode-btn.is-active {
+      opacity: 1; pointer-events: none;
+      background: rgba(220, 38, 38, 0.12); border: 1px solid rgba(220, 38, 38, 0.45); color: var(--red-text);
+    }
+    .week-row.is-profile-unlocked .trait-btn.mode-btn.is-active { pointer-events: auto; }
     .wlr-row {
       position: relative; width: 100%; display: grid; grid-template-columns: 54px clamp(112px, 18vw, 164px) minmax(0, 1fr);
       gap: 14px; align-items: stretch; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 38px 12px 10px;
@@ -269,14 +285,22 @@
     .snap-item-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 900; }
     .snap-item-body { color: var(--muted); font-weight: 700; line-height: 1.4; word-break: break-word; }
     .snap-empty { font-size: 13px; color: var(--muted); padding: 6px 2px; }
+    .toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(16px);
+      background: #0f172a; color: #ffffff; border-radius: 10px; padding: 10px 16px;
+      font-size: 13px; font-weight: 800; opacity: 0; pointer-events: none; z-index: 9999;
+      transition: opacity 0.18s ease, transform 0.18s ease; max-width: calc(100vw - 24px); text-align: center;
+    }
+    .toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.is-warn { background: #991b1b; }
     @media (max-width: 640px) {
       .board-title { font-size: 17px; } .reorder-btn { width: 30px; height: 30px; font-size: 13px; }
       .dice-input { width: 42px; height: 34px; font-size: 13px; } .dice-btn { height: 34px; padding: 0 11px; font-size: 12px; }
       .dice-result { height: 34px; padding: 0 6px; font-size: 13px; } .memo-input { width: 56%; min-width: 120px; font-size: 12px; }
       .wlr-row { grid-template-columns: 44px clamp(88px, 24vw, 114px) minmax(0, 1fr); gap: 10px; padding: 10px 32px 10px 10px; }
       .wlr-stats { gap: 6px; } .wlr-card { min-height: 70px; padding: 6px 4px; } .wlr-input { font-size: clamp(26px, 7.6vw, 42px); }
-      .week-row { padding: 10px 32px 10px 10px; } .row-top { grid-template-columns: 52px clamp(84px, 23vw, 102px) minmax(0, 1fr); gap: 8px; }
-      .rank { min-height: 60px; font-size: 20px; } .mode-btn { font-size: 9px; padding: 3px 2px; }
+      .week-row { padding: 10px 32px 10px 10px; } .row-top { grid-template-columns: 56px clamp(84px, 23vw, 102px) minmax(0, 1fr); gap: 8px; }
+      .rank { min-height: 62px; font-size: 20px; } .trait-btn { height: 20px; font-size: 9px; }
       .dual-score-wrap { max-width: none; gap: 6px; } .week-row.is-special .dual-score-wrap { gap: 8px; }
       .score-box { height: 44px; font-size: 20px; border-radius: 10px; } .week-grid { gap: 3px; }
       .day-cell { padding: 5px 2px; border-radius: 8px; } .day-head { font-size: 12px; } .day-sub { height: 32px; font-size: 15px; padding: 2px 1px; }
@@ -293,15 +317,35 @@
         <button type="button" class="tab-btn" data-tab="points" onclick="switchTab('points')">포인트</button>
         <button type="button" class="tab-btn" data-tab="wlr" onclick="switchTab('wlr')">우승·준우승</button>
       </div>
-      <div id="saveBadge" class="save-badge">저장 대기</div>
+      <div class="status-group">
+        <button id="syncReloadBtn" type="button" class="sync-reload-btn" style="display:none" onclick="reloadFromLatestStorage()">새 변경 불러오기</button>
+        <div id="saveBadge" class="save-badge">저장 대기</div>
+      </div>
     </nav>
     <main id="boardMount" class="app"></main>
   </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script>
-    const DB_NAME = "boardgame_ranking_light_db", DB_STORE = "state", STATE_KEY = "linked_v2", LS_BACKUP_KEY = "boardgame_ranking_light_backup_v2";
+    const SCHEMA_VERSION = 2, BUILD_TAG = "boardgame-light-v2";
+    const DB_NAME = "boardgame_ranking_light_db", DB_STORE = "state", STATE_KEY = "linked_v2";
+    const LS_BACKUP_KEY = "boardgame_ranking_light_backup_v2", PRE_RESET_BACKUP_KEY = "boardgame_ranking_light_pre_reset_v2";
     const DAYS = ["월", "화", "수", "목", "금", "토", "일"], UNDO_LIMIT = 40, SNAPSHOT_LIMIT = 5, DICE_MIN_LIMIT = 1, DICE_MAX_LIMIT = 50, DICE_COUNT = 7, DICE_DELAY_MS = 100;
     let activeTab = "week", undoStack = [], diceRollTimer = null, diceRollTimeout = null, isDiceRolling = false, lastDiceResults = null;
-    let isWeekReorderLocked = true, isProfileLocked = true, selectedWeekPlayerId = null;
+    let isWeekReorderLocked = true, isProfileLocked = true, selectedWeekPlayerId = null, toastTimer = null, hasRemoteUpdate = false;
+    const syncChannel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("boardgame_ranking_sync_v2") : null;
+
+    function showToast(msg, isWarn = false) {
+      const el = document.getElementById("toast"); if (!el) return;
+      el.textContent = msg; el.classList.toggle("is-warn", Boolean(isWarn)); el.classList.add("is-show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.remove("is-show"); }, 2600);
+    }
+
+    function setRemoteUpdateIndicator(show) {
+      hasRemoteUpdate = Boolean(show);
+      const btn = document.getElementById("syncReloadBtn");
+      if (btn) btn.style.display = hasRemoteUpdate ? "inline-flex" : "none";
+    }
 
     function makeId() { return (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") ? crypto.randomUUID() : `id_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`; }
     function createDefaultDays() { return ["", "", "", "", "", "", ""]; }
@@ -375,6 +419,8 @@
     function makeInitialState() {
       const seed = [1, 2, 3].map(n => ({ id: makeId(), name: `플레이어 ${n}`, avatar: "", isSpecial: false, hardMode: false }));
       return {
+        schemaVersion: SCHEMA_VERSION,
+        buildTag: BUILD_TAG,
         round: 1,
         snapshots: [],
         week: { title: "보드게임 랭킹보드", diceMin: 10, diceMax: 20, abCheck: { choice: "", checkedAt: "" }, memo: { text: "", updatedAt: "" }, players: seed.map((s, i) => normalizeWeekPlayer({ ...s, redScore: 0, blueScore: 0 }, i)) },
@@ -404,17 +450,82 @@
         req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
       });
     }
-    function saveBackupToLocalStorage(savedAt = new Date().toISOString()) { try { localStorage.setItem(LS_BACKUP_KEY, JSON.stringify({ ...state, savedAt })); } catch {} }
+    function saveBackupToLocalStorage(savedAt = new Date().toISOString()) {
+      try {
+        localStorage.setItem(LS_BACKUP_KEY, JSON.stringify({ ...state, schemaVersion: SCHEMA_VERSION, buildTag: BUILD_TAG, savedAt }));
+        return true;
+      } catch { return false; }
+    }
+    function savePreResetBackup(savedAt = new Date().toISOString()) {
+      try {
+        localStorage.setItem(PRE_RESET_BACKUP_KEY, JSON.stringify({ ...state, schemaVersion: SCHEMA_VERSION, buildTag: BUILD_TAG, savedAt }));
+        return true;
+      } catch { return false; }
+    }
+    function loadPreResetBackup() {
+      try { const raw = localStorage.getItem(PRE_RESET_BACKUP_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; }
+    }
+    function hasPreResetBackup() {
+      return Boolean(parseSavedState(loadPreResetBackup()));
+    }
+    function restorePreResetBackup() {
+      const raw = loadPreResetBackup(), parsed = parseSavedState(raw);
+      if (!parsed) { showToast("복구할 리셋 직전 백업이 없습니다.", true); return; }
+      const timeStr = raw?.savedAt ? ` (${formatTimestamp(raw.savedAt)})` : "";
+      if (!confirm(`제 ${parsed.round}회차 리셋 직전 백업${timeStr}으로 복구할까요? 현재 상태는 되돌리기로 보관됩니다.`)) return;
+      pushUndoSnapshot();
+      state = parsed;
+      selectedWeekPlayerId = null;
+      syncLinkedBoards();
+      saveState();
+      render();
+      showToast(`제 ${parsed.round}회차 리셋 직전 백업 복구 완료`);
+    }
     function loadBackupFromLocalStorage() { try { const raw = localStorage.getItem(LS_BACKUP_KEY); return raw ? JSON.parse(raw) : null; } catch { return null; } }
+
+    async function pickLatestStorageState() {
+      const dbRaw = await loadFromDB(), lsRaw = loadBackupFromLocalStorage();
+      const dbSaved = parseSavedState(dbRaw), lsSaved = parseSavedState(lsRaw);
+      const chosen = (lsSaved && (!dbSaved || (Date.parse(lsRaw?.savedAt || "") || 0) > (Date.parse(dbRaw?.savedAt || "") || 0))) ? lsSaved : (dbSaved || lsSaved);
+      return chosen || null;
+    }
+
+    async function reloadFromLatestStorage() {
+      const latest = await pickLatestStorageState();
+      if (!latest) { showToast("불러올 저장 데이터가 없습니다.", true); return; }
+      if (!confirm("다른 탭의 최신 저장 내용으로 새로고침할까요? 현재 탭의 미저장 변경은 덮어씌워집니다.")) return;
+      state = latest;
+      selectedWeekPlayerId = null;
+      syncLinkedBoards();
+      setRemoteUpdateIndicator(false);
+      render();
+      showToast("최신 저장 내용으로 불러왔습니다.");
+    }
 
     async function saveState() {
       const badge = document.getElementById("saveBadge"), savedAt = new Date().toISOString();
-      saveBackupToLocalStorage(savedAt);
+      const lsOk = saveBackupToLocalStorage(savedAt);
+      let dbOk = false;
       try {
         const db = await openDB();
-        await new Promise((resolve, reject) => { const tx = db.transaction(DB_STORE, "readwrite"); tx.objectStore(DB_STORE).put({ ...state, savedAt }, STATE_KEY); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
-        db.close(); if (badge) badge.textContent = `저장됨 · ${new Date().toTimeString().slice(0, 5)}`;
-      } catch { if (badge) badge.textContent = "백업 저장됨 · 확인 필요"; }
+        await new Promise((resolve, reject) => { const tx = db.transaction(DB_STORE, "readwrite"); tx.objectStore(DB_STORE).put({ ...state, schemaVersion: SCHEMA_VERSION, buildTag: BUILD_TAG, savedAt }, STATE_KEY); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+        db.close(); dbOk = true;
+      } catch { dbOk = false; }
+      const hm = new Date().toTimeString().slice(0, 5);
+      if (dbOk && lsOk) {
+        if (badge) { badge.textContent = `저장됨 · ${hm}`; badge.classList.remove("is-warn"); }
+        setRemoteUpdateIndicator(false);
+        if (syncChannel) { try { syncChannel.postMessage({ type: "SAVED", savedAt }); } catch {} }
+      } else if (lsOk && !dbOk) {
+        if (badge) { badge.textContent = `백업만 저장 · ${hm}`; badge.classList.add("is-warn"); }
+        showToast("IndexedDB 저장 실패 — localStorage 백업만 반영됨", true);
+      } else if (!lsOk && dbOk) {
+        if (badge) { badge.textContent = `DB만 저장 · ${hm}`; badge.classList.add("is-warn"); }
+        showToast("localStorage 백업 실패 — IndexedDB만 반영됨", true);
+      } else {
+        if (badge) { badge.textContent = "저장 실패! JSON 세이브 권장"; badge.classList.add("is-warn"); }
+        showToast("저장 실패! 지금 JSON 세이브로 백업하세요.", true);
+      }
     }
 
     async function loadFromDB() {
@@ -434,17 +545,18 @@
         second: Array.isArray(s?.second) ? s.second.map(String) : [],
         last: Array.isArray(s?.last) ? s.last.map(String) : [],
         entries: Array.isArray(s?.entries) ? s.entries.map(e => ({
-          id: String(e?.id || ""),
-          name: String(e?.name || ""),
-          gained: Number(e?.gained) || 0,
-          total: Number(e?.total) || 0
+          id: String(e?.id || ""), name: String(e?.name || ""), gained: Number(e?.gained) || 0, total: Number(e?.total) || 0
         })) : []
       }));
     }
 
     function parseSavedState(parsed) {
       if (!parsed?.week || !Array.isArray(parsed.week.players)) return null;
+      const ver = Number(parsed.schemaVersion) || 1;
+      if (ver > SCHEMA_VERSION) showToast(`상위 스키마(v${ver}) 파일 — 일부 필드 호환 모드로 불러옴`, true);
       return {
+        schemaVersion: SCHEMA_VERSION,
+        buildTag: BUILD_TAG,
         round: Math.max(1, Math.floor(Number(parsed.round) || 1)),
         snapshots: normalizeSnapshots(parsed.snapshots),
         week: { title: parsed.week.title || "보드게임 랭킹보드", diceMin: clampDiceBound(parsed.week.diceMin, 10), diceMax: clampDiceBound(parsed.week.diceMax, 20), abCheck: normalizeAbCheck(parsed.week.abCheck), memo: normalizeWeekMemo(parsed.week.memo), players: parsed.week.players.map((p, i) => normalizeWeekPlayer(p, i)) },
@@ -459,7 +571,6 @@
       const prevWlr = new Map(state.wlr.players.map(p => [p.id, p]));
       state.wlr.players = state.week.players.map(wp => { const old = prevWlr.get(wp.id) || prevPoints.get(wp.id); return { id: wp.id, name: wp.name, avatar: wp.avatar, isSpecial: wp.isSpecial, wins: Math.max(0, Number(old?.wins) || 0), runnersUp: Math.max(0, Number(old?.runnersUp) || 0), lastPlace: Math.max(0, Number(old?.lastPlace) || 0) }; });
     }
-
     function setAbChoice(option) { const cur = normalizeAbCheck(state.week.abCheck); pushUndoSnapshot(); state.week.abCheck = cur.choice === option ? { choice: "", checkedAt: "" } : { choice: option, checkedAt: new Date().toISOString() }; saveState(); render(); }
     function updateMemoTimeLabel() { const m = normalizeWeekMemo(state.week.memo), el = document.getElementById("memoTimeLabel"); if (el) el.textContent = m.text.trim() && m.updatedAt ? `메모 · ${formatTimestamp(m.updatedAt)}` : "메모 없음"; }
     function handleWeekMemoInput(val) { const cur = normalizeWeekMemo(state.week.memo); state.week.memo = val.trim() ? { text: val, updatedAt: cur.updatedAt || new Date().toISOString() } : { text: val, updatedAt: "" }; updateMemoTimeLabel(); saveBackupToLocalStorage(); }
@@ -488,7 +599,7 @@
     }
     function removePlayer(id) { pushUndoSnapshot(); state.week.players = state.week.players.filter(p => p.id !== id); if (selectedWeekPlayerId === id) selectedWeekPlayerId = null; syncLinkedBoards(); saveState(); render(); }
     function updateName(id, val) { if (isProfileLocked) return; const next = val.trim() || "이름 없음", wp = state.week.players.find(p => p.id === id); if (!wp || wp.name === next) return; pushUndoSnapshot(); wp.name = next; syncLinkedBoards(); saveState(); render(); }
-    function toggleHardMode(id) { const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial) return; pushUndoSnapshot(); wp.hardMode = !wp.hardMode; recalculateWeekFromDays(wp); saveState(); render(); }
+    function toggleHardMode(id) { if (isProfileLocked) return; const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial) return; pushUndoSnapshot(); wp.hardMode = !wp.hardMode; recalculateWeekFromDays(wp); saveState(); render(); }
     function setWeekRedPercent(id, val) { const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial) return; const r = Math.max(0, Math.min(100, clampNonNeg(val))), b = 100 - r; if (r === wp.redScore && b === wp.blueScore) return; pushUndoSnapshot(); wp.redScore = r; wp.blueScore = b; saveState(); render(); }
     function setWeekBluePercent(id, val) { const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial) return; const b = Math.max(0, Math.min(100, clampNonNeg(val))), r = 100 - b; if (r === wp.redScore && b === wp.blueScore) return; pushUndoSnapshot(); wp.redScore = r; wp.blueScore = b; saveState(); render(); }
 
@@ -537,11 +648,9 @@
       if (!wp.length) return;
       const currentRound = Math.max(1, Math.floor(Number(state.round) || 1));
       const preview = computeWeeklyPreview();
-      const gainedSummary = preview.entries
-        .map(e => `${e.name} +${formatDisplayScore(e.gained)}`)
-        .join(", ");
+      const gainedSummary = preview.entries.map(e => `${e.name} +${formatDisplayScore(e.gained)}`).join(", ");
       const msg = [
-        `제 ${currentRound}회차 주간 리셋을 진행할까요?`,
+        `제 ${currentRound}회차 주간 리셋을 진행할까요? (직전 백업 자동 보관)`,
         `예상 1st: ${preview.first.length ? preview.first.join(", ") : "-"}`,
         `예상 2nd: ${preview.second.length ? preview.second.join(", ") : "없음"}`,
         `예상 Last: ${preview.last.length ? preview.last.join(", ") : "제외(전원 동점)"}`,
@@ -549,17 +658,13 @@
       ].join("\n");
       if (!confirm(msg)) return;
 
+      savePreResetBackup();
       pushUndoSnapshot();
 
       const nextPtsMap = new Map(preview.entries.map(e => [e.id, e.total]));
-      state.points.players = wp.map(p => ({
-        id: p.id, name: p.name, avatar: p.avatar, isSpecial: p.isSpecial, score: nextPtsMap.get(p.id) || 0
-      }));
+      state.points.players = wp.map(p => ({ id: p.id, name: p.name, avatar: p.avatar, isSpecial: p.isSpecial, score: nextPtsMap.get(p.id) || 0 }));
 
-      const firstSet = new Set(preview.first);
-      const secondSet = new Set(preview.second);
-      const lastSet = new Set(preview.last);
-
+      const firstSet = new Set(preview.first), secondSet = new Set(preview.second), lastSet = new Set(preview.last);
       const wlrMap = new Map(state.wlr.players.map(p => [p.id, p]));
       wp.forEach(p => {
         const entry = wlrMap.get(p.id);
@@ -571,30 +676,16 @@
         p.redScore = 0; p.blueScore = 0; p.topNotes = createDefaultDays(); p.bottomNotes = createDefaultDays();
       });
 
-      const snapEntries = preview.ranked.map(e => ({
-        id: e.id,
-        name: e.name,
-        gained: Math.round(e.gained),
-        total: Math.round(e.total)
-      }));
+      const snapEntries = preview.ranked.map(e => ({ id: e.id, name: e.name, gained: Math.round(e.gained), total: Math.round(e.total) }));
       const nextSnaps = Array.isArray(state.snapshots) ? [...state.snapshots] : [];
-      nextSnaps.push({
-        round: currentRound,
-        savedAt: new Date().toISOString(),
-        first: preview.first,
-        second: preview.second,
-        last: preview.last,
-        entries: snapEntries
-      });
+      nextSnaps.push({ round: currentRound, savedAt: new Date().toISOString(), first: preview.first, second: preview.second, last: preview.last, entries: snapEntries });
       state.snapshots = nextSnaps.slice(-SNAPSHOT_LIMIT);
       state.round = currentRound + 1;
-
       state.week.abCheck = { choice: "", checkedAt: "" };
       state.week.memo = { text: "", updatedAt: "" };
 
-      syncLinkedBoards(); saveState(); render();
+      syncLinkedBoards(); saveState(); render(); showToast(`제 ${currentRound}회차 리셋 완료 (직전 백업 저장됨)`);
     }
-
     function setRecord(id, field, val) { const t = state.wlr.players.find(p => p.id === id); if (!t) return; const n = Number.isFinite(Number(val)) ? Math.max(0, Math.floor(Number(val))) : 0; if (n === t[field]) return; pushUndoSnapshot(); t[field] = n; saveState(); render(); }
     function setPointsScore(id, val) { const t = state.points.players.find(p => p.id === id); if (!t) return; const n = Number.isFinite(Number(val)) ? Number(val) : 0; if (n === t.score) return; pushUndoSnapshot(); t.score = n; saveState(); render(); }
 
@@ -613,11 +704,11 @@
       reader.readAsDataURL(file);
     }
 
-    function exportJSON() { saveState(); const blob = new Blob([JSON.stringify({ ...state, savedAt: new Date().toISOString() }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "boardgame_light_ranking.json"; a.click(); URL.revokeObjectURL(url); }
+    function exportJSON() { saveState(); const payload = { ...state, schemaVersion: SCHEMA_VERSION, buildTag: BUILD_TAG, savedAt: new Date().toISOString() }; const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `boardgame_light_ranking_r${state.round}.json`; a.click(); URL.revokeObjectURL(url); showToast("JSON 세이브 내보내기 완료"); }
     function importJSON(event) {
       const file = event.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => { try { const next = parseSavedState(JSON.parse(reader.result)); if (!next) throw new Error(); pushUndoSnapshot(); state = next; selectedWeekPlayerId = null; syncLinkedBoards(); saveState(); render(); } catch { alert("올바른 세이브 JSON 파일이 아닙니다."); } event.target.value = ""; };
+      reader.onload = () => { try { const next = parseSavedState(JSON.parse(reader.result)); if (!next) throw new Error(); pushUndoSnapshot(); state = next; selectedWeekPlayerId = null; syncLinkedBoards(); saveState(); render(); showToast("JSON 세이브 불러오기 완료"); } catch { alert("올바른 세이브 JSON 파일이 아닙니다."); } event.target.value = ""; };
       reader.readAsText(file);
     }
     function loadImage(src) { return new Promise(resolve => { if (!src) return resolve(null); const img = new Image(); img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = src; }); }
@@ -625,27 +716,15 @@
     function downloadCanvas(canvas, filename) { const url = canvas.toDataURL("image/png"); const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); }
 
     function wrapCanvasLines(ctx, text, maxWidth) {
-      const words = String(text || "").split(" ");
-      const lines = [];
-      let line = "";
-      for (const word of words) {
-        const test = line ? `${line} ${word}` : word;
-        if (ctx.measureText(test).width <= maxWidth) {
-          line = test;
-        } else {
-          if (line) lines.push(line);
-          line = word;
-        }
-      }
-      if (line) lines.push(line);
-      return lines.length ? lines : ["-"];
+      const words = String(text || "").split(" "), lines = []; let line = "";
+      for (const word of words) { const test = line ? `${line} ${word}` : word; if (ctx.measureText(test).width <= maxWidth) line = test; else { if (line) lines.push(line); line = word; } }
+      if (line) lines.push(line); return lines.length ? lines : ["-"];
     }
 
     async function exportPng720() {
       const tab = activeTab, b = state[tab];
       const palette = { bg: "#f4f6f9", panel: "#ffffff", card: "#eef2f6", line: "rgba(15,23,42,0.12)", text: "#0f172a", muted: "#475569", score: "#0369a1", gold: "#eab308", goldText: "#111827", silver: "#cbd5e1", silverText: "#0f172a", rankBg: "#f1f5f9", rankText: "#475569", boxBg: "#f8fafc", statBg: "#f8fafc", redStroke: "#dc2626", redText: "#991b1b", blueStroke: "#2563eb", blueText: "#1e40af", satStroke: "rgba(29,78,216,0.28)", sunStroke: "rgba(185,28,28,0.28)", emptyNote: "#94a3b8", firstLine: "rgba(161, 98, 7, 0.28)", firstLabel: "#854d0e", firstNum: "#0f172a", secondLine: "rgba(100, 116, 139, 0.28)", secondLabel: "#475569", secondNum: "#0f172a", lastBg: "#fef2f2", lastLine: "rgba(220, 38, 38, 0.35)", lastLabel: "#b91c1c", lastNum: "#991b1b" };
-      const SCALE = 2, width = 720, pad = 24, gap = 12;
-      const roundLabel = `${Math.max(1, Math.floor(Number(state.round) || 1))}회차`;
+      const SCALE = 2, width = 720, pad = 24, gap = 12, roundLabel = `${Math.max(1, Math.floor(Number(state.round) || 1))}회차`;
       if (tab === "week") {
         const items = b.players.map((p, i) => ({ ...p, _i: i })), weekRankMap = getWeekRankMap(items), specialPair = getSpecialPercents(items);
         const headerH = 84, normalRowH = 236, specialRowH = 152, rowHeights = items.map(p => p.isSpecial ? specialRowH : normalRowH);
@@ -659,16 +738,12 @@
         items.forEach((p, i) => {
           const rank = weekRankMap.get(p.id) ?? 1, rowH = rowHeights[i], y = curY; curY += rowH + gap;
           roundRect(ctx, pad, y, width - pad * 2, rowH, 16); ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.line; ctx.lineWidth = 1.5; ctx.stroke();
-          const topH = 124, rx = pad + 14, ry = y + 14, rw = 62, badgeH = p.isSpecial ? 0 : 22, badgeGap = p.isSpecial ? 0 : 6, rh = topH - 16 - badgeH - badgeGap;
-          if (!p.isSpecial) {
-            roundRect(ctx, rx, ry, rw, badgeH, badgeH / 2); ctx.fillStyle = p.hardMode ? "rgba(220,38,38,0.10)" : palette.card; ctx.fill(); ctx.strokeStyle = p.hardMode ? "rgba(220,38,38,0.45)" : palette.line; ctx.lineWidth = 1; ctx.stroke();
-            ctx.fillStyle = p.hardMode ? palette.redText : palette.muted; ctx.font = "900 11px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(p.hardMode ? "MAX" : "TEAM", rx + rw / 2, ry + badgeH / 2 + 0.5); ctx.textAlign = "left";
-          }
+          const topH = 124, rx = pad + 14, ry = y + 14, rw = 62, showMaxBadge = !p.isSpecial && p.hardMode, badgeH = showMaxBadge ? 22 : 0, badgeGap = showMaxBadge ? 6 : 0, rh = topH - 16 - badgeH - badgeGap;
+          if (showMaxBadge) { roundRect(ctx, rx, ry, rw, badgeH, badgeH / 2); ctx.fillStyle = "rgba(220,38,38,0.10)"; ctx.fill(); ctx.strokeStyle = "rgba(220,38,38,0.45)"; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = palette.redText; ctx.font = "900 11px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("MAX", rx + rw / 2, ry + badgeH / 2 + 0.5); ctx.textAlign = "left"; }
           const rankY = ry + badgeH + badgeGap;
           roundRect(ctx, rx, rankY, rw, rh, 12); ctx.fillStyle = rank === 1 ? palette.gold : rank === 2 ? palette.silver : palette.rankBg; ctx.fill();
           ctx.fillStyle = rank === 1 ? palette.goldText : rank === 2 ? palette.silverText : palette.rankText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(rank), rx + rw / 2, rankY + rh / 2 + 1); ctx.textAlign = "left";
-          const imgSize = topH - 16, ix = rx + rw + 12, iy = ry;
-          ctx.save(); roundRect(ctx, ix, iy, imgSize, imgSize, 12); ctx.clip();
+          const imgSize = topH - 16, ix = rx + rw + 12, iy = ry; ctx.save(); roundRect(ctx, ix, iy, imgSize, imgSize, 12); ctx.clip();
           if (imgs[i]) ctx.drawImage(imgs[i], ix, iy, imgSize, imgSize); else { ctx.fillStyle = palette.card; ctx.fillRect(ix, iy, imgSize, imgSize); ctx.fillStyle = palette.muted; ctx.font = "600 13px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText("NO PHOTO", ix + imgSize / 2, iy + imgSize / 2); ctx.textAlign = "left"; }
           ctx.restore();
           const boxW = 104, boxH = 60, boxGap = 8, blueX = width - pad - 14 - boxW, redX = blueX - boxGap - boxW, boxY = iy + (imgSize - boxH) / 2, nameX = ix + imgSize + 14;
@@ -701,21 +776,15 @@
       }
       const ranked = tab === "wlr" ? b.players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.wins - a.wins) || (c.runnersUp - a.runnersUp) || (a._i - c._i)) : b.players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.score - a.score) || (a._i - c._i));
       const latestSnap = Array.isArray(state.snapshots) && state.snapshots.length ? state.snapshots[state.snapshots.length - 1] : null;
-      const tmpCanvas = document.createElement("canvas");
-      const tmpCtx = tmpCanvas.getContext("2d");
+      const tmpCanvas = document.createElement("canvas"), tmpCtx = tmpCanvas.getContext("2d");
       tmpCtx.font = "700 17px -apple-system, 'Noto Sans KR', sans-serif";
-      const snapMaxW = width - pad * 2 - 28;
-      let snapLines = [];
-      let snapHeading = "";
+      const snapMaxW = width - pad * 2 - 28; let snapLines = [], snapHeading = "";
       if (latestSnap) {
         snapHeading = `직전 결과 · 제 ${latestSnap.round}회차`;
-        const bodyText = tab === "points"
-          ? (latestSnap.entries.length ? latestSnap.entries.map(e => `${e.name} +${formatDisplayScore(e.gained)}(${formatDisplayScore(e.total)})`).join(" · ") : "-")
-          : `1st: ${latestSnap.first.length ? latestSnap.first.join(", ") : "-"} · 2nd: ${latestSnap.second.length ? latestSnap.second.join(", ") : "없음"} · Last: ${latestSnap.last.length ? latestSnap.last.join(", ") : "제외"}`;
+        const bodyText = tab === "points" ? (latestSnap.entries.length ? latestSnap.entries.map(e => `${e.name} +${formatDisplayScore(e.gained)}(${formatDisplayScore(e.total)})`).join(" · ") : "-") : `1st: ${latestSnap.first.length ? latestSnap.first.join(", ") : "-"} · 2nd: ${latestSnap.second.length ? latestSnap.second.join(", ") : "없음"} · Last: ${latestSnap.last.length ? latestSnap.last.join(", ") : "제외"}`;
         snapLines = wrapCanvasLines(tmpCtx, bodyText, snapMaxW);
       }
-      const snapBoxH = latestSnap ? (46 + snapLines.length * 24 + 14) : 0;
-      const headerH = 86, rowH = 132, count = Math.max(ranked.length, 1), height = pad * 2 + headerH + count * rowH + (count - 1) * gap + (latestSnap ? gap + snapBoxH : 0);
+      const snapBoxH = latestSnap ? (46 + snapLines.length * 24 + 14) : 0, headerH = 86, rowH = 132, count = Math.max(ranked.length, 1), height = pad * 2 + headerH + count * rowH + (count - 1) * gap + (latestSnap ? gap + snapBoxH : 0);
       const canvas = document.createElement("canvas"); canvas.width = width * SCALE; canvas.height = height * SCALE;
       const ctx = canvas.getContext("2d"); ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
       ctx.fillStyle = palette.bg; ctx.fillRect(0, 0, width, height);
@@ -760,21 +829,14 @@
       const snaps = Array.isArray(state.snapshots) ? [...state.snapshots].slice(-SNAPSHOT_LIMIT).reverse() : [];
       const title = tab === "points" ? "최근 5회차 포인트 스냅샷" : "최근 5회차 우승·준우승 스냅샷";
       const sub = tab === "points" ? "회차별 획득량 · 누적" : "회차별 1st / 2nd / Last";
-      if (!snaps.length) {
-        return `<section class="snap-panel"><div class="snap-head"><span class="snap-title">${esc(title)}</span><span class="snap-sub">${esc(sub)}</span></div><div class="snap-empty">아직 기록된 회차 스냅샷이 없습니다. 주간 리셋 시 자동 기록됩니다.</div></section>`;
-      }
+      if (!snaps.length) return `<section class="snap-panel"><div class="snap-head"><span class="snap-title">${esc(title)}</span><span class="snap-sub">${esc(sub)}</span></div><div class="snap-empty">아직 기록된 회차 스냅샷이 없습니다. 주간 리셋 시 자동 기록됩니다.</div></section>`;
       const itemsHtml = snaps.map(s => {
         const timeStr = s.savedAt ? formatTimestamp(s.savedAt) : "";
         if (tab === "points") {
-          const body = s.entries.length
-            ? s.entries.map(e => `${esc(e.name)} +${formatDisplayScore(e.gained)} (누적 ${formatDisplayScore(e.total)})`).join(" · ")
-            : "-";
+          const body = s.entries.length ? s.entries.map(e => `${esc(e.name)} +${formatDisplayScore(e.gained)} (누적 ${formatDisplayScore(e.total)})`).join(" · ") : "-";
           return `<div class="snap-item"><div class="snap-item-top"><span>제 ${s.round}회차</span><span class="snap-sub">${esc(timeStr)}</span></div><div class="snap-item-body">${body}</div></div>`;
         }
-        const firstText = s.first.length ? s.first.join(", ") : "-";
-        const secondText = s.second.length ? s.second.join(", ") : "없음";
-        const lastText = s.last.length ? s.last.join(", ") : "제외";
-        return `<div class="snap-item"><div class="snap-item-top"><span>제 ${s.round}회차</span><span class="snap-sub">${esc(timeStr)}</span></div><div class="snap-item-body">1st: ${esc(firstText)} · 2nd: ${esc(secondText)} · Last: ${esc(lastText)}</div></div>`;
+        return `<div class="snap-item"><div class="snap-item-top"><span>제 ${s.round}회차</span><span class="snap-sub">${esc(timeStr)}</span></div><div class="snap-item-body">1st: ${esc(s.first.length ? s.first.join(", ") : "-")} · 2nd: ${esc(s.second.length ? s.second.join(", ") : "없음")} · Last: ${esc(s.last.length ? s.last.join(", ") : "제외")}</div></div>`;
       }).join("");
       return `<section class="snap-panel"><div class="snap-head"><span class="snap-title">${esc(title)}</span><span class="snap-sub">${esc(sub)}</span></div><div class="snap-list">${itemsHtml}</div></section>`;
     }
@@ -785,13 +847,15 @@
       const metaText = `${roundNum}회차 · ${b.players.length}명 · ${formatDateTime({ year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`;
       let extraAction = "", extraAddButtons = `<button class="btn-primary" onclick="addPlayer(false)">+ 추가</button>`;
       const undoDisabled = undoStack.length === 0 ? "disabled" : "", undoTitle = undoStack.length ? `되돌리기 (${undoStack.length}/${UNDO_LIMIT}단계)` : "되돌릴 기록 없음";
+      const preResetRaw = loadPreResetBackup(), canRestorePreReset = hasPreResetBackup();
+      const restoreTitle = canRestorePreReset ? `리셋 직전 백업 복구 (제 ${preResetRaw?.round || "?"}회차)` : "리셋 직전 백업 없음";
       if (activeTab === "week") {
         const hasSpecial = b.players.some(p => p.isSpecial);
         extraAddButtons += `<button class="btn-special" onclick="addPlayer(true)" ${hasSpecial ? `disabled title="스페셜 캐릭터는 1개만 만들 수 있습니다."` : `title="스페셜 캐릭터 추가 (최대 1개)"`}>+ 스페셜</button>`;
         extraAction = `<button class="btn-reset" onclick="resetWeekly()" title="요일 점수를 포인트에 누적하고 포인트 랭킹으로 우승·준우승·꼴찌 반영 후 리셋">주간 리셋</button>`;
       }
       const profileLockCls = isProfileLocked ? "" : "is-unlocked", profileLockIcon = isProfileLocked ? "🔒" : "🔓";
-      const profileLockTitle = isProfileLocked ? "사진·이름 잠금 상태 (눌러서 해제)" : "사진·이름 수정 가능 (눌러서 잠금)";
+      const profileLockTitle = isProfileLocked ? "사진·이름·특성 잠금 상태 (눌러서 해제)" : "사진·이름·특성 수정 가능 (눌러서 잠금)";
       let reorderControlsHtml = "", weekBarsHtml = "";
       if (activeTab === "week") {
         const selectedIdx = selectedWeekPlayerId ? b.players.findIndex(p => p.id === selectedWeekPlayerId) : -1;
@@ -804,7 +868,9 @@
         const memo = normalizeWeekMemo(state.week.memo), memoTimeLabel = memo.text.trim() && memo.updatedAt ? `메모 · ${formatTimestamp(memo.updatedAt)}` : "메모 없음";
         weekBarsHtml = `<div class="dice-bar" aria-label="랜덤 주사위"><div class="dice-range"><input type="number" min="1" max="50" class="dice-input" value="${range.min}" aria-label="최소 숫자 (1~50)" onchange="updateDiceBound('min', this.value)" /><span class="dice-tilde">~</span><input type="number" min="1" max="50" class="dice-input" value="${range.max}" aria-label="최대 숫자 (1~50)" onchange="updateDiceBound('max', this.value)" /></div><span id="diceResult" class="dice-result" title="${esc(resultLabel)}" aria-live="polite">${esc(resultLabel)}</span><button id="diceRollBtn" type="button" class="dice-btn" onclick="rollDice()" ${isDiceRolling ? "disabled" : ""}>GO</button></div><div class="week-side-stack"><div class="ab-bar" aria-label="A/B 체크"><span class="ab-time">${esc(abTimeLabel)}</span><div class="ab-checks"><label class="ab-item"><span>A</span><input type="checkbox" ${ab.choice === "A" ? "checked" : ""} onchange="setAbChoice('A')" /></label><label class="ab-item"><span>B</span><input type="checkbox" ${ab.choice === "B" ? "checked" : ""} onchange="setAbChoice('B')" /></label></div></div><div class="memo-bar" aria-label="간단 메모"><span id="memoTimeLabel" class="ab-time">${esc(memoTimeLabel)}</span><input type="text" class="memo-input" value="${esc(memo.text)}" aria-label="간단 메모" oninput="handleWeekMemoInput(this.value)" onchange="commitWeekMemo(this.value)" /></div></div>`;
       }
-      mount.innerHTML = `<div class="topbar"><div class="title-wrap"><div class="title-header"><input id="boardTitle" class="board-title" value="${esc(b.title)}" onchange="commitTitle(this.value)" />${reorderControlsHtml}</div><div id="boardMeta" class="board-meta">${metaText}</div>${weekBarsHtml}</div><div class="actions">${extraAddButtons}<button onclick="exportJSON()">세이브</button><button onclick="document.getElementById('importFile').click()">불러오기</button><button type="button" class="profile-lock-btn ${profileLockCls}" onclick="toggleProfileLock()" title="${profileLockTitle}" aria-label="${profileLockTitle}">${profileLockIcon}</button><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importJSON(event)" /><button onclick="undoLastStep()" ${undoDisabled} title="${undoTitle}">되돌리기</button><button onclick="exportPng720()">이미지 저장</button>${extraAction}</div></div><div id="list" class="list"></div>${renderSnapshotPanel(activeTab)}`;
+      mount.innerHTML = `<div class="topbar"><div class="title-wrap"><div class="title-header"><input id="boardTitle" class="board-title" value="${esc(b.title)}" onchange="commitTitle(this.value)" />${reorderControlsHtml}</div><div id="boardMeta" class="board-meta">${metaText}</div>${weekBarsHtml}</div><div class="actions">${extraAddButtons}<button onclick="exportJSON()">세이브</button><button onclick="document.getElementById('importFile').click()">불러오기</button><button type="button" class="profile-lock-btn ${profileLockCls}" onclick="toggleProfileLock()" title="${profileLockTitle}" aria-label="${profileLockTitle}">${profileLockIcon}</button><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importJSON(event)" /><button onclick="undoLastStep()" ${undoDisabled} title="${undoTitle}">되돌리기</button><button onclick="restorePreResetBackup()" ${canRestorePreReset ? "" : "disabled"} title="${restoreTitle}">리셋 복구</button><button onclick="exportPng720()">이미지 저장</button>${extraAction}</div></div><div id="list" class="list"></div>${renderSnapshotPanel(activeTab)}`;
+      const syncBtn = document.getElementById("syncReloadBtn");
+      if (syncBtn) syncBtn.style.display = hasRemoteUpdate ? "inline-flex" : "none";
       const list = document.getElementById("list"), players = b.players;
       if (!players.length) { list.innerHTML = `<div class="empty">"+ 추가"를 눌러 플레이어를 넣어주세요.</div>`; return; }
       const nameReadonlyAttr = isProfileLocked ? "readonly" : "", avatarLockCls = isProfileLocked ? " is-locked" : "", avatarDisabledAttr = isProfileLocked ? "disabled" : "", avatarTitle = isProfileLocked ? "사진·이름 잠금 상태 (상단 자물쇠로 해제)" : "클릭해서 사진 첨부";
@@ -814,9 +880,9 @@
           const rank = weekRankMap.get(p.id) ?? 1, rankCls = rank <= 2 ? `rank-${rank}` : "", pair = p.isSpecial ? specialPair : getPairPercents(p.redScore, p.blueScore);
           const redDisplay = formatDisplayScore(pair.redPct), blueDisplay = formatDisplayScore(pair.bluePct), isSelected = !isWeekReorderLocked && selectedWeekPlayerId === p.id;
           const daysHtml = p.isSpecial ? "" : `<div class="week-grid">${DAYS.map((d, di) => `<div class="day-cell"><input class="day-sub" value="${esc(p.topNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 상단 입력" oninput="handleDayNoteInput('${p.id}', 'top', ${di}, this.value)" onchange="updateDayNote('${p.id}', 'top', ${di}, this.value)" /><div class="day-head">${d}</div><input class="day-sub" value="${esc(p.bottomNotes?.[di] ?? "")}" aria-label="${esc(p.name)} ${d}요일 하단 입력" oninput="handleDayNoteInput('${p.id}', 'bottom', ${di}, this.value)" onchange="updateDayNote('${p.id}', 'bottom', ${di}, this.value)" /></div>`).join("")}</div>`;
-          const modeBtnHtml = p.isSpecial ? "" : `<button type="button" class="mode-btn${p.hardMode ? " is-hard" : ""}" onclick="toggleHardMode('${p.id}')" title="클릭해 이지(제곱) / 하드(세제곱) 전환">${p.hardMode ? "MAX" : "TEAM"}</button>`;
+          const modeBtnHtml = p.isSpecial ? "" : `<button type="button" class="trait-btn mode-btn${p.hardMode ? " is-active" : ""}" onclick="toggleHardMode('${p.id}')" ${isProfileLocked ? `disabled tabindex="-1" aria-hidden="true"` : `title="클릭해 MAX(세제곱) 특성 토글"`}>MAX</button>`;
           const scoreAreaHtml = p.isSpecial ? `<div class="dual-score-wrap"><input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" readonly aria-label="파란 비율" /><span class="special-badge">Point</span></div>` : `<div class="dual-score-wrap"><input type="number" step="1" min="0" max="100" class="score-box red" value="${redDisplay}" aria-label="빨간 비율" onchange="setWeekRedPercent('${p.id}', this.value)" /><input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" aria-label="파란 비율" onchange="setWeekBluePercent('${p.id}', this.value)" /></div>`;
-          const row = document.createElement("div"); row.className = `week-row${p.isSpecial ? " is-special" : ""}${!isWeekReorderLocked ? " is-reorderable" : ""}${isSelected ? " is-selected" : ""}`; row.dataset.playerId = p.id;
+          const row = document.createElement("div"); row.className = `week-row${p.isSpecial ? " is-special" : ""}${!isProfileLocked ? " is-profile-unlocked" : ""}${!isWeekReorderLocked ? " is-reorderable" : ""}${isSelected ? " is-selected" : ""}`; row.dataset.playerId = p.id;
           row.addEventListener("click", e => { if (!isWeekReorderLocked && !e.target.closest("input, button, label")) selectWeekPlayer(p.id); });
           row.innerHTML = `<div class="row-top"><div class="rank-col">${modeBtnHtml}<div class="rank ${rankCls}" title="요일 실시간 등수">${rank}</div></div><label class="avatar${avatarLockCls}" title="${avatarTitle}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" ${avatarDisabledAttr} onchange="handleAvatar(event, '${p.id}')" /></label><div class="meta"><div class="name-row"><input class="name" value="${esc(p.name)}" aria-label="이름" ${nameReadonlyAttr} onchange="updateName('${p.id}', this.value)" /></div>${scoreAreaHtml}</div></div>${daysHtml}<button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>`;
           list.appendChild(row);
@@ -842,17 +908,29 @@
 
     function switchTab(tab) { if (!state[tab]) return; activeTab = tab; document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab)); render(); }
     function esc(str) { return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+    if (syncChannel) {
+      syncChannel.addEventListener("message", ev => {
+        if (ev?.data?.type === "SAVED") {
+          setRemoteUpdateIndicator(true);
+          showToast("다른 탭에서 저장됨 — 상단 '새 변경 불러오기'로 반영 가능", true);
+        }
+      });
+    }
     window.addEventListener("pagehide", () => { saveBackupToLocalStorage(); saveState(); });
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { saveBackupToLocalStorage(); saveState(); } });
-    if ("serviceWorker" in navigator) window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").then(reg => {
+          if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+        }).catch(() => {});
+      });
+    }
 
     (async () => {
-      const dbRaw = await loadFromDB(), lsRaw = loadBackupFromLocalStorage(), dbSaved = parseSavedState(dbRaw), lsSaved = parseSavedState(lsRaw);
-      const chosen = (lsSaved && (!dbSaved || (Date.parse(lsRaw?.savedAt || "") || 0) > (Date.parse(dbRaw?.savedAt || "") || 0))) ? lsSaved : (dbSaved || lsSaved);
+      const chosen = await pickLatestStorageState();
       if (chosen) { state = chosen; syncLinkedBoards(); }
       render(); await saveState();
     })();
   </script>
 </body>
 </html>
-
