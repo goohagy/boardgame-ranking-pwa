@@ -732,8 +732,19 @@
       const SCALE = 2, width = 720, pad = 24, gap = 12, roundLabel = `${Math.max(1, Math.floor(Number(state.round) || 1))}회차`;
       if (tab === "week") {
         const items = b.players.map((p, i) => ({ ...p, _i: i })), weekRankMap = getWeekRankMap(items), specialPair = getSpecialPercents(items);
+        const memoItems = items
+          .map(p => ({ name: String(p.name || "").trim(), note: String(p.note ?? "").trim() }))
+          .filter(m => m.note.length > 0);
+        const tmpCanvas = document.createElement("canvas"), tmpCtx = tmpCanvas.getContext("2d");
+        tmpCtx.font = "700 17px -apple-system, 'Noto Sans KR', sans-serif";
+        const memoMaxW = width - pad * 2 - 28;
+        const memoLines = memoItems.length
+          ? wrapCanvasLines(tmpCtx, memoItems.map(m => `${m.name} ㅡ ${m.note}`).join("  ·  "), memoMaxW)
+          : [];
+        const memoBoxH = memoItems.length ? (46 + memoLines.length * 24 + 14) : 0;
         const headerH = 84, normalRowH = 236, specialRowH = 152, rowHeights = items.map(p => p.isSpecial ? specialRowH : normalRowH);
-        const height = pad * 2 + headerH + (rowHeights.length ? rowHeights.reduce((a, c) => a + c, 0) + (rowHeights.length - 1) * gap : normalRowH);
+        const rowsHeight = rowHeights.length ? rowHeights.reduce((a, c) => a + c, 0) + (rowHeights.length - 1) * gap : normalRowH;
+        const height = pad * 2 + headerH + rowsHeight + (memoItems.length ? gap + memoBoxH : 0);
         const canvas = document.createElement("canvas"); canvas.width = width * SCALE; canvas.height = height * SCALE;
         const ctx = canvas.getContext("2d"); ctx.scale(SCALE, SCALE); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
         ctx.fillStyle = palette.bg; ctx.fillRect(0, 0, width, height);
@@ -777,6 +788,13 @@
             ctx.fillStyle = botNote === "-" ? palette.emptyNote : palette.text; ctx.font = "800 18px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(botNote, cx + cellW / 2, gridY + 74); ctx.textAlign = "left";
           });
         });
+        if (memoItems.length) {
+          const my = pad + headerH + rowsHeight + gap;
+          roundRect(ctx, pad, my, width - pad * 2, memoBoxH, 16); ctx.fillStyle = palette.panel; ctx.fill(); ctx.strokeStyle = palette.line; ctx.lineWidth = 1.5; ctx.stroke();
+          ctx.fillStyle = palette.text; ctx.font = "900 19px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "left"; ctx.fillText("캐릭터 메모", pad + 14, my + 24);
+          ctx.fillStyle = palette.muted; ctx.font = "700 17px -apple-system, 'Noto Sans KR', sans-serif";
+          memoLines.forEach((ln, li) => ctx.fillText(ln, pad + 14, my + 54 + li * 24));
+        }
         downloadCanvas(canvas, `${(b.title || "ranking").replace(/\s+/g, "_")}_week_1440.png`); return;
       }
       const ranked = tab === "wlr" ? b.players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.wins - a.wins) || (c.runnersUp - a.runnersUp) || (a._i - c._i)) : b.players.map((p, i) => ({ ...p, _i: i })).sort((a, c) => (c.score - a.score) || (a._i - c._i));
