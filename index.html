@@ -25,6 +25,9 @@
       --pts-box-bg: #f8fafc;
       --pts-box-line: rgba(15, 23, 42, 0.14);
       --pts-box-text: #0284c7;
+      --week-pts-bg: #f8fafc;
+      --week-pts-line: rgba(15, 23, 42, 0.14);
+      --week-pts-text: #0284c7;
       --special-bg: #ffffff;
       --special-line: rgba(15, 23, 42, 0.12);
       --reset-line: rgba(220, 38, 38, 0.35);
@@ -227,11 +230,56 @@
     .week-row.is-profile-unlocked .trait-btn.mode-btn.is-active, .week-row.is-profile-unlocked .trait-btn.shutdown-btn.is-active { pointer: auto; }
 
     .pts-row { position: relative; width: 100%; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
-    .pts-score-wrap { display: flex; align-items: center; width: 100%; max-width: calc((100% * 6 / 7) + 4px); }
-    .pts-score-box {
-      height: 52px; width: 100%; text-align: center; font-size: 26px; font-weight: 900; padding: 4px 10px;
-      border-radius: 12px; background: var(--pts-box-bg); border: 1px solid var(--pts-box-line); color: var(--pts-box-text);
+    .pts-score-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      width: 100%;
+      min-width: 0;
     }
+    .pts-score-box {
+      flex: 0 0 68px;
+      width: 68px;
+      height: 52px; text-align: center; font-size: 19px; font-weight: 900; padding: 4px 4px;
+      border-radius: 12px; background: var(--pts-box-bg); border: 1.5px solid var(--pts-box-line); color: var(--pts-box-text);
+      -moz-appearance: textfield;
+      flex-shrink: 0;
+    }
+    .pts-score-box::-webkit-outer-spin-button, .pts-score-box::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .pts-split-slash {
+      flex: 1 1 0;
+      min-width: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--muted);
+      user-select: none;
+      line-height: 1;
+    }
+    .pts-week-group {
+      display: flex;
+      align-items: stretch;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .pts-week-box {
+      flex: 0 0 68px;
+      width: 68px;
+      height: 52px; text-align: center; font-size: 19px; font-weight: 900; padding: 4px 4px;
+      border-radius: 12px; background: var(--week-pts-bg); border: 1.5px solid var(--week-pts-line); color: var(--week-pts-text);
+      -moz-appearance: textfield;
+      flex-shrink: 0;
+    }
+    .pts-week-box::-webkit-outer-spin-button, .pts-week-box::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .pts-week-rank {
+      height: 52px; width: 40px; border-radius: 12px; display: grid; place-items: center;
+      font-size: 14px; font-weight: 900; background: var(--week-pts-bg); border: 1.5px solid var(--week-pts-line); color: var(--week-pts-text);
+      flex-shrink: 0;
+    }
+    .pts-week-rank.rank-1 { background: var(--gold); border-color: var(--rank-line); color: var(--gold-ink); }
+    .pts-week-rank.rank-2 { background: var(--silver); border-color: var(--rank-line); color: var(--silver-ink); }
     .pts-rank-grid { width: 100%; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding-top: 2px; }
     .pts-rank-cell { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
     .pts-rank-label { font-size: 13px; font-weight: 900; text-align: center; color: var(--muted); user-select: none; line-height: 1.2; }
@@ -261,8 +309,12 @@
       .rank { min-height: 54px; font-size: 18px; } .trait-btn { height: 18px; font-size: 8px; padding: 0 1px; }
       .char-note { width: 56px; height: 26px; font-size: 13px; } .row-del-btn { height: 26px; padding: 0 6px; font-size: 11px; }
       .dual-score-wrap { max-width: none; gap: 6px; } .week-row.is-special .dual-score-wrap { gap: 8px; }
-      .score-box, .pts-score-box { height: 44px; font-size: 20px; border-radius: 10px; }
-      .pts-score-wrap { max-width: calc((100% * 6 / 7) + 3px); }
+      .score-box { height: 44px; font-size: 20px; border-radius: 10px; }
+      .pts-score-box { flex: 0 0 60px; width: 60px; height: 44px; font-size: 16px; border-radius: 10px; }
+      .pts-split-slash { min-width: 8px; font-size: 15px; }
+      .pts-week-group { gap: 3px; }
+      .pts-week-box { flex: 0 0 60px; width: 60px; height: 44px; font-size: 16px; border-radius: 10px; }
+      .pts-week-rank { width: 35px; height: 44px; font-size: 13px; border-radius: 10px; }
       .week-grid, .pts-rank-grid { gap: 3px; }
       .day-cell, .pts-rank-cell { padding: 5px 2px; border-radius: 8px; }
       .day-head, .pts-rank-label { font-size: 11px; }
@@ -358,10 +410,30 @@
     function getEffectiveWeekScore(p, players) { if (p.isSpecial) return getSpecialPercents(players).bluePct; if (p.shutdown) return clampNonNeg(p.redScore); return getPairPercents(p.redScore, p.blueScore).redPct; }
 
     function buildRankedPlayers(players, mode) {
-      const scored = players.map((p, i) => ({ ...p, _i: i, _metric: mode === "week" ? getEffectiveWeekScore(p, players) : (Number(p.score) || 0) }));
+      if (mode === "points") {
+        const scored = players.map((p, i) => ({ ...p, _i: i, _score: Number(p.score) || 0, _weekScore: Number(p.weekScore) || 0 }));
+        scored.sort((a, c) => (c._score - a._score) || (c._weekScore - a._weekScore) || (a._i - c._i));
+        let rank = 1;
+        return scored.map((item, idx) => {
+          if (idx > 0 && (item._score < scored[idx - 1]._score || item._weekScore < scored[idx - 1]._weekScore)) rank = idx + 1;
+          return { ...item, rank };
+        });
+      }
+      const scored = players.map((p, i) => ({ ...p, _i: i, _metric: getEffectiveWeekScore(p, players) }));
       scored.sort((a, c) => (c._metric - a._metric) || (a._i - c._i));
       let rank = 1;
       return scored.map((item, idx) => { if (idx > 0 && item._metric < scored[idx - 1]._metric) rank = idx + 1; return { ...item, rank }; });
+    }
+    function getPointsWeekRankMap(players) {
+      const scored = players.map((p, i) => ({ id: p.id, _i: i, _weekScore: Number(p.weekScore) || 0 }));
+      scored.sort((a, c) => (c._weekScore - a._weekScore) || (a._i - c._i));
+      const map = new Map();
+      let rank = 1;
+      scored.forEach((item, idx) => {
+        if (idx > 0 && item._weekScore < scored[idx - 1]._weekScore) rank = idx + 1;
+        map.set(item.id, rank);
+      });
+      return map;
     }
     function getWeekRankMap(players) { const map = new Map(); buildRankedPlayers(players, "week").forEach(item => map.set(item.id, item.rank)); return map; }
     function toggleWeekReorderLock() { isWeekReorderLocked = !isWeekReorderLocked; if (isWeekReorderLocked) selectedWeekPlayerId = null; render(); }
@@ -380,7 +452,7 @@
       return {
         schemaVersion: SCHEMA_VERSION, buildTag: BUILD_TAG, round: 1, snapshots: [],
         week: { title: "보드게임 랭킹보드", diceMin: 10, diceMax: 20, abCheck: { choice: "", checkedAt: "" }, memo: { text: "", updatedAt: "" }, players: seed.map((s, i) => normalizeWeekPlayer({ ...s, redScore: 0, blueScore: 0 }, i)) },
-        points: { title: "포인트 랭킹보드", players: seed.map(s => ({ ...s, score: 0, rankCounts: createDefaultRankCounts() })) }
+        points: { title: "포인트 랭킹보드", players: seed.map(s => ({ ...s, score: 0, weekScore: 0, rankCounts: createDefaultRankCounts() })) }
       };
     }
     let state = makeInitialState();
@@ -399,7 +471,7 @@
       const basePlayers = state.week.players.map((wp, i) => normalizeWeekPlayer({ id: wp.id, name: wp.name, avatar: wp.avatar, isSpecial: wp.isSpecial, hardMode: wp.hardMode, shutdown: wp.shutdown, note: wp.note, redScore: 0, blueScore: 0, topNotes: createDefaultDays(), bottomNotes: createDefaultDays() }, i));
       state.round = 1; state.snapshots = []; state.week.title = keptTitle;
       state.week.abCheck = { choice: "", checkedAt: "" }; state.week.memo = { text: "", updatedAt: "" }; state.week.players = basePlayers;
-      state.points.players = basePlayers.map(wp => ({ id: wp.id, name: wp.name, avatar: wp.avatar, isSpecial: wp.isSpecial, score: 0, rankCounts: createDefaultRankCounts() }));
+      state.points.players = basePlayers.map(wp => ({ id: wp.id, name: wp.name, avatar: wp.avatar, isSpecial: wp.isSpecial, score: 0, weekScore: 0, rankCounts: createDefaultRankCounts() }));
       selectedWeekPlayerId = null; syncLinkedBoards(); saveState(); render(); showToast("회차리셋 완료: 모든 페이지가 초기화되었습니다.");
     }
     function openDB() {
@@ -456,7 +528,7 @@
       return raw.slice(-SNAPSHOT_LIMIT).map(s => ({
         round: Math.max(1, Math.floor(Number(s?.round) || 1)), savedAt: typeof s?.savedAt === "string" ? s.savedAt : "",
         first: Array.isArray(s?.first) ? s.first.map(String) : [], second: Array.isArray(s?.second) ? s.second.map(String) : [], last: Array.isArray(s?.last) ? s.last.map(String) : [],
-        entries: Array.isArray(s?.entries) ? s.entries.map(e => ({ id: String(e?.id || ""), name: String(e?.name || ""), rank: Number(e?.rank) || 0, gained: Number(e?.gained) || 0, total: Number(e?.total) || 0 })) : []
+        entries: Array.isArray(s?.entries) ? s.entries.map(e => ({ id: String(e?.id || ""), name: String(e?.name || ""), rank: Number(e?.rank) || 0, gained: Number(e?.gained) || 0, weekGained: Number(e?.weekGained) || 0, total: Number(e?.total) || 0, weekTotal: Number(e?.weekTotal) || 0 })) : []
       }));
     }
     function parseSavedState(parsed) {
@@ -468,7 +540,12 @@
       const weekPlayers = parsed.week.players.map((p, i) => normalizeWeekPlayer(p, i));
       const pointsPlayers = weekPlayers.map(wp => {
         const old = ptsMap.get(wp.id) || {};
-        return { id: wp.id, name: wp.name, avatar: wp.avatar, isSpecial: wp.isSpecial, score: Number.isFinite(Number(old.score)) ? Number(old.score) : 0, rankCounts: normalizeRankCounts(old.rankCounts) };
+        return {
+          id: wp.id, name: wp.name, avatar: wp.avatar, isSpecial: wp.isSpecial,
+          score: Number.isFinite(Number(old.score)) ? Math.round(Number(old.score)) : 0,
+          weekScore: Number.isFinite(Number(old.weekScore)) ? Math.round(Number(old.weekScore)) : 0,
+          rankCounts: normalizeRankCounts(old.rankCounts)
+        };
       });
       return {
         schemaVersion: SCHEMA_VERSION, buildTag: BUILD_TAG, round: Math.max(1, Math.floor(Number(parsed.round) || 1)), snapshots: normalizeSnapshots(parsed.snapshots),
@@ -480,7 +557,12 @@
       const prevPoints = new Map(state.points.players.map(p => [p.id, p]));
       state.points.players = state.week.players.map(wp => {
         const old = prevPoints.get(wp.id);
-        return { id: wp.id, name: wp.name, avatar: wp.avatar, isSpecial: wp.isSpecial, score: Number.isFinite(Number(old?.score)) ? Number(old.score) : 0, rankCounts: normalizeRankCounts(old?.rankCounts) };
+        return {
+          id: wp.id, name: wp.name, avatar: wp.avatar, isSpecial: wp.isSpecial,
+          score: Number.isFinite(Number(old?.score)) ? Math.round(Number(old.score)) : 0,
+          weekScore: Number.isFinite(Number(old?.weekScore)) ? Math.round(Number(old.weekScore)) : 0,
+          rankCounts: normalizeRankCounts(old?.rankCounts)
+        };
       });
     }
     function setAbChoice(option) { const cur = normalizeAbCheck(state.week.abCheck); pushUndoSnapshot(); state.week.abCheck = cur.choice === option ? { choice: "", checkedAt: "" } : { choice: option, checkedAt: new Date().toISOString() }; saveState(); render(); }
@@ -546,27 +628,47 @@
     function updateDayNote(id, kind, dayIdx, val) { const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial || wp.shutdown) return; const prev = kind === "top" ? wp.topNotes[dayIdx] : wp.bottomNotes[dayIdx]; if (prev === val) return; pushUndoSnapshot(); if (kind === "top") wp.topNotes[dayIdx] = val; else wp.bottomNotes[dayIdx] = val; recalculateWeekFromDays(wp); saveState(); render(); }
     function getPlacementPoints(rank) { const clamped = Math.max(1, Math.min(7, Math.floor(Number(rank) || 7))); return RANK_POINTS[clamped - 1]; }
     function computeWeeklyPreview() {
-      const wp = state.week.players, rankedWeek = buildRankedPlayers(wp, "week"), ptsMap = new Map(state.points.players.map(p => [p.id, Number(p.score) || 0]));
-      const entries = rankedWeek.map(p => { const rank = Math.min(7, Math.max(1, p.rank)), gained = getPlacementPoints(rank); return { id: p.id, name: p.name, rank, gained, total: (ptsMap.get(p.id) || 0) + gained, shutdown: Boolean(p.shutdown), _i: p._i }; });
-      const ranked = [...entries].sort((a, c) => (c.total - a.total) || (a.rank - c.rank) || (a._i - c._i)), rankMap = new Map();
-      let r = 1; ranked.forEach((item, idx) => { if (idx > 0 && item.total < ranked[idx - 1].total) r = idx + 1; rankMap.set(item.id, r); });
+      const wp = state.week.players, rankedWeek = buildRankedPlayers(wp, "week"), ptsMap = new Map(state.points.players.map(p => [p.id, p]));
+      const entries = rankedWeek.map(p => {
+        const rank = Math.min(7, Math.max(1, p.rank)), gained = getPlacementPoints(rank);
+        const weekGained = Math.round(getEffectiveWeekScore(p, wp));
+        const old = ptsMap.get(p.id);
+        return {
+          id: p.id, name: p.name, rank, gained, weekGained,
+          total: (Number(old?.score) || 0) + gained,
+          weekTotal: (Number(old?.weekScore) || 0) + weekGained,
+          shutdown: Boolean(p.shutdown), _i: p._i
+        };
+      });
+      const ranked = [...entries].sort((a, c) => (c.total - a.total) || (c.weekTotal - a.weekTotal) || (a.rank - c.rank) || (a._i - c._i)), rankMap = new Map();
+      let r = 1; ranked.forEach((item, idx) => { if (idx > 0 && (item.total < ranked[idx - 1].total || item.weekTotal < ranked[idx - 1].weekTotal)) r = idx + 1; rankMap.set(item.id, r); });
       return { entries, ranked, rankMap };
     }
     function resetWeekly() {
       const wp = state.week.players; if (!wp.length) return;
       const currentRound = Math.max(1, Math.floor(Number(state.round) || 1)), preview = computeWeeklyPreview();
-      const summary = preview.entries.map(e => `${e.name} ${e.rank}등(+${e.gained}점)`).join(", ");
-      if (!confirm([`제 ${currentRound}회차 주간 리셋을 진행할까요? (직전 백업 자동 보관)`, `포인트 반영: ${summary}`].join("\n"))) return;
+      const summary = preview.entries.map(e => `${e.name} ${e.rank}등(+${e.gained}점, 요일+${e.weekGained})`).join(", ");
+      if (!confirm([`제 ${currentRound}회차 주간 리셋을 진행할까요? (직전 백업 자동 보관)`, `반영: ${summary}`].join("\n"))) return;
       savePreResetBackup(); pushUndoSnapshot();
       const entryMap = new Map(preview.entries.map(e => [e.id, e])), prevPtsMap = new Map(state.points.players.map(p => [p.id, p]));
-      state.points.players = wp.map(p => { const old = prevPtsMap.get(p.id), counts = normalizeRankCounts(old?.rankCounts), ev = entryMap.get(p.id); if (ev) counts[ev.rank - 1] = (counts[ev.rank - 1] || 0) + 1; return { id: p.id, name: p.name, avatar: p.avatar, isSpecial: p.isSpecial, score: ev ? ev.total : (Number(old?.score) || 0), rankCounts: counts }; });
+      state.points.players = wp.map(p => {
+        const old = prevPtsMap.get(p.id), counts = normalizeRankCounts(old?.rankCounts), ev = entryMap.get(p.id);
+        if (ev) counts[ev.rank - 1] = (counts[ev.rank - 1] || 0) + 1;
+        return {
+          id: p.id, name: p.name, avatar: p.avatar, isSpecial: p.isSpecial,
+          score: ev ? ev.total : (Number(old?.score) || 0),
+          weekScore: ev ? ev.weekTotal : (Number(old?.weekScore) || 0),
+          rankCounts: counts
+        };
+      });
       wp.forEach(p => { p.redScore = 0; p.blueScore = 0; p.topNotes = createDefaultDays(); p.bottomNotes = createDefaultDays(); });
-      const snapEntries = preview.ranked.map(e => ({ id: e.id, name: e.name, rank: e.rank, gained: e.gained, total: e.total }));
+      const snapEntries = preview.ranked.map(e => ({ id: e.id, name: e.name, rank: e.rank, gained: e.gained, weekGained: e.weekGained, total: e.total, weekTotal: e.weekTotal }));
       state.snapshots = [...(Array.isArray(state.snapshots) ? state.snapshots : []), { round: currentRound, savedAt: new Date().toISOString(), first: preview.ranked.filter(x => x.rank === 1).map(x => x.name), second: preview.ranked.filter(x => x.rank === 2).map(x => x.name), last: [], entries: snapEntries }].slice(-SNAPSHOT_LIMIT);
       state.round = currentRound + 1; state.week.abCheck = { choice: "", checkedAt: "" }; state.week.memo = { text: "", updatedAt: "" };
-      syncLinkedBoards(); saveState(); render(); showToast(`제 ${currentRound}회차 주간 리셋 완료 · 공동등수·포인트 반영됨`);
+      syncLinkedBoards(); saveState(); render(); showToast(`제 ${currentRound}회차 주간 리셋 완료 · 등수·요일점수 누적됨`);
     }
-    function setPointsScore(id, val) { const t = state.points.players.find(p => p.id === id); if (!t) return; const n = Number.isFinite(Number(val)) ? Number(val) : 0; if (n === t.score) return; pushUndoSnapshot(); t.score = n; saveState(); render(); }
+    function setPointsScore(id, val) { const t = state.points.players.find(p => p.id === id); if (!t) return; const n = Number.isFinite(Number(val)) ? Math.round(Number(val)) : 0; if (n === t.score) return; pushUndoSnapshot(); t.score = n; saveState(); render(); }
+    function setPointsWeekScore(id, val) { const t = state.points.players.find(p => p.id === id); if (!t) return; const n = Number.isFinite(Number(val)) ? Math.round(Number(val)) : 0; if (n === t.weekScore) return; pushUndoSnapshot(); t.weekScore = n; saveState(); render(); }
     function setPointsRankCount(id, rankIdx, val) {
       const t = state.points.players.find(p => p.id === id); if (!t) return;
       const counts = normalizeRankCounts(t.rankCounts), trimmed = String(val ?? "").trim(), n = trimmed === "" ? 0 : Math.max(0, Math.floor(Number(trimmed) || 0));
@@ -587,7 +689,7 @@
     function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
     function downloadCanvas(canvas, filename) { const url = canvas.toDataURL("image/png"); const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); }
     function wrapCanvasLines(ctx, text, maxWidth) { const words = String(text || "").split(" "), lines = []; let line = ""; for (const word of words) { const test = line ? `${line} ${word}` : word; if (ctx.measureText(test).width <= maxWidth) line = test; else { if (line) lines.push(line); line = word; } } if (line) lines.push(line); return lines.length ? lines : ["-"]; }
-    const CANVAS_PALETTE = { bg: "#f4f6f9", panel: "#ffffff", card: "#eef2f6", line: "rgba(15,23,42,0.12)", text: "#0f172a", muted: "#475569", gold: "#eab308", goldText: "#334155", silver: "#cbd5e1", silverText: "#334155", rankBg: "#f1f5f9", rankText: "#475569", boxBg: "#f8fafc", redStroke: "#dc2626", redText: "#991b1b", blueStroke: "#2563eb", blueText: "#1e40af", satStroke: "rgba(29,78,216,0.28)", sunStroke: "rgba(185,28,28,0.28)", emptyNote: "#94a3b8", ptsBoxBg: "#f8fafc", ptsBoxStroke: "rgba(15,23,42,0.14)", ptsBoxText: "#0284c7" };
+    const CANVAS_PALETTE = { bg: "#f4f6f9", panel: "#ffffff", card: "#eef2f6", line: "rgba(15,23,42,0.12)", text: "#0f172a", muted: "#475569", gold: "#eab308", goldText: "#334155", silver: "#cbd5e1", silverText: "#334155", rankBg: "#f1f5f9", rankText: "#475569", boxBg: "#f8fafc", redStroke: "#dc2626", redText: "#991b1b", blueStroke: "#2563eb", blueText: "#1e40af", satStroke: "rgba(29,78,216,0.28)", sunStroke: "rgba(185,28,28,0.28)", emptyNote: "#94a3b8", ptsBoxBg: "#f8fafc", ptsBoxStroke: "rgba(15,23,42,0.14)", ptsBoxText: "#0284c7", weekBoxBg: "#f8fafc", weekBoxStroke: "rgba(15,23,42,0.14)", weekBoxText: "#0284c7" };
     function createBoardCanvas(width, height, scale, title, subtitle) {
       const canvas = document.createElement("canvas"); canvas.width = width * scale; canvas.height = height * scale;
       const ctx = canvas.getContext("2d"); ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
@@ -654,13 +756,13 @@
         if (memoItems.length) { const my = pad + headerH + rowsHeight + gap; roundRect(ctx, pad, my, width - pad * 2, memoBoxH, 16); ctx.fillStyle = CANVAS_PALETTE.panel; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.line; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "900 19px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText("캐릭터 메모", pad + 14, my + 24); ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "700 17px -apple-system, 'Noto Sans KR', sans-serif"; memoLines.forEach((ln, li) => ctx.fillText(ln, pad + 14, my + 54 + li * 24)); }
         downloadCanvas(canvas, `${fileSlug}_week_1440.png`); return;
       }
-      const ranked = buildRankedPlayers(b.players, "points"), headerH = 86, rowH = 224, count = Math.max(ranked.length, 1);
+      const ranked = buildRankedPlayers(b.players, "points"), weekRankMap = getPointsWeekRankMap(b.players), headerH = 86, rowH = 224, count = Math.max(ranked.length, 1);
       const height = pad * 2 + headerH + count * rowH + (count - 1) * gap;
       const { canvas, ctx } = createBoardCanvas(width, height, SCALE, masterTitle, `${roundLabel} · 포인트 · ${ranked.length}명 · ${timeStr}`);
       const imgs = await Promise.all(ranked.map(p => loadImage(p.avatar)));
       const gridX = pad + 14, gridW = width - (pad + 14) * 2, cellGap = 6, cellW = (gridW - cellGap * 6) / 7;
       ranked.forEach((p, i) => {
-        const rank = p.rank, y = pad + headerH + i * (rowH + gap);
+        const rank = p.rank, wRank = weekRankMap.get(p.id) ?? 1, y = pad + headerH + i * (rowH + gap);
         roundRect(ctx, pad, y, width - pad * 2, rowH, 16); ctx.fillStyle = CANVAS_PALETTE.panel; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.line; ctx.lineWidth = 1.5; ctx.stroke();
         const topH = 124, rx = pad + 14, ry = y + 14, rw = 48, rh = topH - 16;
         roundRect(ctx, rx, ry, rw, rh, 12); ctx.fillStyle = rank === 1 ? CANVAS_PALETTE.gold : rank === 2 ? CANVAS_PALETTE.silver : CANVAS_PALETTE.rankBg; ctx.fill();
@@ -670,9 +772,16 @@
         const nameX = ix + imgSize + 14; ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "800 24px -apple-system, 'Noto Sans KR', sans-serif";
         let label = p.name; while (label.length > 1 && ctx.measureText(label).width > (width - pad - 200) - nameX) label = label.slice(0, -1); if (label !== p.name) label += "…";
         ctx.fillText(label, nameX, iy + 32);
-        const boxW = cellW * 6 + cellGap * 5, boxH = 56, boxX = gridX, boxY = iy + 54;
+        const boxH = 56, boxX = gridX, boxY = iy + 54, boxW = 112, slashW = 22, rankW = 66, rightGap = 6;
         roundRect(ctx, boxX, boxY, boxW, boxH, 12); ctx.fillStyle = CANVAS_PALETTE.ptsBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.ptsBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = CANVAS_PALETTE.ptsBoxText; ctx.font = "900 26px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(formatDisplayScore(p.score), boxX + boxW / 2, boxY + boxH / 2 + 2); ctx.textAlign = "left";
+        ctx.fillStyle = CANVAS_PALETTE.ptsBoxText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(formatDisplayScore(p.score), boxX + boxW / 2, boxY + boxH / 2 + 2);
+        const slashX = boxX + boxW + rightGap;
+        ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText("/", slashX + slashW / 2, boxY + boxH / 2 + 2);
+        const rBoxX = gridX + gridW - rankW, wBoxX = rBoxX - 6 - boxW;
+        roundRect(ctx, wBoxX, boxY, boxW, boxH, 12); ctx.fillStyle = CANVAS_PALETTE.weekBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.weekBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = CANVAS_PALETTE.weekBoxText; ctx.fillText(formatDisplayScore(p.weekScore), wBoxX + boxW / 2, boxY + boxH / 2 + 2);
+        roundRect(ctx, rBoxX, boxY, rankW, boxH, 12); ctx.fillStyle = wRank === 1 ? CANVAS_PALETTE.gold : wRank === 2 ? CANVAS_PALETTE.silver : CANVAS_PALETTE.weekBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.weekBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = wRank === 1 ? CANVAS_PALETTE.goldText : wRank === 2 ? CANVAS_PALETTE.silverText : CANVAS_PALETTE.weekBoxText; ctx.font = "900 20px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(`${wRank}등`, rBoxX + rankW / 2, boxY + boxH / 2 + 2); ctx.textAlign = "left";
         const counts = normalizeRankCounts(p.rankCounts), gridY = y + topH + 6, cellH = 74;
         for (let rIdx = 0; rIdx < 7; rIdx++) {
           const cx = gridX + rIdx * (cellW + cellGap);
@@ -737,12 +846,12 @@
           list.appendChild(row);
         }); return;
       }
-      const ranked = buildRankedPlayers(players, "points");
+      const ranked = buildRankedPlayers(players, "points"), weekRankMap = getPointsWeekRankMap(players);
       ranked.forEach(p => {
-        const rank = p.rank, counts = normalizeRankCounts(p.rankCounts);
+        const rank = p.rank, wRank = weekRankMap.get(p.id) ?? 1, wRankCls = wRank <= 2 ? ` rank-${wRank}` : "", counts = normalizeRankCounts(p.rankCounts);
         const rankGridHtml = `<div class="pts-rank-grid">${counts.map((cnt, rIdx) => `<div class="pts-rank-cell"><div class="pts-rank-label">${rIdx + 1}등</div><input type="number" min="0" step="1" class="pts-rank-count" value="${formatBlankZero(cnt)}" aria-label="${esc(p.name)} ${rIdx + 1}등 횟수" onchange="setPointsRankCount('${p.id}', ${rIdx}, this.value)" /></div>`).join("")}</div>`;
         const row = document.createElement("div"); row.className = "pts-row";
-        row.innerHTML = `<div class="row-top"><div class="rank-col"><div class="rank ${rank <= 2 ? `rank-${rank}` : ""}">${rank}</div></div>${buildAvatarHtml(p, true, "disabled", "이름·사진은 요일 탭에서 수정", "")}<div class="meta"><div class="name-row"><input class="name" value="${esc(p.name)}" aria-label="이름" readonly /></div><div class="pts-score-wrap"><input type="number" step="1" class="pts-score-box" value="${formatDisplayScore(p.score)}" aria-label="포인트" onchange="setPointsScore('${p.id}', this.value)" /></div></div></div>${rankGridHtml}`;
+        row.innerHTML = `<div class="row-top"><div class="rank-col"><div class="rank ${rank <= 2 ? `rank-${rank}` : ""}">${rank}</div></div>${buildAvatarHtml(p, true, "disabled", "이름·사진은 요일 탭에서 수정", "")}<div class="meta"><div class="name-row"><input class="name" value="${esc(p.name)}" aria-label="이름" readonly /></div><div class="pts-score-wrap"><input type="number" step="1" class="pts-score-box" value="${formatDisplayScore(p.score)}" aria-label="등수 포인트" title="등수 포인트 누적" onchange="setPointsScore('${p.id}', this.value)" /><span class="pts-split-slash" aria-hidden="true">/</span><div class="pts-week-group"><input type="number" step="1" class="pts-week-box" value="${formatDisplayScore(p.weekScore)}" aria-label="요일 포인트" title="요일 점수 누적 (반올림 정수)" onchange="setPointsWeekScore('${p.id}', this.value)" /><div class="pts-week-rank${wRankCls}" title="요일 점수 누적 랭킹">${wRank}등</div></div></div></div></div>${rankGridHtml}`;
         list.appendChild(row);
       });
     }
