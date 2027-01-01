@@ -172,8 +172,8 @@
     .name:focus { outline: none; border-color: var(--accent); background: rgba(15, 23, 42, 0.04); }
     .name[readonly]:focus { border-color: transparent; background: transparent; }
     .char-note {
-      flex-shrink: 0; margin-left: auto;
-      width: 100%; max-width: 72px; height: 28px; padding: 0 6px;
+      flex-shrink: 0;
+      width: 72px; height: 28px; padding: 0 6px;
       border-radius: 7px; border: 1px dashed transparent;
       background: transparent; color: var(--text);
       font-size: 14px; font-weight: 900; text-align: center;
@@ -189,23 +189,26 @@
     .week-row.is-profile-unlocked .char-note:focus {
       outline: none; border-style: solid; border-color: var(--accent); background: var(--panel);
     }
+    .row-del-btn {
+      display: none; flex-shrink: 0; height: 28px; padding: 0 8px; border-radius: 7px;
+      font-size: 12px; font-weight: 800; line-height: 1;
+      background: #fef2f2; border: 1px solid var(--reset-line); color: var(--reset-text);
+    }
+    .week-row.is-profile-unlocked .row-del-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+    }
     .special-badge {
       flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
       font-size: 11px; font-weight: 900; line-height: 1; text-align: center; padding: 3px 7px; border-radius: 999px;
       background: var(--card); color: var(--muted); border: 1px solid var(--line);
     }
-    .del-btn {
-      position: absolute; top: 8px; right: 8px; width: 24px; height: 24px; padding: 0; border-radius: 6px;
-      font-size: 12px; line-height: 1; background: transparent; border: 1px solid transparent; color: var(--muted); opacity: 0.7;
-    }
-    .del-btn:hover { opacity: 1; color: var(--text); border-color: var(--line); background: rgba(15, 23, 42, 0.06); }
     .empty {
       flex: 1; display: grid; place-items: center; color: var(--muted); background: var(--panel);
       border: 1px dashed var(--line); border-radius: 14px; padding: 32px;
     }
     .week-row {
       position: relative; width: 100%; display: flex; flex-direction: column; gap: 10px;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 38px 12px 10px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px;
     }
     .week-row.is-reorderable { cursor: pointer; }
     .week-row.is-selected, .week-row.is-special.is-selected {
@@ -230,7 +233,7 @@
     }
     .day-sub {
       width: 100%; height: 34px; background: var(--panel); border: 1px solid rgba(15, 23, 42, 0.14); border-radius: 7px;
-      color: var(--text); font-size: 16px; font-weight: 900; padding: 2px 3px; text-align: center; min-width: 0;
+      color: var(--text); font-size: 18px; font-weight: 900; padding: 2px 3px; text-align: center; min-width: 0;
     }
     .day-sub:focus { outline: none; border-color: var(--accent); }
     .day-sub:disabled { background: var(--card); color: var(--muted); opacity: 0.65; cursor: not-allowed; }
@@ -259,7 +262,7 @@
     .week-row.is-profile-unlocked .trait-btn.shutdown-btn.is-active { pointer-events: auto; }
     .wlr-row {
       position: relative; width: 100%; display: grid; grid-template-columns: 54px clamp(112px, 18vw, 164px) minmax(0, 1fr);
-      gap: 14px; align-items: stretch; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 38px 12px 10px;
+      gap: 14px; align-items: stretch; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px 12px 10px;
     }
     .wlr-meta { min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
     .wlr-name {
@@ -289,7 +292,7 @@
     .wlr-input:focus { outline: none; border-bottom: 2px solid var(--accent); }
     .pts-row {
       position: relative; width: 100%; display: grid; grid-template-columns: 54px clamp(104px, 16vw, 148px) minmax(0, 1fr);
-      gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 38px 10px 10px;
+      gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px 10px 10px;
     }
     .score {
       width: 100%; max-width: 240px; height: 54px; text-align: left; font-size: 32px; font-weight: 900;
@@ -307,15 +310,17 @@
       .board-title { font-size: 17px; } .reorder-btn { width: 30px; height: 30px; font-size: 13px; }
       .dice-input { width: 42px; height: 34px; font-size: 13px; } .dice-btn { height: 34px; padding: 0 11px; font-size: 12px; }
       .dice-result { height: 34px; padding: 0 6px; font-size: 13px; } .memo-input { width: 56%; min-width: 120px; font-size: 12px; }
-      .wlr-row { grid-template-columns: 44px clamp(88px, 24vw, 114px) minmax(0, 1fr); gap: 10px; padding: 10px 32px 10px 10px; }
+      .wlr-row { grid-template-columns: 44px clamp(88px, 24vw, 114px) minmax(0, 1fr); gap: 10px; padding: 10px; }
       .wlr-stats { gap: 6px; } .wlr-card { min-height: 70px; padding: 6px 4px; } .wlr-input { font-size: clamp(26px, 7.6vw, 42px); }
-      .week-row { padding: 10px 32px 10px 10px; } .row-top { grid-template-columns: 38px clamp(96px, 27vw, 118px) minmax(0, 1fr); gap: 7px; }
+      .week-row { padding: 10px; }
+      .row-top { grid-template-columns: 38px clamp(96px, 27vw, 118px) minmax(0, 1fr); gap: 7px; }
       .rank { min-height: 54px; font-size: 18px; } .trait-btn { height: 18px; font-size: 8px; padding: 0 1px; }
-      .char-note { max-width: 56px; height: 26px; font-size: 13px; }
+      .char-note { width: 56px; height: 26px; font-size: 13px; }
+      .row-del-btn { height: 26px; padding: 0 6px; font-size: 11px; }
       .dual-score-wrap { max-width: none; gap: 6px; } .week-row.is-special .dual-score-wrap { gap: 8px; }
       .score-box { height: 44px; font-size: 20px; border-radius: 10px; } .week-grid { gap: 3px; }
-      .day-cell { padding: 5px 2px; border-radius: 8px; } .day-head { font-size: 12px; } .day-sub { height: 32px; font-size: 15px; padding: 2px 1px; }
-      .pts-row { grid-template-columns: 44px clamp(92px, 26vw, 118px) minmax(0, 1fr); gap: 10px; padding: 10px 32px 10px 10px; }
+      .day-cell { padding: 5px 2px; border-radius: 8px; } .day-head { font-size: 12px; } .day-sub { height: 32px; font-size: 17px; padding: 2px 1px; }
+      .pts-row { grid-template-columns: 44px clamp(92px, 26vw, 118px) minmax(0, 1fr); gap: 10px; padding: 10px; }
       .score { max-width: none; height: 46px; font-size: 26px; }
     }
   </style>
@@ -616,7 +621,12 @@
       state.week.players.push(normalizeWeekPlayer({ id: makeId(), name: isSpecial ? `스페셜 ${idx + 1}` : `플레이어 ${idx + 1}`, isSpecial, hardMode: false, shutdown: false, note: "", redScore: 0, blueScore: 0, avatar: "", topNotes: createDefaultDays(), bottomNotes: createDefaultDays() }, idx));
       syncLinkedBoards(); saveState(); render();
     }
-    function removePlayer(id) { pushUndoSnapshot(); state.week.players = state.week.players.filter(p => p.id !== id); if (selectedWeekPlayerId === id) selectedWeekPlayerId = null; syncLinkedBoards(); saveState(); render(); }
+    function removePlayer(id) {
+      const wp = state.week.players.find(p => p.id === id);
+      const label = wp?.name ? `"${wp.name}" 캐릭터` : "이 캐릭터";
+      if (!confirm(`${label}를 삭제할까요? 포인트·우승·준우승 페이지에서도 함께 삭제됩니다.`)) return;
+      pushUndoSnapshot(); state.week.players = state.week.players.filter(p => p.id !== id); if (selectedWeekPlayerId === id) selectedWeekPlayerId = null; syncLinkedBoards(); saveState(); render();
+    }
     function updateName(id, val) { if (isProfileLocked) return; const next = val.trim() || "이름 없음", wp = state.week.players.find(p => p.id === id); if (!wp || wp.name === next) return; pushUndoSnapshot(); wp.name = next; syncLinkedBoards(); saveState(); render(); }
     function updateCharNote(id, val) { if (isProfileLocked) return; const next = String(val ?? "").trim(), wp = state.week.players.find(p => p.id === id); if (!wp || wp.note === next) return; pushUndoSnapshot(); wp.note = next; saveState(); }
     function toggleHardMode(id) { if (isProfileLocked) return; const wp = state.week.players.find(p => p.id === id); if (!wp || wp.isSpecial) return; pushUndoSnapshot(); wp.hardMode = !wp.hardMode; recalculateWeekFromDays(wp); saveState(); render(); }
@@ -909,24 +919,20 @@
     }
 
     function formatDateTime(opts) { return new Date().toLocaleString("ko-KR", opts); }
-
     function render() {
       const mount = document.getElementById("boardMount"), b = state[activeTab];
       const roundNum = Math.max(1, Math.floor(Number(state.round) || 1));
       const metaText = `${roundNum}회차 · ${b.players.length}명 · ${formatDateTime({ year: "numeric", month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}`;
-      let extraAction = "", extraAddButtons = `<button class="btn-primary" onclick="addPlayer(false)">+ 추가</button>`;
       const undoDisabled = undoStack.length === 0 ? "disabled" : "", undoTitle = undoStack.length ? `되돌리기 (${undoStack.length}/${UNDO_LIMIT}단계)` : "되돌릴 기록 없음";
-      const preResetRaw = loadPreResetBackup(), canRestorePreReset = hasPreResetBackup();
-      const restoreTitle = canRestorePreReset ? `리셋 직전 백업 복구 (제 ${preResetRaw?.round || "?"}회차)` : "리셋 직전 백업 없음";
-      if (activeTab === "week") {
-        const hasSpecial = b.players.some(p => p.isSpecial);
-        extraAddButtons += `<button class="btn-special" onclick="addPlayer(true)" ${hasSpecial ? `disabled title="스페셜 캐릭터는 1개만 만들 수 있습니다."` : `title="스페셜 캐릭터 추가 (최대 1개)"`}>+ 스페셜</button>`;
-        extraAction = `<button class="btn-reset" onclick="resetWeekly()" title="요일 점수를 포인트에 누적하고 포인트 랭킹으로 우승·준우승·꼴찌 반영 후 리셋">주간 리셋</button>`;
-      }
-      const profileLockCls = isProfileLocked ? "" : "is-unlocked", profileLockIcon = isProfileLocked ? "🔒" : "🔓";
-      const profileLockTitle = isProfileLocked ? "사진·이름·특성·셧다운 잠금 상태 (눌러서 해제)" : "사진·이름·특성·셧다운 수정 가능 (눌러서 잠금)";
+      let actionsHtml = `<button onclick="undoLastStep()" ${undoDisabled} title="${undoTitle}">되돌리기</button><button onclick="exportPng720()">이미지 저장</button>`;
       let reorderControlsHtml = "", weekBarsHtml = "";
       if (activeTab === "week") {
+        const hasSpecial = b.players.some(p => p.isSpecial);
+        const preResetRaw = loadPreResetBackup(), canRestorePreReset = hasPreResetBackup();
+        const restoreTitle = canRestorePreReset ? `리셋 직전 백업 복구 (제 ${preResetRaw?.round || "?"}회차)` : "리셋 직전 백업 없음";
+        const profileLockCls = isProfileLocked ? "" : "is-unlocked", profileLockIcon = isProfileLocked ? "🔒" : "🔓";
+        const profileLockTitle = isProfileLocked ? "사진·이름·특성·셧다운·삭제 잠금 상태 (눌러서 해제)" : "사진·이름·특성·셧다운·삭제 수정 가능 (눌러서 잠금)";
+        actionsHtml = `<button class="btn-primary" onclick="addPlayer(false)">+ 추가</button><button class="btn-special" onclick="addPlayer(true)" ${hasSpecial ? `disabled title="스페셜 캐릭터는 1개만 만들 수 있습니다."` : `title="스페셜 캐릭터 추가 (최대 1개)"`}>+ 스페셜</button><button onclick="exportJSON()">세이브</button><button onclick="document.getElementById('importFile').click()">불러오기</button><button type="button" class="profile-lock-btn ${profileLockCls}" onclick="toggleProfileLock()" title="${profileLockTitle}" aria-label="${profileLockTitle}">${profileLockIcon}</button><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importJSON(event)" /><button onclick="undoLastStep()" ${undoDisabled} title="${undoTitle}">되돌리기</button><button onclick="restorePreResetBackup()" ${canRestorePreReset ? "" : "disabled"} title="${restoreTitle}">리셋 복구</button><button onclick="exportPng720()">이미지 저장</button><button class="btn-reset" onclick="resetWeekly()" title="요일 점수를 포인트에 누적하고 포인트 랭킹으로 우승·준우승·꼴찌 반영 후 리셋">주간 리셋</button>`;
         const selectedIdx = selectedWeekPlayerId ? b.players.findIndex(p => p.id === selectedWeekPlayerId) : -1;
         const canMoveUp = !isWeekReorderLocked && selectedIdx > 0, canMoveDown = !isWeekReorderLocked && selectedIdx !== -1 && selectedIdx < b.players.length - 1;
         const lockCls = isWeekReorderLocked ? "" : "is-unlocked", lockIcon = isWeekReorderLocked ? "🔒" : "🔓";
@@ -937,7 +943,7 @@
         const memo = normalizeWeekMemo(state.week.memo), memoTimeLabel = memo.text.trim() && memo.updatedAt ? `메모 · ${formatTimestamp(memo.updatedAt)}` : "메모 없음";
         weekBarsHtml = `<div class="dice-bar" aria-label="랜덤 주사위"><div class="dice-range"><input type="number" min="1" max="50" class="dice-input" value="${range.min}" aria-label="최소 숫자 (1~50)" onchange="updateDiceBound('min', this.value)" /><span class="dice-tilde">~</span><input type="number" min="1" max="50" class="dice-input" value="${range.max}" aria-label="최대 숫자 (1~50)" onchange="updateDiceBound('max', this.value)" /></div><span id="diceResult" class="dice-result" title="${esc(resultLabel)}" aria-live="polite">${esc(resultLabel)}</span><button id="diceRollBtn" type="button" class="dice-btn" onclick="rollDice()" ${isDiceRolling ? "disabled" : ""}>GO</button></div><div class="week-side-stack"><div class="ab-bar" aria-label="A/B 체크"><span class="ab-time">${esc(abTimeLabel)}</span><div class="ab-checks"><label class="ab-item"><span>A</span><input type="checkbox" ${ab.choice === "A" ? "checked" : ""} onchange="setAbChoice('A')" /></label><label class="ab-item"><span>B</span><input type="checkbox" ${ab.choice === "B" ? "checked" : ""} onchange="setAbChoice('B')" /></label></div></div><div class="memo-bar" aria-label="간단 메모"><span id="memoTimeLabel" class="ab-time">${esc(memoTimeLabel)}</span><input type="text" class="memo-input" value="${esc(memo.text)}" aria-label="간단 메모" oninput="handleWeekMemoInput(this.value)" onchange="commitWeekMemo(this.value)" /></div></div>`;
       }
-      mount.innerHTML = `<div class="topbar"><div class="title-wrap"><div class="title-header"><input id="boardTitle" class="board-title" value="${esc(b.title)}" onchange="commitTitle(this.value)" />${reorderControlsHtml}</div><div id="boardMeta" class="board-meta">${metaText}</div>${weekBarsHtml}</div><div class="actions">${extraAddButtons}<button onclick="exportJSON()">세이브</button><button onclick="document.getElementById('importFile').click()">불러오기</button><button type="button" class="profile-lock-btn ${profileLockCls}" onclick="toggleProfileLock()" title="${profileLockTitle}" aria-label="${profileLockTitle}">${profileLockIcon}</button><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importJSON(event)" /><button onclick="undoLastStep()" ${undoDisabled} title="${undoTitle}">되돌리기</button><button onclick="restorePreResetBackup()" ${canRestorePreReset ? "" : "disabled"} title="${restoreTitle}">리셋 복구</button><button onclick="exportPng720()">이미지 저장</button>${extraAction}</div></div><div id="list" class="list"></div>`;
+      mount.innerHTML = `<div class="topbar"><div class="title-wrap"><div class="title-header"><input id="boardTitle" class="board-title" value="${esc(b.title)}" onchange="commitTitle(this.value)" />${reorderControlsHtml}</div><div id="boardMeta" class="board-meta">${metaText}</div>${weekBarsHtml}</div><div class="actions">${actionsHtml}</div></div><div id="list" class="list"></div>`;
       const syncBtn = document.getElementById("syncReloadBtn");
       if (syncBtn) syncBtn.style.display = hasRemoteUpdate ? "inline-flex" : "none";
       const list = document.getElementById("list"), players = b.players;
@@ -958,6 +964,7 @@
           const modeBtnHtml = p.isSpecial ? "" : `<button type="button" class="trait-btn mode-btn${p.hardMode ? " is-active" : ""}" onclick="toggleHardMode('${p.id}')" ${isProfileLocked ? `disabled tabindex="-1" aria-hidden="true"` : `title="클릭해 MAX(세제곱) 특성 토글"`}>MAX</button>`;
           const sdBtnHtml = p.isSpecial ? "" : `<button type="button" class="trait-btn shutdown-btn${isSd ? " is-active" : ""}" onclick="toggleShutdown('${p.id}')" ${isProfileLocked ? `disabled tabindex="-1" aria-hidden="true"` : `title="가이드: 셧다운 시 요일 레이스·스페셜 제외, 빨강 수기 점수가 주간 리셋에 반영(파랑 숨김)"`}>SD</button>`;
           const noteInputHtml = `<input type="text" class="char-note" value="${esc(p.note ?? "")}" aria-label="${esc(p.name)} 메모" ${isProfileLocked ? `disabled tabindex="-1" aria-hidden="true"` : ""} onchange="updateCharNote('${p.id}', this.value)" />`;
+          const delBtnHtml = `<button type="button" class="row-del-btn" onclick="removePlayer('${p.id}')" ${isProfileLocked ? `disabled tabindex="-1" aria-hidden="true"` : ""} title="${esc(p.name)} 삭제">삭제</button>`;
           const scoreAreaHtml = p.isSpecial
             ? `<div class="dual-score-wrap"><input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" readonly aria-label="파란 비율" /><span class="special-badge">Point</span></div>`
             : (isSd
@@ -965,7 +972,7 @@
               : `<div class="dual-score-wrap"><input type="number" step="1" min="0" max="100" class="score-box red" value="${redDisplay}" aria-label="빨간 비율" onchange="setWeekRedPercent('${p.id}', this.value)" /><input type="number" step="1" min="0" max="100" class="score-box blue" value="${blueDisplay}" aria-label="파란 비율" onchange="setWeekBluePercent('${p.id}', this.value)" /></div>`);
           const row = document.createElement("div"); row.className = `week-row${p.isSpecial ? " is-special" : ""}${isSd ? " is-shutdown" : ""}${!isProfileLocked ? " is-profile-unlocked" : ""}${!isWeekReorderLocked ? " is-reorderable" : ""}${isSelected ? " is-selected" : ""}`; row.dataset.playerId = p.id;
           row.addEventListener("click", e => { if (!isWeekReorderLocked && !e.target.closest("input, button, label")) selectWeekPlayer(p.id); });
-          row.innerHTML = `<div class="row-top"><div class="rank-col">${modeBtnHtml}<div class="rank ${rankCls}" title="${isSd ? "셧다운: 요일 레이스 제외" : "요일 실시간 등수"}">${rank}</div>${sdBtnHtml}</div><label class="avatar${avatarLockCls}" title="${avatarTitle}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" ${avatarDisabledAttr} onchange="handleAvatar(event, '${p.id}')" /></label><div class="meta"><div class="name-row"><input class="name" value="${esc(p.name)}" aria-label="이름" ${nameReadonlyAttr} onchange="updateName('${p.id}', this.value)" />${noteInputHtml}</div>${scoreAreaHtml}</div></div>${daysHtml}<button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>`;
+          row.innerHTML = `<div class="row-top"><div class="rank-col">${modeBtnHtml}<div class="rank ${rankCls}" title="${isSd ? "셧다운: 요일 레이스 제외" : "요일 실시간 등수"}">${rank}</div>${sdBtnHtml}</div><label class="avatar${avatarLockCls}" title="${avatarTitle}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" ${avatarDisabledAttr} onchange="handleAvatar(event, '${p.id}')" /></label><div class="meta"><div class="name-row"><input class="name" value="${esc(p.name)}" aria-label="이름" ${nameReadonlyAttr} onchange="updateName('${p.id}', this.value)" />${noteInputHtml}${delBtnHtml}</div>${scoreAreaHtml}</div></div>${daysHtml}`;
           list.appendChild(row);
         }); return;
       }
@@ -974,7 +981,7 @@
         ranked.forEach((p, idx) => {
           if (idx > 0 && p.score < ranked[idx - 1].score) rank = idx + 1;
           const row = document.createElement("div"); row.className = "pts-row";
-          row.innerHTML = `<div class="rank-col"><div class="rank ${rank <= 2 ? `rank-${rank}` : ""}">${rank}</div></div><label class="avatar${avatarLockCls}" title="${avatarTitle}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" ${avatarDisabledAttr} onchange="handleAvatar(event, '${p.id}')" /></label><div class="meta"><input type="number" step="1" class="score" value="${formatDisplayScore(p.score)}" aria-label="점수" onchange="setPointsScore('${p.id}', this.value)" /><div class="name-row"><input class="name" value="${esc(p.name)}" aria-label="이름" ${nameReadonlyAttr} onchange="updateName('${p.id}', this.value)" />${p.isSpecial ? `<span class="special-badge">PLAYER</span>` : ""}</div></div><button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>`;
+          row.innerHTML = `<div class="rank-col"><div class="rank ${rank <= 2 ? `rank-${rank}` : ""}">${rank}</div></div><label class="avatar is-locked" title="이름·사진은 요일 탭에서 수정"><input type="file" accept="image/*" disabled />${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}</label><div class="meta"><input type="number" step="1" class="score" value="${formatDisplayScore(p.score)}" aria-label="점수" onchange="setPointsScore('${p.id}', this.value)" /><div class="name-row"><input class="name" value="${esc(p.name)}" aria-label="이름" readonly />${p.isSpecial ? `<span class="special-badge">PLAYER</span>` : ""}</div></div>`;
           list.appendChild(row);
         }); return;
       }
@@ -982,7 +989,7 @@
       ranked.forEach((p, idx) => {
         if (idx > 0 && (p.wins < ranked[idx - 1].wins || (p.wins === ranked[idx - 1].wins && p.runnersUp < ranked[idx - 1].runnersUp))) rank = idx + 1;
         const row = document.createElement("div"); row.className = "wlr-row";
-        row.innerHTML = `<div class="rank-col"><div class="rank ${rank <= 2 ? `rank-${rank}` : ""}">${rank}</div></div><label class="avatar${avatarLockCls}" title="${avatarTitle}">${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}<input type="file" accept="image/*" ${avatarDisabledAttr} onchange="handleAvatar(event, '${p.id}')" /></label><div class="wlr-meta"><div class="name-row"><input class="wlr-name" value="${esc(p.name)}" aria-label="이름" ${nameReadonlyAttr} onchange="updateName('${p.id}', this.value)" />${p.isSpecial ? `<span class="special-badge">PLAYER</span>` : ""}</div><div class="wlr-stats"><div class="wlr-card wlr-card-1st"><span class="wlr-label">1st</span><input type="number" min="0" class="wlr-input" value="${p.wins}" aria-label="우승 횟수" onchange="setRecord('${p.id}', 'wins', this.value)" /></div><div class="wlr-card wlr-card-2nd"><span class="wlr-label">2nd</span><input type="number" min="0" class="wlr-input" value="${p.runnersUp}" aria-label="준우승 횟수" onchange="setRecord('${p.id}', 'runnersUp', this.value)" /></div><div class="wlr-card wlr-card-last"><span class="wlr-label">Last</span><input type="number" min="0" class="wlr-input" value="${p.lastPlace || 0}" aria-label="꼴찌 횟수" onchange="setRecord('${p.id}', 'lastPlace', this.value)" /></div></div></div><button class="del-btn" onclick="removePlayer('${p.id}')" title="삭제">✕</button>`;
+        row.innerHTML = `<div class="rank-col"><div class="rank ${rank <= 2 ? `rank-${rank}` : ""}">${rank}</div></div><label class="avatar is-locked" title="이름·사진은 요일 탭에서 수정"><input type="file" accept="image/*" disabled />${p.avatar ? `<img src="${esc(p.avatar)}" alt="${esc(p.name)}" />` : `사진<br/>첨부`}</label><div class="wlr-meta"><div class="name-row"><input class="wlr-name" value="${esc(p.name)}" aria-label="이름" readonly />${p.isSpecial ? `<span class="special-badge">PLAYER</span>` : ""}</div><div class="wlr-stats"><div class="wlr-card wlr-card-1st"><span class="wlr-label">1st</span><input type="number" min="0" class="wlr-input" value="${p.wins}" aria-label="우승 횟수" onchange="setRecord('${p.id}', 'wins', this.value)" /></div><div class="wlr-card wlr-card-2nd"><span class="wlr-label">2nd</span><input type="number" min="0" class="wlr-input" value="${p.runnersUp}" aria-label="준우승 횟수" onchange="setRecord('${p.id}', 'runnersUp', this.value)" /></div><div class="wlr-card wlr-card-last"><span class="wlr-label">Last</span><input type="number" min="0" class="wlr-input" value="${p.lastPlace || 0}" aria-label="꼴찌 횟수" onchange="setRecord('${p.id}', 'lastPlace', this.value)" /></div></div></div>`;
         list.appendChild(row);
       });
     }
