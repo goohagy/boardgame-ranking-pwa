@@ -28,6 +28,9 @@
       --week-pts-bg: #f8fafc;
       --week-pts-line: rgba(15, 23, 42, 0.14);
       --week-pts-text: #0284c7;
+      --total-pts-bg: #f0f9ff;
+      --total-pts-line: rgba(2, 132, 199, 0.35);
+      --total-pts-text: #0369a1;
       --special-bg: #ffffff;
       --special-line: rgba(15, 23, 42, 0.12);
       --reset-line: rgba(220, 38, 38, 0.35);
@@ -229,32 +232,33 @@
     .trait-btn.shutdown-btn.is-active { opacity: 1; pointer-events: none; background: rgba(15, 23, 42, 0.10); border: 1px solid rgba(15, 23, 42, 0.45); color: var(--text); }
     .week-row.is-profile-unlocked .trait-btn.mode-btn.is-active, .week-row.is-profile-unlocked .trait-btn.shutdown-btn.is-active { pointer: auto; }
 
-    .pts-row { position: relative; width: 100%; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+    .pts-row { position: relative; width: 100%; display: flex; flex-direction: column; gap: 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+    .pts-row .meta { justify-content: flex-start; gap: 10px; }
+    .pts-stack { display: flex; flex-direction: column; gap: 9px; width: 100%; min-width: 0; }
+    .pts-total-box {
+      width: 100%; height: 54px; border-radius: 12px; padding: 0 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--total-pts-bg); border: 1.5px solid var(--total-pts-line); color: var(--total-pts-text);
+    }
+    .pts-total-label { font-size: 13px; font-weight: 900; color: var(--muted); white-space: nowrap; }
+    .pts-total-value { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
     .pts-score-wrap { display: flex; align-items: center; gap: 0; width: 100%; min-width: 0; }
     .pts-score-box {
-      flex: 0 0 68px; width: 68px; height: 52px; text-align: center; font-size: 19px; font-weight: 900; padding: 4px 4px;
+      flex: 1 1 0; min-width: 0; height: 50px; text-align: center; font-size: 20px; font-weight: 900; padding: 4px 6px;
       border-radius: 12px; background: var(--pts-box-bg); border: 1.5px solid var(--pts-box-line); color: var(--pts-box-text);
-      -moz-appearance: textfield; flex-shrink: 0;
+      -moz-appearance: textfield;
     }
     .pts-score-box::-webkit-outer-spin-button, .pts-score-box::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .pts-split-slash {
-      flex: 1 1 0; min-width: 12px; display: inline-flex; align-items: center; justify-content: center;
-      font-size: 18px; font-weight: 900; color: var(--muted); user-select: none; line-height: 1;
+      flex: 0 0 28px; width: 28px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 900; color: var(--muted); user-select: none; line-height: 1;
     }
-    .pts-week-group { display: flex; align-items: stretch; gap: 4px; flex-shrink: 0; }
     .pts-week-box {
-      flex: 0 0 68px; width: 68px; height: 52px; text-align: center; font-size: 19px; font-weight: 900; padding: 4px 4px;
+      flex: 1 1 0; min-width: 0; height: 50px; text-align: center; font-size: 20px; font-weight: 900; padding: 4px 6px;
       border-radius: 12px; background: var(--week-pts-bg); border: 1.5px solid var(--week-pts-line); color: var(--week-pts-text);
-      -moz-appearance: textfield; flex-shrink: 0;
+      -moz-appearance: textfield;
     }
     .pts-week-box::-webkit-outer-spin-button, .pts-week-box::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    .pts-week-rank {
-      height: 52px; width: 40px; border-radius: 12px; display: grid; place-items: center;
-      font-size: 14px; font-weight: 900; background: var(--week-pts-bg); border: 1.5px solid var(--week-pts-line); color: var(--week-pts-text);
-      flex-shrink: 0;
-    }
-    .pts-week-rank.rank-1 { background: var(--gold); border-color: var(--rank-line); color: var(--gold-ink); }
-    .pts-week-rank.rank-2 { background: var(--silver); border-color: var(--rank-line); color: var(--silver-ink); }
     .pts-rank-grid { width: 100%; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; padding-top: 2px; }
     .pts-rank-cell { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 6px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
     .pts-rank-label { font-size: 13px; font-weight: 900; text-align: center; color: var(--muted); user-select: none; line-height: 1.2; }
@@ -285,11 +289,11 @@
       .char-note { width: 56px; height: 26px; font-size: 13px; } .row-del-btn { height: 26px; padding: 0 6px; font-size: 11px; }
       .dual-score-wrap { max-width: none; gap: 6px; } .week-row.is-special .dual-score-wrap { gap: 8px; }
       .score-box { height: 44px; font-size: 20px; border-radius: 10px; }
-      .pts-score-box { flex: 0 0 60px; width: 60px; height: 44px; font-size: 16px; border-radius: 10px; }
-      .pts-split-slash { min-width: 8px; font-size: 15px; }
-      .pts-week-group { gap: 3px; }
-      .pts-week-box { flex: 0 0 60px; width: 60px; height: 44px; font-size: 16px; border-radius: 10px; }
-      .pts-week-rank { width: 35px; height: 44px; font-size: 13px; border-radius: 10px; }
+      .pts-total-box { height: 48px; padding: 0 11px; border-radius: 10px; }
+      .pts-total-label { font-size: 12px; }
+      .pts-total-value { font-size: 20px; }
+      .pts-score-box, .pts-week-box { height: 44px; font-size: 17px; border-radius: 10px; }
+      .pts-split-slash { flex: 0 0 22px; width: 22px; font-size: 17px; }
       .week-grid, .pts-rank-grid { gap: 3px; }
       .day-cell, .pts-rank-cell { padding: 5px 2px; border-radius: 8px; }
       .day-head, .pts-rank-label { font-size: 11px; }
@@ -313,15 +317,16 @@
   </div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script>
-    const SCHEMA_VERSION = 3, BUILD_TAG = "boardgame-light-v3";
-    const DB_NAME = "boardgame_ranking_light_db", DB_STORE = "state", STATE_KEY = "linked_v3";
-    const LS_BACKUP_KEY = "boardgame_ranking_light_backup_v3", PRE_RESET_BACKUP_KEY = "boardgame_ranking_light_pre_reset_v3";
+    const SCHEMA_VERSION = 4, BUILD_TAG = "boardgame-light-v4";
+    const DB_NAME = "boardgame_ranking_light_db", DB_STORE = "state", STATE_KEY = "linked_v4";
+    const LS_BACKUP_KEY = "boardgame_ranking_light_backup_v4", PRE_RESET_BACKUP_KEY = "boardgame_ranking_light_pre_reset_v4";
+    const V3_DB_KEY = "linked_v3", V3_LS_BACKUP_KEY = "boardgame_ranking_light_backup_v3", V3_PRE_RESET_KEY = "boardgame_ranking_light_pre_reset_v3";
     const V2_DB_KEY = "linked_v2", V2_LS_BACKUP_KEY = "boardgame_ranking_light_backup_v2", V2_PRE_RESET_KEY = "boardgame_ranking_light_pre_reset_v2";
-    const DAYS = ["월", "화", "수", "목", "금", "토", "일"], RANK_POINTS = [7, 6, 5, 4, 3, 2, 1];
+    const DAYS = ["월", "화", "수", "목", "금", "토", "일"], RANK_POINTS = [70, 60, 50, 40, 30, 20, 10];
     const UNDO_LIMIT = 40, SNAPSHOT_LIMIT = 5, DICE_MIN_LIMIT = 1, DICE_MAX_LIMIT = 50, DICE_COUNT = 7, DICE_DELAY_MS = 100;
     let activeTab = "week", undoStack = [], diceRollTimer = null, diceRollTimeout = null, isDiceRolling = false, lastDiceResults = null;
     let isWeekReorderLocked = true, isProfileLocked = true, selectedWeekPlayerId = null, toastTimer = null, hasRemoteUpdate = false;
-    const syncChannel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("boardgame_ranking_sync_v3") : null;
+    const syncChannel = (typeof BroadcastChannel !== "undefined") ? new BroadcastChannel("boardgame_ranking_sync_v4") : null;
 
     function showToast(msg, isWarn = false) {
       const el = document.getElementById("toast"); if (!el) return;
@@ -361,6 +366,7 @@
 
     function getPairPercents(redVal, blueVal) { const r = clampNonNeg(redVal), b = clampNonNeg(blueVal), sum = r + b; if (sum <= 0) return { redPct: 0, bluePct: 0 }; const redPct = (r / sum) * 100; return { redPct, bluePct: 100 - redPct }; }
     function formatDisplayScore(n) { const v = Number(n); return Number.isFinite(v) ? String(Math.round(v)) : "0"; }
+    function getTotalPoints(player) { return (Number(player?.score) || 0) + (Number(player?.weekScore) || 0); }
 
     function normalizeWeekPlayer(p, idx) {
       const isSpecial = Boolean(p?.isSpecial), hardMode = Boolean(p?.hardMode), shutdown = !isSpecial && Boolean(p?.shutdown);
@@ -385,11 +391,16 @@
 
     function buildRankedPlayers(players, mode) {
       if (mode === "points") {
-        const scored = players.map((p, i) => ({ ...p, _i: i, _score: Number(p.score) || 0, _weekScore: Number(p.weekScore) || 0 }));
-        scored.sort((a, c) => (c._score - a._score) || (c._weekScore - a._weekScore) || (a._i - c._i));
+        const scored = players.map((p, i) => ({
+          ...p, _i: i,
+          _score: Number(p.score) || 0,
+          _weekScore: Number(p.weekScore) || 0,
+          _totalScore: getTotalPoints(p)
+        }));
+        scored.sort((a, c) => (c._totalScore - a._totalScore) || (c._score - a._score) || (c._weekScore - a._weekScore) || (a._i - c._i));
         let rank = 1;
         return scored.map((item, idx) => {
-          if (idx > 0 && (item._score < scored[idx - 1]._score || item._weekScore < scored[idx - 1]._weekScore)) rank = idx + 1;
+          if (idx > 0 && item._totalScore < scored[idx - 1]._totalScore) rank = idx + 1;
           return { ...item, rank };
         });
       }
@@ -397,17 +408,6 @@
       scored.sort((a, c) => (c._metric - a._metric) || (a._i - c._i));
       let rank = 1;
       return scored.map((item, idx) => { if (idx > 0 && item._metric < scored[idx - 1]._metric) rank = idx + 1; return { ...item, rank }; });
-    }
-    function getPointsWeekRankMap(players) {
-      const scored = players.map((p, i) => ({ id: p.id, _i: i, _weekScore: Number(p.weekScore) || 0 }));
-      scored.sort((a, c) => (c._weekScore - a._weekScore) || (a._i - c._i));
-      const map = new Map();
-      let rank = 1;
-      scored.forEach((item, idx) => {
-        if (idx > 0 && item._weekScore < scored[idx - 1]._weekScore) rank = idx + 1;
-        map.set(item.id, rank);
-      });
-      return map;
     }
     function getWeekRankMap(players) { const map = new Map(); buildRankedPlayers(players, "week").forEach(item => map.set(item.id, item.rank)); return map; }
     function toggleWeekReorderLock() { isWeekReorderLocked = !isWeekReorderLocked; if (isWeekReorderLocked) selectedWeekPlayerId = null; render(); }
@@ -460,7 +460,13 @@
     }
     function saveBackupToLocalStorage(savedAt = new Date().toISOString()) { try { localStorage.setItem(LS_BACKUP_KEY, JSON.stringify({ ...state, schemaVersion: SCHEMA_VERSION, buildTag: BUILD_TAG, savedAt })); return true; } catch { return false; } }
     function savePreResetBackup(savedAt = new Date().toISOString()) { try { localStorage.setItem(PRE_RESET_BACKUP_KEY, JSON.stringify({ ...state, schemaVersion: SCHEMA_VERSION, buildTag: BUILD_TAG, savedAt })); return true; } catch { return false; } }
-    function loadPreResetBackup() { try { const raw = localStorage.getItem(PRE_RESET_BACKUP_KEY); if (raw) return JSON.parse(raw); const legacy = localStorage.getItem(V2_PRE_RESET_KEY); return legacy ? JSON.parse(legacy) : null; } catch { return null; } }
+    function loadPreResetBackup() {
+      try {
+        const raw = localStorage.getItem(PRE_RESET_BACKUP_KEY); if (raw) return JSON.parse(raw);
+        const v3 = localStorage.getItem(V3_PRE_RESET_KEY); if (v3) return JSON.parse(v3);
+        const legacy = localStorage.getItem(V2_PRE_RESET_KEY); return legacy ? JSON.parse(legacy) : null;
+      } catch { return null; }
+    }
     function hasPreResetBackup() { return Boolean(parseSavedState(loadPreResetBackup())); }
     function restorePreResetBackup() {
       const raw = loadPreResetBackup(), parsed = parseSavedState(raw); if (!parsed) { showToast("복구할 리셋 직전 백업이 없습니다.", true); return; }
@@ -468,18 +474,29 @@
       if (!confirm(`제 ${parsed.round}회차 리셋 직전 백업${timeStr}으로 복구할까요? 현재 상태는 되돌리기로 보관됩니다.`)) return;
       pushUndoSnapshot(); state = parsed; selectedWeekPlayerId = null; syncLinkedBoards(); saveState(); render(); showToast(`제 ${parsed.round}회차 리셋 직전 백업 복구 완료`);
     }
-    function loadBackupFromLocalStorage() { try { const raw = localStorage.getItem(LS_BACKUP_KEY); if (raw) return JSON.parse(raw); const legacy = localStorage.getItem(V2_LS_BACKUP_KEY); return legacy ? JSON.parse(legacy) : null; } catch { return null; } }
+    function loadBackupFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(LS_BACKUP_KEY); if (raw) return JSON.parse(raw);
+        const v3 = localStorage.getItem(V3_LS_BACKUP_KEY); if (v3) return JSON.parse(v3);
+        const legacy = localStorage.getItem(V2_LS_BACKUP_KEY); return legacy ? JSON.parse(legacy) : null;
+      } catch { return null; }
+    }
     async function pickLatestStorageState() {
       const dbRaw = await loadFromDB(STATE_KEY), lsRaw = loadBackupFromLocalStorage();
       const dbSaved = parseSavedState(dbRaw), lsSaved = parseSavedState(lsRaw);
       const currentBest = ((lsSaved && (!dbSaved || (Date.parse(lsRaw?.savedAt || "") || 0) > (Date.parse(dbRaw?.savedAt || "") || 0))) ? lsSaved : (dbSaved || lsSaved)) || null;
       if (currentBest) return currentBest;
+      const v3DbRaw = await loadFromDB(V3_DB_KEY); let v3LsRaw = null;
+      try { const s = localStorage.getItem(V3_LS_BACKUP_KEY); if (s) v3LsRaw = JSON.parse(s); } catch {}
+      const v3DbSaved = parseSavedState(v3DbRaw), v3LsSaved = parseSavedState(v3LsRaw);
+      const migratedV3 = ((v3LsSaved && (!v3DbSaved || (Date.parse(v3LsRaw?.savedAt || "") || 0) > (Date.parse(v3DbRaw?.savedAt || "") || 0))) ? v3LsSaved : (v3DbSaved || v3LsSaved)) || null;
+      if (migratedV3) { state = migratedV3; syncLinkedBoards(); await saveState(false); showToast("기존 v3 데이터를 v4(10배 등수점수)로 이관했습니다."); return migratedV3; }
       const v2DbRaw = await loadFromDB(V2_DB_KEY); let v2LsRaw = null;
       try { const s = localStorage.getItem(V2_LS_BACKUP_KEY); if (s) v2LsRaw = JSON.parse(s); } catch {}
       const v2DbSaved = parseSavedState(v2DbRaw), v2LsSaved = parseSavedState(v2LsRaw);
-      const migrated = ((v2LsSaved && (!v2DbSaved || (Date.parse(v2LsRaw?.savedAt || "") || 0) > (Date.parse(v2DbRaw?.savedAt || "") || 0))) ? v2LsSaved : (v2DbSaved || v2LsSaved)) || null;
-      if (migrated) { state = migrated; syncLinkedBoards(); await saveState(false); showToast("기존 v2 데이터를 v3으로 자동 이관했습니다."); }
-      return migrated;
+      const migratedV2 = ((v2LsSaved && (!v2DbSaved || (Date.parse(v2LsRaw?.savedAt || "") || 0) > (Date.parse(v2DbRaw?.savedAt || "") || 0))) ? v2LsSaved : (v2DbSaved || v2LsSaved)) || null;
+      if (migratedV2) { state = migratedV2; syncLinkedBoards(); await saveState(false); showToast("기존 v2 데이터를 v4(10배 등수점수)로 이관했습니다."); }
+      return migratedV2;
     }
     async function reloadFromLatestStorage() {
       const latest = await pickLatestStorageState(); if (!latest) { showToast("불러올 저장 데이터가 없습니다.", true); return; }
@@ -504,27 +521,38 @@
       return raw.slice(-SNAPSHOT_LIMIT).map(s => ({
         round: Math.max(1, Math.floor(Number(s?.round) || 1)), savedAt: typeof s?.savedAt === "string" ? s.savedAt : "",
         first: Array.isArray(s?.first) ? s.first.map(String) : [], second: Array.isArray(s?.second) ? s.second.map(String) : [], last: Array.isArray(s?.last) ? s.last.map(String) : [],
-        entries: Array.isArray(s?.entries) ? s.entries.map(e => ({ id: String(e?.id || ""), name: String(e?.name || ""), rank: Number(e?.rank) || 0, gained: Number(e?.gained) || 0, weekGained: Number(e?.weekGained) || 0, total: Number(e?.total) || 0, weekTotal: Number(e?.weekTotal) || 0 })) : []
+        entries: Array.isArray(s?.entries) ? s.entries.map(e => ({ id: String(e?.id || ""), name: String(e?.name || ""), rank: Number(e?.rank) || 0, gained: Number(e?.gained) || 0, weekGained: Number(e?.weekGained) || 0, total: Number(e?.total) || 0, weekTotal: Number(e?.weekTotal) || 0, combinedTotal: Number(e?.combinedTotal) || 0 })) : []
       }));
     }
     function parseSavedState(parsed) {
       if (!parsed?.week || !Array.isArray(parsed.week.players)) return null;
       const ver = Number(parsed.schemaVersion) || 1;
       if (ver > SCHEMA_VERSION) showToast(`상위 스키마(v${ver}) 파일 — 일부 필드 호환 모드로 불러옴`, true);
+      const scaleFactor = ver <= 3 ? 10 : 1;
       const weekTitle = typeof parsed.week.title === "string" ? parsed.week.title : "보드게임 랭킹보드";
       const ptsMap = new Map((Array.isArray(parsed.points?.players) ? parsed.points.players : []).map(p => [p.id, p]));
       const weekPlayers = parsed.week.players.map((p, i) => normalizeWeekPlayer(p, i));
       const pointsPlayers = weekPlayers.map(wp => {
         const old = ptsMap.get(wp.id) || {};
+        const rawScore = Number.isFinite(Number(old.score)) ? Math.round(Number(old.score)) : 0;
         return {
           id: wp.id, name: wp.name, avatar: wp.avatar, isSpecial: wp.isSpecial,
-          score: Number.isFinite(Number(old.score)) ? Math.round(Number(old.score)) : 0,
+          score: rawScore * scaleFactor,
           weekScore: Number.isFinite(Number(old.weekScore)) ? Math.round(Number(old.weekScore)) : 0,
           rankCounts: normalizeRankCounts(old.rankCounts)
         };
       });
+      const snaps = normalizeSnapshots(parsed.snapshots).map(s => ({
+        ...s,
+        entries: s.entries.map(e => ({
+          ...e,
+          gained: e.gained * scaleFactor,
+          total: e.total * scaleFactor,
+          combinedTotal: e.combinedTotal || (e.total * scaleFactor + e.weekTotal)
+        }))
+      }));
       return {
-        schemaVersion: SCHEMA_VERSION, buildTag: BUILD_TAG, round: Math.max(1, Math.floor(Number(parsed.round) || 1)), snapshots: normalizeSnapshots(parsed.snapshots),
+        schemaVersion: SCHEMA_VERSION, buildTag: BUILD_TAG, round: Math.max(1, Math.floor(Number(parsed.round) || 1)), snapshots: snaps,
         week: { title: weekTitle, diceMin: clampDiceBound(parsed.week.diceMin, 10), diceMax: clampDiceBound(parsed.week.diceMax, 20), abCheck: normalizeAbCheck(parsed.week.abCheck), memo: normalizeWeekMemo(parsed.week.memo), players: weekPlayers },
         points: { title: parsed.points?.title || "포인트 랭킹보드", players: pointsPlayers }
       };
@@ -609,15 +637,16 @@
         const rank = Math.min(7, Math.max(1, p.rank)), gained = getPlacementPoints(rank);
         const weekGained = Math.round(getEffectiveWeekScore(p, wp));
         const old = ptsMap.get(p.id);
+        const total = (Number(old?.score) || 0) + gained;
+        const weekTotal = (Number(old?.weekScore) || 0) + weekGained;
         return {
           id: p.id, name: p.name, rank, gained, weekGained,
-          total: (Number(old?.score) || 0) + gained,
-          weekTotal: (Number(old?.weekScore) || 0) + weekGained,
+          total, weekTotal, combinedTotal: total + weekTotal,
           shutdown: Boolean(p.shutdown), _i: p._i
         };
       });
-      const ranked = [...entries].sort((a, c) => (c.total - a.total) || (c.weekTotal - a.weekTotal) || (a.rank - c.rank) || (a._i - c._i)), rankMap = new Map();
-      let r = 1; ranked.forEach((item, idx) => { if (idx > 0 && (item.total < ranked[idx - 1].total || item.weekTotal < ranked[idx - 1].weekTotal)) r = idx + 1; rankMap.set(item.id, r); });
+      const ranked = [...entries].sort((a, c) => (c.combinedTotal - a.combinedTotal) || (c.total - a.total) || (c.weekTotal - a.weekTotal) || (a.rank - c.rank) || (a._i - c._i)), rankMap = new Map();
+      let r = 1; ranked.forEach((item, idx) => { if (idx > 0 && item.combinedTotal < ranked[idx - 1].combinedTotal) r = idx + 1; rankMap.set(item.id, r); });
       return { entries, ranked, rankMap };
     }
     function resetWeekly() {
@@ -638,7 +667,7 @@
         };
       });
       wp.forEach(p => { p.redScore = 0; p.blueScore = 0; p.topNotes = createDefaultDays(); p.bottomNotes = createDefaultDays(); });
-      const snapEntries = preview.ranked.map(e => ({ id: e.id, name: e.name, rank: e.rank, gained: e.gained, weekGained: e.weekGained, total: e.total, weekTotal: e.weekTotal }));
+      const snapEntries = preview.ranked.map(e => ({ id: e.id, name: e.name, rank: e.rank, gained: e.gained, weekGained: e.weekGained, total: e.total, weekTotal: e.weekTotal, combinedTotal: e.combinedTotal }));
       state.snapshots = [...(Array.isArray(state.snapshots) ? state.snapshots : []), { round: currentRound, savedAt: new Date().toISOString(), first: preview.ranked.filter(x => x.rank === 1).map(x => x.name), second: preview.ranked.filter(x => x.rank === 2).map(x => x.name), last: [], entries: snapEntries }].slice(-SNAPSHOT_LIMIT);
       state.round = currentRound + 1; state.week.abCheck = { choice: "", checkedAt: "" }; state.week.memo = { text: "", updatedAt: "" };
       syncLinkedBoards(); saveState(); render(); showToast(`제 ${currentRound}회차 주간 리셋 완료 · 등수·요일점수 누적됨`);
@@ -666,7 +695,7 @@
     function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
     function downloadCanvas(canvas, filename) { const url = canvas.toDataURL("image/png"); const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); }
     function wrapCanvasLines(ctx, text, maxWidth) { const words = String(text || "").split(" "), lines = []; let line = ""; for (const word of words) { const test = line ? `${line} ${word}` : word; if (ctx.measureText(test).width <= maxWidth) line = test; else { if (line) lines.push(line); line = word; } } if (line) lines.push(line); return lines.length ? lines : ["-"]; }
-    const CANVAS_PALETTE = { bg: "#f4f6f9", panel: "#ffffff", card: "#eef2f6", line: "rgba(15,23,42,0.12)", text: "#0f172a", muted: "#475569", gold: "#eab308", goldText: "#334155", silver: "#cbd5e1", silverText: "#334155", rankBg: "#f1f5f9", rankText: "#475569", boxBg: "#f8fafc", redStroke: "#dc2626", redText: "#991b1b", blueStroke: "#2563eb", blueText: "#1e40af", satStroke: "rgba(29,78,216,0.28)", sunStroke: "rgba(185,28,28,0.28)", emptyNote: "#94a3b8", ptsBoxBg: "#f8fafc", ptsBoxStroke: "rgba(15,23,42,0.14)", ptsBoxText: "#0284c7", weekBoxBg: "#f8fafc", weekBoxStroke: "rgba(15,23,42,0.14)", weekBoxText: "#0284c7" };
+    const CANVAS_PALETTE = { bg: "#f4f6f9", panel: "#ffffff", card: "#eef2f6", line: "rgba(15,23,42,0.12)", text: "#0f172a", muted: "#475569", gold: "#eab308", goldText: "#334155", silver: "#cbd5e1", silverText: "#334155", rankBg: "#f1f5f9", rankText: "#475569", boxBg: "#f8fafc", redStroke: "#dc2626", redText: "#991b1b", blueStroke: "#2563eb", blueText: "#1e40af", satStroke: "rgba(29,78,216,0.28)", sunStroke: "rgba(185,28,28,0.28)", emptyNote: "#94a3b8", ptsBoxBg: "#f8fafc", ptsBoxStroke: "rgba(15,23,42,0.14)", ptsBoxText: "#0284c7", weekBoxBg: "#f8fafc", weekBoxStroke: "rgba(15,23,42,0.14)", weekBoxText: "#0284c7", totalBoxBg: "#f0f9ff", totalBoxStroke: "rgba(2,132,199,0.35)", totalBoxText: "#0369a1" };
     function createBoardCanvas(width, height, scale, title, subtitle) {
       const canvas = document.createElement("canvas"); canvas.width = width * scale; canvas.height = height * scale;
       const ctx = canvas.getContext("2d"); ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
@@ -734,7 +763,7 @@
         if (memoItems.length) { const my = pad + headerH + rowsHeight + gap; roundRect(ctx, pad, my, width - pad * 2, memoBoxH, 16); ctx.fillStyle = CANVAS_PALETTE.panel; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.line; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "900 19px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText("캐릭터 메모", pad + 14, my + 24); ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "700 17px -apple-system, 'Noto Sans KR', sans-serif"; memoLines.forEach((ln, li) => ctx.fillText(ln, pad + 14, my + 52 + li * 24)); }
         downloadCanvas(canvas, `${fileSlug}_week_1440.png`); return;
       }
-      const ranked = buildRankedPlayers(b.players, "points"), weekRankMap = getPointsWeekRankMap(b.players);
+      const ranked = buildRankedPlayers(b.players, "points");
       const snaps = Array.isArray(state.snapshots) ? state.snapshots : [], latestSnap = snaps.length ? snaps[snaps.length - 1] : null;
       const tmpCanvas = document.createElement("canvas"), tmpCtx = tmpCanvas.getContext("2d");
       const maxTextW = width - pad * 2 - 28;
@@ -751,49 +780,44 @@
         snapLines = ["아직 주간 리셋 기록이 없습니다."];
       }
       const snapBoxH = 46 + snapLines.length * 24 + 14;
-      const headerH = 86, topH = 136, gridH = 76, rowH = 14 + topH + 12 + gridH + 14, count = Math.max(ranked.length, 1);
+      const headerH = 86, topH = 166, gridH = 76, rowH = 16 + topH + 14 + gridH + 16, count = Math.max(ranked.length, 1);
       const rowsHeight = count * rowH + (count - 1) * gap;
       const height = pad * 2 + headerH + rowsHeight + gap + snapBoxH;
-      const { canvas, ctx } = createBoardCanvas(width, height, SCALE, masterTitle, `${roundLabel} · 포인트 · ${ranked.length}명 · ${timeStr}`);
+      const { canvas, ctx } = createBoardCanvas(width, height, SCALE, masterTitle, `${roundLabel} · 포인트(총합산) · ${ranked.length}명 · ${timeStr}`);
       const imgs = await Promise.all(ranked.map(p => loadImage(p.avatar)));
       const gridX = pad + 14, gridW = width - (pad + 14) * 2, cellGap = 6, cellW = (gridW - cellGap * 6) / 7;
       ranked.forEach((p, i) => {
-        const rank = p.rank, wRank = weekRankMap.get(p.id) ?? 1, y = pad + headerH + i * (rowH + gap);
+        const rank = p.rank, y = pad + headerH + i * (rowH + gap);
         roundRect(ctx, pad, y, width - pad * 2, rowH, 16); ctx.fillStyle = CANVAS_PALETTE.panel; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.line; ctx.lineWidth = 1.5; ctx.stroke();
 
-        const rx = pad + 14, ry = y + 14, rw = 48, rh = topH;
+        const rx = pad + 14, ry = y + 16, rw = 48, rh = topH;
         roundRect(ctx, rx, ry, rw, rh, 12); ctx.fillStyle = rank === 1 ? CANVAS_PALETTE.gold : rank === 2 ? CANVAS_PALETTE.silver : CANVAS_PALETTE.rankBg; ctx.fill();
         ctx.fillStyle = rank === 1 ? CANVAS_PALETTE.goldText : rank === 2 ? CANVAS_PALETTE.silverText : CANVAS_PALETTE.rankText;
         ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(rank), rx + rw / 2, ry + rh / 2); ctx.textAlign = "left";
 
-        const imgSize = topH, ix = rx + rw + 12, iy = ry;
+        const imgSize = 148, ix = rx + rw + 12, iy = ry + (topH - imgSize) / 2;
         drawAvatarBox(ctx, imgs[i], ix, iy, imgSize, "NO PHOTO");
 
         const contentX = ix + imgSize + 14, rightEdge = width - pad - 14, contentW = Math.max(220, rightEdge - contentX);
         ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "800 25px -apple-system, 'Noto Sans KR', sans-serif";
         let label = p.name; while (label.length > 1 && ctx.measureText(label).width > contentW) label = label.slice(0, -1); if (label !== p.name) label += "…";
-        ctx.fillText(label, contentX, iy + 26);
+        ctx.fillText(label, contentX, ry + 20);
 
-        const boxH = 56, boxY = iy + topH - boxH;
-        const rankW = 68, groupGap = 6, sideBoxW = Math.min(112, Math.max(76, Math.floor((contentW - rankW - groupGap - 36) / 2)));
-        const ptsBoxX = contentX;
-        const rBoxX = rightEdge - rankW;
-        const wBoxX = rBoxX - groupGap - sideBoxW;
-        const slashCenterX = (ptsBoxX + sideBoxW + wBoxX) / 2;
+        const totalH = 56, totalY = ry + 42;
+        roundRect(ctx, contentX, totalY, contentW, totalH, 12); ctx.fillStyle = CANVAS_PALETTE.totalBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.totalBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "800 15px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText("총합산", contentX + 14, totalY + totalH / 2);
+        ctx.fillStyle = CANVAS_PALETTE.totalBoxText; ctx.font = "900 25px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "right"; ctx.fillText(formatDisplayScore(getTotalPoints(p)), rightEdge - 14, totalY + totalH / 2); ctx.textAlign = "left";
 
-        roundRect(ctx, ptsBoxX, boxY, sideBoxW, boxH, 12); ctx.fillStyle = CANVAS_PALETTE.ptsBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.ptsBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = CANVAS_PALETTE.ptsBoxText; ctx.font = "900 23px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(formatDisplayScore(p.score), ptsBoxX + sideBoxW / 2, boxY + boxH / 2);
-
-        ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "900 22px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText("/", slashCenterX, boxY + boxH / 2);
-
-        roundRect(ctx, wBoxX, boxY, sideBoxW, boxH, 12); ctx.fillStyle = CANVAS_PALETTE.weekBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.weekBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = CANVAS_PALETTE.weekBoxText; ctx.fillText(formatDisplayScore(p.weekScore), wBoxX + sideBoxW / 2, boxY + boxH / 2);
-
-        roundRect(ctx, rBoxX, boxY, rankW, boxH, 12); ctx.fillStyle = wRank === 1 ? CANVAS_PALETTE.gold : wRank === 2 ? CANVAS_PALETTE.silver : CANVAS_PALETTE.weekBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.weekBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = wRank === 1 ? CANVAS_PALETTE.goldText : wRank === 2 ? CANVAS_PALETTE.silverText : CANVAS_PALETTE.weekBoxText; ctx.font = "900 20px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(`${wRank}등`, rBoxX + rankW / 2, boxY + boxH / 2);
+        const subH = 52, subY = ry + topH - subH, slashW = 28, subBoxW = (contentW - slashW) / 2;
+        const ptsBoxX = contentX, weekBoxX = ptsBoxX + subBoxW + slashW, slashCenterX = ptsBoxX + subBoxW + slashW / 2;
+        roundRect(ctx, ptsBoxX, subY, subBoxW, subH, 12); ctx.fillStyle = CANVAS_PALETTE.ptsBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.ptsBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = CANVAS_PALETTE.ptsBoxText; ctx.font = "900 22px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(formatDisplayScore(p.score), ptsBoxX + subBoxW / 2, subY + subH / 2);
+        ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "900 22px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText("/", slashCenterX, subY + subH / 2);
+        roundRect(ctx, weekBoxX, subY, subBoxW, subH, 12); ctx.fillStyle = CANVAS_PALETTE.weekBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.weekBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = CANVAS_PALETTE.weekBoxText; ctx.fillText(formatDisplayScore(p.weekScore), weekBoxX + subBoxW / 2, subY + subH / 2);
         ctx.textAlign = "left";
 
-        const counts = normalizeRankCounts(p.rankCounts), gridY = y + 14 + topH + 12;
+        const counts = normalizeRankCounts(p.rankCounts), gridY = y + 16 + topH + 14;
         for (let rIdx = 0; rIdx < 7; rIdx++) {
           const cx = gridX + rIdx * (cellW + cellGap);
           roundRect(ctx, cx, gridY, cellW, gridH, 8); ctx.fillStyle = CANVAS_PALETTE.boxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.line; ctx.lineWidth = 1; ctx.stroke();
@@ -827,7 +851,7 @@
         const restoreTitle = canRestorePreReset ? `리셋 직전 백업 복구 (제 ${preResetRaw?.round || "?"}회차)` : "리셋 직전 백업 없음";
         const profileLockCls = isProfileLocked ? "" : "is-unlocked", profileLockIcon = isProfileLocked ? "🔒" : "🔓";
         const profileLockTitle = isProfileLocked ? "사진·이름·특성·셧다운·삭제 잠금 상태 (눌러서 해제)" : "사진·이름·특성·셧다운·삭제 수정 가능 (눌러서 잠금)";
-        const actionsHtml = `<button class="btn-primary" onclick="addPlayer(false)">+ 추가</button><button class="btn-special" onclick="addPlayer(true)" ${hasSpecial ? `disabled title="스페셜 캐릭터는 1개만 만들 수 있습니다."` : `title="스페셜 캐릭터 추가 (최대 1개)"`}>+ 스페셜</button><button onclick="exportJSON()">세이브</button><button onclick="document.getElementById('importFile').click()">불러오기</button><button type="button" class="profile-lock-btn ${profileLockCls}" onclick="toggleProfileLock()" title="${profileLockTitle}" aria-label="${profileLockTitle}">${profileLockIcon}</button><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importJSON(event)" /><button onclick="undoLastStep()" ${undoDisabled} title="${undoTitle}">되돌리기</button><button onclick="restorePreResetBackup()" ${canRestorePreReset ? "" : "disabled"} title="${restoreTitle}">리셋 복구</button><button onclick="exportPng720()">이미지저장</button><button class="btn-reset" onclick="resetWeekly()" title="요일 1~7등 점수를 포인트에 누적하고 등수 횟수 반영 후 리셋">주간 리셋</button>`;
+        const actionsHtml = `<button class="btn-primary" onclick="addPlayer(false)">+ 추가</button><button class="btn-special" onclick="addPlayer(true)" ${hasSpecial ? `disabled title="스페셜 캐릭터는 1개만 만들 수 있습니다."` : `title="스페셜 캐릭터 추가 (최대 1개)"`}>+ 스페셜</button><button onclick="exportJSON()">세이브</button><button onclick="document.getElementById('importFile').click()">불러오기</button><button type="button" class="profile-lock-btn ${profileLockCls}" onclick="toggleProfileLock()" title="${profileLockTitle}" aria-label="${profileLockTitle}">${profileLockIcon}</button><input id="importFile" type="file" accept="application/json" style="display:none" onchange="importJSON(event)" /><button onclick="undoLastStep()" ${undoDisabled} title="${undoTitle}">되돌리기</button><button onclick="restorePreResetBackup()" ${canRestorePreReset ? "" : "disabled"} title="${restoreTitle}">리셋 복구</button><button onclick="exportPng720()">이미지저장</button><button class="btn-reset" onclick="resetWeekly()" title="요일 1~7등 점수(70~10점)를 포인트에 누적하고 등수 횟수 반영 후 리셋">주간 리셋</button>`;
         const selectedIdx = selectedWeekPlayerId ? b.players.findIndex(p => p.id === selectedWeekPlayerId) : -1;
         const canMoveUp = !isWeekReorderLocked && selectedIdx > 0, canMoveDown = !isWeekReorderLocked && selectedIdx !== -1 && selectedIdx < b.players.length - 1;
         const lockCls = isWeekReorderLocked ? "" : "is-unlocked", lockIcon = isWeekReorderLocked ? "🔒" : "🔓";
@@ -864,12 +888,12 @@
           list.appendChild(row);
         }); return;
       }
-      const ranked = buildRankedPlayers(players, "points"), weekRankMap = getPointsWeekRankMap(players);
+      const ranked = buildRankedPlayers(players, "points");
       ranked.forEach(p => {
-        const rank = p.rank, wRank = weekRankMap.get(p.id) ?? 1, wRankCls = wRank <= 2 ? ` rank-${wRank}` : "", counts = normalizeRankCounts(p.rankCounts);
+        const rank = p.rank, counts = normalizeRankCounts(p.rankCounts), totalPts = getTotalPoints(p);
         const rankGridHtml = `<div class="pts-rank-grid">${counts.map((cnt, rIdx) => `<div class="pts-rank-cell"><div class="pts-rank-label">${rIdx + 1}등</div><input type="number" min="0" step="1" class="pts-rank-count" value="${formatBlankZero(cnt)}" aria-label="${esc(p.name)} ${rIdx + 1}등 횟수" onchange="setPointsRankCount('${p.id}', ${rIdx}, this.value)" /></div>`).join("")}</div>`;
         const row = document.createElement("div"); row.className = "pts-row";
-        row.innerHTML = `<div class="row-top"><div class="rank-col"><div class="rank ${rank <= 2 ? `rank-${rank}` : ""}">${rank}</div></div>${buildAvatarHtml(p, true, "disabled", "이름·사진은 요일 탭에서 수정", "")}<div class="meta"><div class="name-row"><input class="name" value="${esc(p.name)}" aria-label="이름" readonly /></div><div class="pts-score-wrap"><input type="number" step="1" class="pts-score-box" value="${formatDisplayScore(p.score)}" aria-label="등수 포인트" title="등수 포인트 누적" onchange="setPointsScore('${p.id}', this.value)" /><span class="pts-split-slash" aria-hidden="true">/</span><div class="pts-week-group"><input type="number" step="1" class="pts-week-box" value="${formatDisplayScore(p.weekScore)}" aria-label="요일 포인트" title="요일 점수 누적 (반올림 정수)" onchange="setPointsWeekScore('${p.id}', this.value)" /><div class="pts-week-rank${wRankCls}" title="요일 점수 누적 랭킹">${wRank}등</div></div></div></div></div>${rankGridHtml}`;
+        row.innerHTML = `<div class="row-top"><div class="rank-col"><div class="rank ${rank <= 2 ? `rank-${rank}` : ""}" title="총합산 랭킹">${rank}</div></div>${buildAvatarHtml(p, true, "disabled", "이름·사진은 요일 탭에서 수정", "")}<div class="meta"><div class="name-row"><input class="name" value="${esc(p.name)}" aria-label="이름" readonly /></div><div class="pts-stack"><div class="pts-total-box" title="등수 누적 + 요일 누적 합산"><span class="pts-total-label">총합산</span><span class="pts-total-value">${formatDisplayScore(totalPts)}</span></div><div class="pts-score-wrap"><input type="number" step="1" class="pts-score-box" value="${formatDisplayScore(p.score)}" aria-label="등수 누적 포인트" title="등수 누적 포인트 (1등 70점 기준)" onchange="setPointsScore('${p.id}', this.value)" /><span class="pts-split-slash" aria-hidden="true">/</span><input type="number" step="1" class="pts-week-box" value="${formatDisplayScore(p.weekScore)}" aria-label="요일 누적 포인트" title="요일 누적 포인트 (반올림 정수)" onchange="setPointsWeekScore('${p.id}', this.value)" /></div></div></div></div>${rankGridHtml}`;
         list.appendChild(row);
       });
     }
@@ -883,3 +907,4 @@
   </script>
 </body>
 </html>
+
