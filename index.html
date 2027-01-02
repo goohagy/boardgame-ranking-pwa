@@ -652,7 +652,8 @@
     }
     function handleAvatar(event, id) {
       if (isProfileLocked) { event.target.value = ""; return; } const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader();
-      reader.onload = () => { const img = new Image(); img.onload = () => { const minSide = Math.min(img.width, img.height), outSize = Math.min(minSide, 1024), canvas = document.createElement("canvas"); canvas.width = outSize; canvas.height = outSize; const ctx = canvas.getContext("2d"); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, outSize, outSize); const wp = state.week.players.find(p => p.id === id); if (wp) { pushUndoSnapshot(); wp.avatar = canvas.toDataURL("image/jpeg", 0.95); syncLinkedBoards(); saveState(); render(); } }; img.src = reader.result; };
+      reader.onload = () => { const img = new Image(); img.onload = () => { const minSide = Math.min(img.width, img.height), outSize = Math.min(minSide, 1024), canvas = document.createElement("canvas"); canvas.width = outSize; canvas.height = outSize; const ctx = canvas.getContext("2d"); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high"; ctx.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, outSize, outSize); const wp = state.week.players.find(p => p.id === id); if (wp) { pushUndoSnapshot(); wp.avatar = canvas.toDataURL("image/jpeg", 0.95); syncLinkedBoards(); saveState(); render(); } }; img.onerror = () => { showToast("이미지를 불러오지 못했습니다.", true); }; img.src = reader.result; };
+      reader.onerror = () => { showToast("파일 읽기에 실패했습니다.", true); };
       reader.readAsDataURL(file);
     }
     function exportJSON() { saveState(); const payload = { ...state, schemaVersion: SCHEMA_VERSION, buildTag: BUILD_TAG, savedAt: new Date().toISOString() }; const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = `boardgame_light_ranking_r${state.round}.json`; a.click(); URL.revokeObjectURL(url); showToast("JSON 세이브 내보내기 완료"); }
@@ -734,8 +735,25 @@
         downloadCanvas(canvas, `${fileSlug}_week_1440.png`); return;
       }
       const ranked = buildRankedPlayers(b.players, "points"), weekRankMap = getPointsWeekRankMap(b.players);
+      const snaps = Array.isArray(state.snapshots) ? state.snapshots : [], latestSnap = snaps.length ? snaps[snaps.length - 1] : null;
+      const tmpCanvas = document.createElement("canvas"), tmpCtx = tmpCanvas.getContext("2d");
+      const maxTextW = width - pad * 2 - 28;
+      let snapTitle = "", snapLines = [];
+      if (latestSnap && Array.isArray(latestSnap.entries) && latestSnap.entries.length) {
+        const top1 = latestSnap.first?.length ? latestSnap.first.join(", ") : "-";
+        const top2 = latestSnap.second?.length ? latestSnap.second.join(", ") : "-";
+        snapTitle = `제 ${latestSnap.round}회차 활약상 (1등: ${top1} · 2등: ${top2})`;
+        tmpCtx.font = "700 17px -apple-system, 'Noto Sans KR', sans-serif";
+        const summaryStr = latestSnap.entries.map(e => `${e.name} ${e.rank}등(+${e.gained}점, 요일+${e.weekGained})`).join("  ·  ");
+        snapLines = wrapCanvasLines(tmpCtx, summaryStr, maxTextW);
+      } else {
+        snapTitle = "최근 회차 활약상";
+        snapLines = ["아직 주간 리셋 기록이 없습니다."];
+      }
+      const snapBoxH = 46 + snapLines.length * 24 + 14;
       const headerH = 86, topH = 136, gridH = 76, rowH = 14 + topH + 12 + gridH + 14, count = Math.max(ranked.length, 1);
-      const height = pad * 2 + headerH + count * rowH + (count - 1) * gap;
+      const rowsHeight = count * rowH + (count - 1) * gap;
+      const height = pad * 2 + headerH + rowsHeight + gap + snapBoxH;
       const { canvas, ctx } = createBoardCanvas(width, height, SCALE, masterTitle, `${roundLabel} · 포인트 · ${ranked.length}명 · ${timeStr}`);
       const imgs = await Promise.all(ranked.map(p => loadImage(p.avatar)));
       const gridX = pad + 14, gridW = width - (pad + 14) * 2, cellGap = 6, cellW = (gridW - cellGap * 6) / 7;
@@ -784,6 +802,13 @@
           ctx.fillStyle = cntText ? CANVAS_PALETTE.text : CANVAS_PALETTE.emptyNote; ctx.font = "900 22px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(cntText, cx + cellW / 2, gridY + 54); ctx.textAlign = "left";
         }
       });
+
+      const sy = pad + headerH + rowsHeight + gap;
+      roundRect(ctx, pad, sy, width - pad * 2, snapBoxH, 16); ctx.fillStyle = CANVAS_PALETTE.panel; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.line; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "900 19px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(snapTitle, pad + 14, sy + 24);
+      ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "700 17px -apple-system, 'Noto Sans KR', sans-serif";
+      snapLines.forEach((ln, li) => ctx.fillText(ln, pad + 14, sy + 52 + li * 24));
+
       downloadCanvas(canvas, `${fileSlug}_points_1440.png`);
     }
     function formatDateTime(opts) { return new Date().toLocaleString("ko-KR", opts); }
@@ -858,4 +883,3 @@
   </script>
 </body>
 </html>
-
