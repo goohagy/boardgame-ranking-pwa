@@ -733,7 +733,8 @@
         if (memoItems.length) { const my = pad + headerH + rowsHeight + gap; roundRect(ctx, pad, my, width - pad * 2, memoBoxH, 16); ctx.fillStyle = CANVAS_PALETTE.panel; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.line; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "900 19px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText("캐릭터 메모", pad + 14, my + 24); ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "700 17px -apple-system, 'Noto Sans KR', sans-serif"; memoLines.forEach((ln, li) => ctx.fillText(ln, pad + 14, my + 52 + li * 24)); }
         downloadCanvas(canvas, `${fileSlug}_week_1440.png`); return;
       }
-      const ranked = buildRankedPlayers(b.players, "points"), weekRankMap = getPointsWeekRankMap(b.players), headerH = 86, rowH = 224, count = Math.max(ranked.length, 1);
+      const ranked = buildRankedPlayers(b.players, "points"), weekRankMap = getPointsWeekRankMap(b.players);
+      const headerH = 86, topH = 136, gridH = 76, rowH = 14 + topH + 12 + gridH + 14, count = Math.max(ranked.length, 1);
       const height = pad * 2 + headerH + count * rowH + (count - 1) * gap;
       const { canvas, ctx } = createBoardCanvas(width, height, SCALE, masterTitle, `${roundLabel} · 포인트 · ${ranked.length}명 · ${timeStr}`);
       const imgs = await Promise.all(ranked.map(p => loadImage(p.avatar)));
@@ -741,41 +742,46 @@
       ranked.forEach((p, i) => {
         const rank = p.rank, wRank = weekRankMap.get(p.id) ?? 1, y = pad + headerH + i * (rowH + gap);
         roundRect(ctx, pad, y, width - pad * 2, rowH, 16); ctx.fillStyle = CANVAS_PALETTE.panel; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.line; ctx.lineWidth = 1.5; ctx.stroke();
-        const topH = 124, rx = pad + 14, ry = y + 14, rw = 48, rh = topH - 16;
+
+        const rx = pad + 14, ry = y + 14, rw = 48, rh = topH;
         roundRect(ctx, rx, ry, rw, rh, 12); ctx.fillStyle = rank === 1 ? CANVAS_PALETTE.gold : rank === 2 ? CANVAS_PALETTE.silver : CANVAS_PALETTE.rankBg; ctx.fill();
         ctx.fillStyle = rank === 1 ? CANVAS_PALETTE.goldText : rank === 2 ? CANVAS_PALETTE.silverText : CANVAS_PALETTE.rankText;
         ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(rank), rx + rw / 2, ry + rh / 2); ctx.textAlign = "left";
-        const imgSize = topH - 16, ix = rx + rw + 12, iy = ry; drawAvatarBox(ctx, imgs[i], ix, iy, imgSize, "NO PHOTO");
-        const nameX = ix + imgSize + 14, nameMaxW = (width - pad - 14) - nameX;
-        ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "800 26px -apple-system, 'Noto Sans KR', sans-serif";
-        let label = p.name; while (label.length > 1 && ctx.measureText(label).width > nameMaxW) label = label.slice(0, -1); if (label !== p.name) label += "…";
-        ctx.fillText(label, nameX, iy + 26);
 
-        const boxH = 56, boxY = iy + 54, ptsBoxW = 128, weekBoxW = 128, rankW = 72, groupGap = 8;
-        const boxX = gridX;
-        const rBoxX = gridX + gridW - rankW;
-        const wBoxX = rBoxX - groupGap - weekBoxW;
-        const slashCenterX = (boxX + ptsBoxW + wBoxX) / 2;
+        const imgSize = topH, ix = rx + rw + 12, iy = ry;
+        drawAvatarBox(ctx, imgs[i], ix, iy, imgSize, "NO PHOTO");
 
-        roundRect(ctx, boxX, boxY, ptsBoxW, boxH, 12); ctx.fillStyle = CANVAS_PALETTE.ptsBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.ptsBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = CANVAS_PALETTE.ptsBoxText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(formatDisplayScore(p.score), boxX + ptsBoxW / 2, boxY + boxH / 2);
+        const contentX = ix + imgSize + 14, rightEdge = width - pad - 14, contentW = Math.max(220, rightEdge - contentX);
+        ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "800 25px -apple-system, 'Noto Sans KR', sans-serif";
+        let label = p.name; while (label.length > 1 && ctx.measureText(label).width > contentW) label = label.slice(0, -1); if (label !== p.name) label += "…";
+        ctx.fillText(label, contentX, iy + 26);
 
-        ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText("/", slashCenterX, boxY + boxH / 2);
+        const boxH = 56, boxY = iy + topH - boxH;
+        const rankW = 68, groupGap = 6, sideBoxW = Math.min(112, Math.max(76, Math.floor((contentW - rankW - groupGap - 36) / 2)));
+        const ptsBoxX = contentX;
+        const rBoxX = rightEdge - rankW;
+        const wBoxX = rBoxX - groupGap - sideBoxW;
+        const slashCenterX = (ptsBoxX + sideBoxW + wBoxX) / 2;
 
-        roundRect(ctx, wBoxX, boxY, weekBoxW, boxH, 12); ctx.fillStyle = CANVAS_PALETTE.weekBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.weekBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = CANVAS_PALETTE.weekBoxText; ctx.fillText(formatDisplayScore(p.weekScore), wBoxX + weekBoxW / 2, boxY + boxH / 2);
+        roundRect(ctx, ptsBoxX, boxY, sideBoxW, boxH, 12); ctx.fillStyle = CANVAS_PALETTE.ptsBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.ptsBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = CANVAS_PALETTE.ptsBoxText; ctx.font = "900 23px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(formatDisplayScore(p.score), ptsBoxX + sideBoxW / 2, boxY + boxH / 2);
+
+        ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "900 22px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText("/", slashCenterX, boxY + boxH / 2);
+
+        roundRect(ctx, wBoxX, boxY, sideBoxW, boxH, 12); ctx.fillStyle = CANVAS_PALETTE.weekBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.weekBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = CANVAS_PALETTE.weekBoxText; ctx.fillText(formatDisplayScore(p.weekScore), wBoxX + sideBoxW / 2, boxY + boxH / 2);
 
         roundRect(ctx, rBoxX, boxY, rankW, boxH, 12); ctx.fillStyle = wRank === 1 ? CANVAS_PALETTE.gold : wRank === 2 ? CANVAS_PALETTE.silver : CANVAS_PALETTE.weekBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.weekBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.fillStyle = wRank === 1 ? CANVAS_PALETTE.goldText : wRank === 2 ? CANVAS_PALETTE.silverText : CANVAS_PALETTE.weekBoxText; ctx.font = "900 20px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(`${wRank}등`, rBoxX + rankW / 2, boxY + boxH / 2);
         ctx.textAlign = "left";
 
-        const counts = normalizeRankCounts(p.rankCounts), gridY = y + topH + 6, cellH = 74;
+        const counts = normalizeRankCounts(p.rankCounts), gridY = y + 14 + topH + 12;
         for (let rIdx = 0; rIdx < 7; rIdx++) {
           const cx = gridX + rIdx * (cellW + cellGap);
-          roundRect(ctx, cx, gridY, cellW, cellH, 8); ctx.fillStyle = CANVAS_PALETTE.boxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.line; ctx.lineWidth = 1; ctx.stroke();
-          ctx.textAlign = "center"; ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "900 14px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(`${rIdx + 1}등`, cx + cellW / 2, gridY + 23);
+          roundRect(ctx, cx, gridY, cellW, gridH, 8); ctx.fillStyle = CANVAS_PALETTE.boxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.line; ctx.lineWidth = 1; ctx.stroke();
+          ctx.textAlign = "center"; ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "900 14px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(`${rIdx + 1}등`, cx + cellW / 2, gridY + 24);
           const cntText = formatBlankZero(counts[rIdx]);
-          ctx.fillStyle = cntText ? CANVAS_PALETTE.text : CANVAS_PALETTE.emptyNote; ctx.font = "900 22px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(cntText, cx + cellW / 2, gridY + 53); ctx.textAlign = "left";
+          ctx.fillStyle = cntText ? CANVAS_PALETTE.text : CANVAS_PALETTE.emptyNote; ctx.font = "900 22px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(cntText, cx + cellW / 2, gridY + 54); ctx.textAlign = "left";
         }
       });
       downloadCanvas(canvas, `${fileSlug}_points_1440.png`);
@@ -852,3 +858,4 @@
   </script>
 </body>
 </html>
+
