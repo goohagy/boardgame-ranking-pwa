@@ -230,47 +230,22 @@
     .week-row.is-profile-unlocked .trait-btn.mode-btn.is-active, .week-row.is-profile-unlocked .trait-btn.shutdown-btn.is-active { pointer: auto; }
 
     .pts-row { position: relative; width: 100%; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
-    .pts-score-wrap {
-      display: flex;
-      align-items: center;
-      gap: 0;
-      width: 100%;
-      min-width: 0;
-    }
+    .pts-score-wrap { display: flex; align-items: center; gap: 0; width: 100%; min-width: 0; }
     .pts-score-box {
-      flex: 0 0 68px;
-      width: 68px;
-      height: 52px; text-align: center; font-size: 19px; font-weight: 900; padding: 4px 4px;
+      flex: 0 0 68px; width: 68px; height: 52px; text-align: center; font-size: 19px; font-weight: 900; padding: 4px 4px;
       border-radius: 12px; background: var(--pts-box-bg); border: 1.5px solid var(--pts-box-line); color: var(--pts-box-text);
-      -moz-appearance: textfield;
-      flex-shrink: 0;
+      -moz-appearance: textfield; flex-shrink: 0;
     }
     .pts-score-box::-webkit-outer-spin-button, .pts-score-box::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .pts-split-slash {
-      flex: 1 1 0;
-      min-width: 12px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 18px;
-      font-weight: 900;
-      color: var(--muted);
-      user-select: none;
-      line-height: 1;
+      flex: 1 1 0; min-width: 12px; display: inline-flex; align-items: center; justify-content: center;
+      font-size: 18px; font-weight: 900; color: var(--muted); user-select: none; line-height: 1;
     }
-    .pts-week-group {
-      display: flex;
-      align-items: stretch;
-      gap: 4px;
-      flex-shrink: 0;
-    }
+    .pts-week-group { display: flex; align-items: stretch; gap: 4px; flex-shrink: 0; }
     .pts-week-box {
-      flex: 0 0 68px;
-      width: 68px;
-      height: 52px; text-align: center; font-size: 19px; font-weight: 900; padding: 4px 4px;
+      flex: 0 0 68px; width: 68px; height: 52px; text-align: center; font-size: 19px; font-weight: 900; padding: 4px 4px;
       border-radius: 12px; background: var(--week-pts-bg); border: 1.5px solid var(--week-pts-line); color: var(--week-pts-text);
-      -moz-appearance: textfield;
-      flex-shrink: 0;
+      -moz-appearance: textfield; flex-shrink: 0;
     }
     .pts-week-box::-webkit-outer-spin-button, .pts-week-box::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .pts-week-rank {
@@ -398,7 +373,6 @@
       if (!isSpecial && !shutdown && hasAnyCompleteDayPair(normalized)) recalculateWeekFromDays(normalized);
       return normalized;
     }
-
     function getSpecialBluePercent(players) {
       const normalPlayers = players.filter(p => !p.isSpecial && !p.shutdown);
       if (!normalPlayers.length) return 0;
@@ -460,8 +434,10 @@
     function pushUndoSnapshot() { undoStack.push(cloneState(state)); if (undoStack.length > UNDO_LIMIT) undoStack.shift(); }
     function undoLastStep() {
       if (!undoStack.length || !confirm("되돌릴까요?")) return;
-      const parsed = parseSavedState(undoStack.pop()); if (!parsed) return;
-      state = parsed; if (selectedWeekPlayerId && !state.week.players.some(p => p.id === selectedWeekPlayerId)) selectedWeekPlayerId = null;
+      const snap = undoStack.pop();
+      if (!snap?.week || !Array.isArray(snap.week.players)) return;
+      state = cloneState(snap);
+      if (selectedWeekPlayerId && !state.week.players.some(p => p.id === selectedWeekPlayerId)) selectedWeekPlayerId = null;
       syncLinkedBoards(); saveState(); render();
     }
     function resetAllPagesRound() {
@@ -502,7 +478,7 @@
       try { const s = localStorage.getItem(V2_LS_BACKUP_KEY); if (s) v2LsRaw = JSON.parse(s); } catch {}
       const v2DbSaved = parseSavedState(v2DbRaw), v2LsSaved = parseSavedState(v2LsRaw);
       const migrated = ((v2LsSaved && (!v2DbSaved || (Date.parse(v2LsRaw?.savedAt || "") || 0) > (Date.parse(v2DbRaw?.savedAt || "") || 0))) ? v2LsSaved : (v2DbSaved || v2LsSaved)) || null;
-      if (migrated) { state = migrated; syncLinkedBoards(); await saveState(); showToast("기존 v2 데이터를 v3으로 자동 이관했습니다."); }
+      if (migrated) { state = migrated; syncLinkedBoards(); await saveState(false); showToast("기존 v2 데이터를 v3으로 자동 이관했습니다."); }
       return migrated;
     }
     async function reloadFromLatestStorage() {
@@ -510,12 +486,12 @@
       if (!confirm("다른 탭의 최신 저장 내용으로 새로고침할까요? 현재 탭의 미저장 변경은 덮어씌워집니다.")) return;
       state = latest; selectedWeekPlayerId = null; syncLinkedBoards(); setRemoteUpdateIndicator(false); render(); showToast("최신 저장 내용으로 불러왔습니다.");
     }
-    async function saveState() {
+    async function saveState(broadcast = true) {
       const badge = document.getElementById("saveBadge"), savedAt = new Date().toISOString(), lsOk = saveBackupToLocalStorage(savedAt);
       let dbOk = false;
       try { const db = await openDB(); await new Promise((resolve, reject) => { const tx = db.transaction(DB_STORE, "readwrite"); tx.objectStore(DB_STORE).put({ ...state, schemaVersion: SCHEMA_VERSION, buildTag: BUILD_TAG, savedAt }, STATE_KEY); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); }); db.close(); dbOk = true; } catch { dbOk = false; }
       const hm = new Date().toTimeString().slice(0, 5);
-      if (dbOk && lsOk) { if (badge) { badge.textContent = `저장됨 · ${hm}`; badge.classList.remove("is-warn"); } setRemoteUpdateIndicator(false); if (syncChannel) { try { syncChannel.postMessage({ type: "SAVED", savedAt }); } catch {} } }
+      if (dbOk && lsOk) { if (badge) { badge.textContent = `저장됨 · ${hm}`; badge.classList.remove("is-warn"); } setRemoteUpdateIndicator(false); if (broadcast && syncChannel) { try { syncChannel.postMessage({ type: "SAVED", savedAt }); } catch {} } }
       else if (lsOk && !dbOk) { if (badge) { badge.textContent = `백업만 저장 · ${hm}`; badge.classList.add("is-warn"); } showToast("IndexedDB 저장 실패 — localStorage 백업만 반영됨", true); }
       else if (!lsOk && dbOk) { if (badge) { badge.textContent = `DB만 저장 · ${hm}`; badge.classList.add("is-warn"); } showToast("localStorage 백업 실패 — IndexedDB만 반영됨", true); }
       else { if (badge) { badge.textContent = "저장 실패! JSON 세이브 권장"; badge.classList.add("is-warn"); } showToast("저장 실패! 지금 JSON 세이브로 백업하세요.", true); }
@@ -694,7 +670,8 @@
       const canvas = document.createElement("canvas"); canvas.width = width * scale; canvas.height = height * scale;
       const ctx = canvas.getContext("2d"); ctx.setTransform(scale, 0, 0, scale, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
       ctx.fillStyle = CANVAS_PALETTE.bg; ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "800 30px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textBaseline = "middle"; ctx.fillText(title, 24, 46);
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "800 30px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(title, 24, 46);
       ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "700 20px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(subtitle, 24, 84);
       return { canvas, ctx };
     }
@@ -726,23 +703,23 @@
           const rh = Math.max(44, topH - 16 - (showMaxBadge ? 21 : 0) - (showSdBadge ? 21 : 0)), rankY = ry + (showMaxBadge ? 21 : 0);
           roundRect(ctx, rx, rankY, rw, rh, 12); ctx.fillStyle = isSd ? CANVAS_PALETTE.card : (rank === 1 ? CANVAS_PALETTE.gold : rank === 2 ? CANVAS_PALETTE.silver : CANVAS_PALETTE.rankBg); ctx.fill();
           ctx.fillStyle = isSd ? CANVAS_PALETTE.redText : (rank === 1 ? CANVAS_PALETTE.goldText : rank === 2 ? CANVAS_PALETTE.silverText : CANVAS_PALETTE.rankText);
-          ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(rank), rx + rw / 2, rankY + rh / 2 + 1); ctx.textAlign = "left";
+          ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(rank), rx + rw / 2, rankY + rh / 2); ctx.textAlign = "left";
           const imgSize = topH - 16, ix = rx + rw + 12, iy = ry; drawAvatarBox(ctx, imgs[i], ix, iy, imgSize, "NO PHOTO");
           const boxW = 104, boxH = 60, boxGap = 8, blueX = width - pad - 14 - boxW, redX = isSd ? blueX : (blueX - boxGap - boxW), boxY = iy + (imgSize - boxH) / 2, nameX = ix + imgSize + 14;
           const pair = p.isSpecial ? specialPair : getPairPercents(p.redScore, p.blueScore), redVal = isSd ? formatDisplayScore(p.redScore) : formatDisplayScore(pair.redPct), blueVal = formatDisplayScore(pair.bluePct);
           if (p.isSpecial) {
             const rightEdge = width - pad - 14; ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "800 24px -apple-system, 'Noto Sans KR', sans-serif";
-            let label = p.name; while (label.length > 1 && ctx.measureText(label).width > rightEdge - nameX) label = label.slice(0, -1); if (label !== p.name) label += "…"; ctx.fillText(label, nameX, iy + 30);
+            let label = p.name; while (label.length > 1 && ctx.measureText(label).width > rightEdge - nameX) label = label.slice(0, -1); if (label !== p.name) label += "…"; ctx.fillText(label, nameX, iy + 28);
             const badgeW = 64, specBlueW = Math.max(boxW, rightEdge - badgeW - 8 - nameX), specBlueY = iy + 48;
             roundRect(ctx, nameX, specBlueY, specBlueW, boxH, 10); ctx.fillStyle = CANVAS_PALETTE.panel; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.blueStroke; ctx.lineWidth = 2.5; ctx.stroke();
-            ctx.fillStyle = CANVAS_PALETTE.blueText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(blueVal, nameX + specBlueW / 2, specBlueY + boxH / 2 + 2); ctx.textAlign = "left";
+            ctx.fillStyle = CANVAS_PALETTE.blueText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(blueVal, nameX + specBlueW / 2, specBlueY + boxH / 2); ctx.textAlign = "left";
             return;
           }
           ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "800 24px -apple-system, 'Noto Sans KR', sans-serif";
-          let label = p.name; while (label.length > 1 && ctx.measureText(label).width > (redX - 12) - nameX) label = label.slice(0, -1); if (label !== p.name) label += "…"; ctx.fillText(label, nameX, iy + imgSize / 2 + 1);
+          let label = p.name; while (label.length > 1 && ctx.measureText(label).width > (redX - 12) - nameX) label = label.slice(0, -1); if (label !== p.name) label += "…"; ctx.fillText(label, nameX, iy + imgSize / 2);
           roundRect(ctx, redX, boxY, boxW, boxH, 10); ctx.fillStyle = CANVAS_PALETTE.panel; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.redStroke; ctx.lineWidth = 2.5; ctx.stroke();
-          ctx.fillStyle = CANVAS_PALETTE.redText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(redVal, redX + boxW / 2, boxY + boxH / 2 + 2);
-          if (!isSd) { roundRect(ctx, blueX, boxY, boxW, boxH, 10); ctx.fillStyle = CANVAS_PALETTE.panel; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.blueStroke; ctx.lineWidth = 2.5; ctx.stroke(); ctx.fillStyle = CANVAS_PALETTE.blueText; ctx.fillText(blueVal, blueX + boxW / 2, boxY + boxH / 2 + 2); }
+          ctx.fillStyle = CANVAS_PALETTE.redText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(redVal, redX + boxW / 2, boxY + boxH / 2);
+          if (!isSd) { roundRect(ctx, blueX, boxY, boxW, boxH, 10); ctx.fillStyle = CANVAS_PALETTE.panel; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.blueStroke; ctx.lineWidth = 2.5; ctx.stroke(); ctx.fillStyle = CANVAS_PALETTE.blueText; ctx.fillText(blueVal, blueX + boxW / 2, boxY + boxH / 2); }
           ctx.textAlign = "left";
           const gridX = pad + 14, gridY = y + topH + 4, gridW = width - (pad + 14) * 2, cellGap = 6, cellW = (gridW - cellGap * 6) / 7, cellH = 92;
           DAYS.forEach((d, di) => {
@@ -753,7 +730,7 @@
             ctx.fillStyle = botNote === "-" ? CANVAS_PALETTE.emptyNote : CANVAS_PALETTE.text; ctx.font = "800 18px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(botNote, cx + cellW / 2, gridY + 74); ctx.textAlign = "left";
           });
         });
-        if (memoItems.length) { const my = pad + headerH + rowsHeight + gap; roundRect(ctx, pad, my, width - pad * 2, memoBoxH, 16); ctx.fillStyle = CANVAS_PALETTE.panel; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.line; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "900 19px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText("캐릭터 메모", pad + 14, my + 24); ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "700 17px -apple-system, 'Noto Sans KR', sans-serif"; memoLines.forEach((ln, li) => ctx.fillText(ln, pad + 14, my + 54 + li * 24)); }
+        if (memoItems.length) { const my = pad + headerH + rowsHeight + gap; roundRect(ctx, pad, my, width - pad * 2, memoBoxH, 16); ctx.fillStyle = CANVAS_PALETTE.panel; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.line; ctx.lineWidth = 1.5; ctx.stroke(); ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "900 19px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText("캐릭터 메모", pad + 14, my + 24); ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "700 17px -apple-system, 'Noto Sans KR', sans-serif"; memoLines.forEach((ln, li) => ctx.fillText(ln, pad + 14, my + 52 + li * 24)); }
         downloadCanvas(canvas, `${fileSlug}_week_1440.png`); return;
       }
       const ranked = buildRankedPlayers(b.players, "points"), weekRankMap = getPointsWeekRankMap(b.players), headerH = 86, rowH = 224, count = Math.max(ranked.length, 1);
@@ -767,28 +744,38 @@
         const topH = 124, rx = pad + 14, ry = y + 14, rw = 48, rh = topH - 16;
         roundRect(ctx, rx, ry, rw, rh, 12); ctx.fillStyle = rank === 1 ? CANVAS_PALETTE.gold : rank === 2 ? CANVAS_PALETTE.silver : CANVAS_PALETTE.rankBg; ctx.fill();
         ctx.fillStyle = rank === 1 ? CANVAS_PALETTE.goldText : rank === 2 ? CANVAS_PALETTE.silverText : CANVAS_PALETTE.rankText;
-        ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(rank), rx + rw / 2, ry + rh / 2 + 1); ctx.textAlign = "left";
+        ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(rank), rx + rw / 2, ry + rh / 2); ctx.textAlign = "left";
         const imgSize = topH - 16, ix = rx + rw + 12, iy = ry; drawAvatarBox(ctx, imgs[i], ix, iy, imgSize, "NO PHOTO");
-        const nameX = ix + imgSize + 14; ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "800 24px -apple-system, 'Noto Sans KR', sans-serif";
-        let label = p.name; while (label.length > 1 && ctx.measureText(label).width > (width - pad - 200) - nameX) label = label.slice(0, -1); if (label !== p.name) label += "…";
-        ctx.fillText(label, nameX, iy + 32);
-        const boxH = 56, boxX = gridX, boxY = iy + 54, boxW = 112, slashW = 22, rankW = 66, rightGap = 6;
-        roundRect(ctx, boxX, boxY, boxW, boxH, 12); ctx.fillStyle = CANVAS_PALETTE.ptsBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.ptsBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = CANVAS_PALETTE.ptsBoxText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(formatDisplayScore(p.score), boxX + boxW / 2, boxY + boxH / 2 + 2);
-        const slashX = boxX + boxW + rightGap;
-        ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText("/", slashX + slashW / 2, boxY + boxH / 2 + 2);
-        const rBoxX = gridX + gridW - rankW, wBoxX = rBoxX - 6 - boxW;
-        roundRect(ctx, wBoxX, boxY, boxW, boxH, 12); ctx.fillStyle = CANVAS_PALETTE.weekBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.weekBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = CANVAS_PALETTE.weekBoxText; ctx.fillText(formatDisplayScore(p.weekScore), wBoxX + boxW / 2, boxY + boxH / 2 + 2);
+        const nameX = ix + imgSize + 14, nameMaxW = (width - pad - 14) - nameX;
+        ctx.fillStyle = CANVAS_PALETTE.text; ctx.font = "800 26px -apple-system, 'Noto Sans KR', sans-serif";
+        let label = p.name; while (label.length > 1 && ctx.measureText(label).width > nameMaxW) label = label.slice(0, -1); if (label !== p.name) label += "…";
+        ctx.fillText(label, nameX, iy + 26);
+
+        const boxH = 56, boxY = iy + 54, ptsBoxW = 128, weekBoxW = 128, rankW = 72, groupGap = 8;
+        const boxX = gridX;
+        const rBoxX = gridX + gridW - rankW;
+        const wBoxX = rBoxX - groupGap - weekBoxW;
+        const slashCenterX = (boxX + ptsBoxW + wBoxX) / 2;
+
+        roundRect(ctx, boxX, boxY, ptsBoxW, boxH, 12); ctx.fillStyle = CANVAS_PALETTE.ptsBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.ptsBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = CANVAS_PALETTE.ptsBoxText; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.textAlign = "center"; ctx.fillText(formatDisplayScore(p.score), boxX + ptsBoxW / 2, boxY + boxH / 2);
+
+        ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "900 24px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText("/", slashCenterX, boxY + boxH / 2);
+
+        roundRect(ctx, wBoxX, boxY, weekBoxW, boxH, 12); ctx.fillStyle = CANVAS_PALETTE.weekBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.weekBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = CANVAS_PALETTE.weekBoxText; ctx.fillText(formatDisplayScore(p.weekScore), wBoxX + weekBoxW / 2, boxY + boxH / 2);
+
         roundRect(ctx, rBoxX, boxY, rankW, boxH, 12); ctx.fillStyle = wRank === 1 ? CANVAS_PALETTE.gold : wRank === 2 ? CANVAS_PALETTE.silver : CANVAS_PALETTE.weekBoxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.weekBoxStroke; ctx.lineWidth = 1.5; ctx.stroke();
-        ctx.fillStyle = wRank === 1 ? CANVAS_PALETTE.goldText : wRank === 2 ? CANVAS_PALETTE.silverText : CANVAS_PALETTE.weekBoxText; ctx.font = "900 20px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(`${wRank}등`, rBoxX + rankW / 2, boxY + boxH / 2 + 2); ctx.textAlign = "left";
+        ctx.fillStyle = wRank === 1 ? CANVAS_PALETTE.goldText : wRank === 2 ? CANVAS_PALETTE.silverText : CANVAS_PALETTE.weekBoxText; ctx.font = "900 20px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(`${wRank}등`, rBoxX + rankW / 2, boxY + boxH / 2);
+        ctx.textAlign = "left";
+
         const counts = normalizeRankCounts(p.rankCounts), gridY = y + topH + 6, cellH = 74;
         for (let rIdx = 0; rIdx < 7; rIdx++) {
           const cx = gridX + rIdx * (cellW + cellGap);
           roundRect(ctx, cx, gridY, cellW, cellH, 8); ctx.fillStyle = CANVAS_PALETTE.boxBg; ctx.fill(); ctx.strokeStyle = CANVAS_PALETTE.line; ctx.lineWidth = 1; ctx.stroke();
-          ctx.textAlign = "center"; ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "900 14px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(`${rIdx + 1}등`, cx + cellW / 2, gridY + 24);
+          ctx.textAlign = "center"; ctx.fillStyle = CANVAS_PALETTE.muted; ctx.font = "900 14px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(`${rIdx + 1}등`, cx + cellW / 2, gridY + 23);
           const cntText = formatBlankZero(counts[rIdx]);
-          ctx.fillStyle = cntText ? CANVAS_PALETTE.text : CANVAS_PALETTE.emptyNote; ctx.font = "900 22px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(cntText, cx + cellW / 2, gridY + 54); ctx.textAlign = "left";
+          ctx.fillStyle = cntText ? CANVAS_PALETTE.text : CANVAS_PALETTE.emptyNote; ctx.font = "900 22px -apple-system, 'Noto Sans KR', sans-serif"; ctx.fillText(cntText, cx + cellW / 2, gridY + 53); ctx.textAlign = "left";
         }
       });
       downloadCanvas(canvas, `${fileSlug}_points_1440.png`);
@@ -858,11 +845,10 @@
     function switchTab(tab) { if (!state[tab]) return; activeTab = tab; document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab)); render(); }
     function esc(str) { return String(str).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
     if (syncChannel) { syncChannel.addEventListener("message", ev => { if (ev?.data?.type === "SAVED") { setRemoteUpdateIndicator(true); showToast("다른 탭에서 저장됨 — 상단 '새 변경 불러오기'로 반영 가능", true); } }); }
-    window.addEventListener("pagehide", () => { saveBackupToLocalStorage(); saveState(); });
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { saveBackupToLocalStorage(); saveState(); } });
+    window.addEventListener("pagehide", () => { saveBackupToLocalStorage(); saveState(false); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") { saveBackupToLocalStorage(); saveState(false); } });
     if ("serviceWorker" in navigator) { window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").then(reg => { if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" }); }).catch(() => {}); }); }
-    (async () => { const chosen = await pickLatestStorageState(); if (chosen) { state = chosen; syncLinkedBoards(); } render(); await saveState(); })();
+    (async () => { const chosen = await pickLatestStorageState(); if (chosen) { state = chosen; syncLinkedBoards(); } render(); await saveState(false); })();
   </script>
 </body>
 </html>
-
